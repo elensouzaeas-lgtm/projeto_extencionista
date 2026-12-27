@@ -104,11 +104,17 @@ Em 27/12/2026, no Windows com Edge 159:
 - instalação nova pela janela do gerenciador, clicando no botão principal;
 - criação dos atalhos, cópia do executável e do pacote do Edge;
 - perfil novo aberto maximizado, com o botão A+ fixado na barra;
+- página de boas-vindas aberta primeiro por um arquivo local e depois pela URL publicada no
+  GitHub Pages, com o ícone carregando;
 - clique no botão A+ abrindo o popup de login da extensão com a configuração real do
   Supabase;
 - abertura de novo pelo botão **Abrir a Integra** com o perfil já criado;
+- executável instalado chamado com `--abrir`, que é o mesmo comando gravado no atalho;
 - janela **Como usar a Integra**;
 - remoção dos arquivos pelo botão **Remover a Integra**.
+
+Os atalhos foram criados na pasta isolada de teste, não na área de trabalho e no menu Iniciar
+de verdade; por isso o clique no atalho em si não foi testado, só o comando que ele executa.
 
 Não foram testados: outro computador, Windows 7/8, SmartScreen em uma máquina diferente,
 conta de usuário sem permissão de escrita em `%LOCALAPPDATA%`, Edge antigo, Edge Insider,

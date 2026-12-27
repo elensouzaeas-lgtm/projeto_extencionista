@@ -69,18 +69,20 @@ O gerenciador (`gerenciador/IntegraGerenciador.exe`) foi validado à parte dos 4
 | Atalhos `Integra.lnk` na área de trabalho e no menu Iniciar | OK |
 | Perfil do Edge criado com nome **Integra** e botão A+ fixado | OK |
 | Edge aberto maximizado na página de boas-vindas | OK |
-| Clique no botão A+ abrindo o popup com a configuração real do Supabase | OK (tela de login da Integra) |
+| Página publicada no GitHub Pages aberta com a URL real | OK (HTTP 200 na página e no ícone, captura de tela conferida) |
+| Clique no botão A+ abrindo o popup com a configuração real do Supabase | OK (tela de login da Integra, na página local e na publicada) |
 | Abertura seguinte pelo botão **Abrir a Integra** com o perfil já existente | OK |
+| Executável instalado chamado com `--abrir` (mesmo comando do atalho) | OK (abriu em menos de 1 s com o perfil já criado) |
 | Janela **Como usar a Integra** | OK (captura de tela conferida) |
 | Remoção pelo botão **Remover a Integra** com confirmação | OK (pasta apagada após fechar) |
 
 Limitações desse teste: foi usado um caminho isolado no mesmo computador, não uma instalação
 em outra máquina; o caminho de produção (`%LOCALAPPDATA%\Integra` e os atalhos reais da área
 de trabalho e do menu Iniciar) tem o mesmo código, mas os atalhos reais não foram acionados
-por clique. O aviso do SmartScreen em um download real, antivírus de terceiros, Windows 7/8,
-Edge Insider e versões futuras do Edge que mudem o suporte a `--load-extension` não foram
-testados. A página de boas-vindas foi conferida localmente; a versão publicada no GitHub
-Pages precisa ser aberta uma vez depois do envio para confirmar o endereço.
+por clique. No lugar deles, o executável instalado na pasta de teste foi chamado com
+`--abrir`, que é o comando gravado no atalho. O aviso do SmartScreen em um download real,
+antivírus de terceiros, Windows 7/8, Edge Insider e versões futuras do Edge que mudem o
+suporte a `--load-extension` não foram testados.
 
 ## Como repetir
 
