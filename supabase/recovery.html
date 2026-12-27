@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redefinir senha — Integra</title>
+  <style>
+    :root {
+      --fundo: #fbf7ee;
+      --navy: #1b2a4a;
+      --verde: #2e7d6b;
+      --ambar: #c99a2e;
+      --texto-suave: #3d4e6e;
+      --vermelho: #a4262c;
+      --vermelho-escuro: #861e23;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: var(--fundo);
+      color: var(--navy);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+    main {
+      width: 100%;
+      max-width: 460px;
+      padding: 28px 24px 26px;
+      background: #ffffff;
+      border: 3px solid var(--navy);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(27, 42, 74, 0.14);
+    }
+    header { text-align: center; margin-bottom: 18px; }
+    header .icone {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 8px;
+      border-radius: 14px;
+      background: var(--navy);
+      color: var(--ambar);
+      font-size: 30px;
+      font-weight: bold;
+    }
+    h1 { margin: 0 0 6px; font-size: 23px; line-height: 1.25; }
+    .sub { margin: 0; color: var(--texto-suave); font-size: 15px; }
+    label { display: block; margin: 0 0 6px; font-weight: bold; font-size: 16px; }
+    input {
+      display: block;
+      width: 100%;
+      min-height: 50px;
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border: 2px solid var(--navy);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 17px;
+      color: var(--navy);
+      background: #ffffff;
+    }
+    input:focus-visible, button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--navy);
+      outline-offset: 2px;
+    }
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border: 3px solid var(--navy);
+      border-radius: 10px;
+      background: var(--navy);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { background: var(--verde); border-color: var(--verde); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .mensagem {
+      margin: 0 0 16px;
+      padding: 12px 14px;
+      border: 2px solid var(--verde);
+      border-radius: 10px;
+      background: #e8f1ef;
+      color: #1c4d42;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .mensagem.erro { border-color: var(--vermelho); background: #fdecea; color: #7d1c21; }
+    .dica { margin: -8px 0 14px; font-size: 14px; color: var(--texto-suave); }
+    a { color: #14507a; font-weight: bold; }
+    .rodape { margin: 18px 0 0; text-align: center; font-size: 14px; color: var(--texto-suave); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="icone" aria-hidden="true">A+</div>
+      <h1>Redefinir senha</h1>
+      <p class="sub">Integra — Tecnologia que inclui.</p>
+    </header>
+
+    <p id="mensagem" class="mensagem" role="status" aria-live="polite" hidden></p>
+
+    <form id="form-senha" hidden novalidate>
+      <label for="nova-senha">Digite a nova senha</label>
+      <input type="password" id="nova-senha" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres" required>
+      <label for="confirmar-senha">Repita a nova senha</label>
+      <input type="password" id="confirmar-senha" autocomplete="new-password" minlength="6" placeholder="Digite de novo" required>
+      <p class="dica">Use pelo menos 6 caracteres. Uma boa senha tem letras e números.</p>
+      <button type="submit" id="btn-salvar">Salvar nova senha</button>
+    </form>
+
+    <p id="rodape" class="rodape" hidden>
+      Depois de salvar, volte para a extensão Integra — Tecnologia que inclui. e entre com a nova senha.
+    </p>
+  </main>
+
+  <script>
+    /*
+     * Projeto Supabase usado pela extensão. A chave publishable é pública e pode
+     * ficar neste arquivo; nunca use a chave service_role aqui.
+     */
+    var SUPABASE_URL = "https://nelyowcijjiiequezkdx.supabase.co";
+    var SUPABASE_ANON_KEY = "sb_publishable_f9buShKaCzQQvnQesGjJ5g_RuzmJ0N0";
+
+    (function () {
+      "use strict";
+      var mensagem = document.getElementById("mensagem");
+      var form = document.getElementById("form-senha");
+      var campoNova = document.getElementById("nova-senha");
+      var campoConfirma = document.getElementById("confirmar-senha");
+      var botao = document.getElementById("btn-salvar");
+      var rodape = document.getElementById("rodape");
+
+      function mostrar(texto, tipo) {
+        mensagem.textContent = texto;
+        mensagem.className = "mensagem" + (tipo === "erro" ? " erro" : "");
+        mensagem.hidden = false;
+      }
+
+      function parametrosDoHash() {
+        var bruto = (window.location.hash || "").replace(/^#/, "");
+        var saida = {};
+        if (!bruto) return saida;
+        bruto.split("&").forEach(function (par) {
+          var partes = par.split("=");
+          if (partes.length < 2) return;
+          try {
+            saida[decodeURIComponent(partes[0])] = decodeURIComponent(partes.slice(1).join("=").replace(/\+/g, " "));
+          } catch (e) { /* ignora par inválido */ }
+        });
+        return saida;
+      }
+
+      function configurado() {
+        return /^https?:\/\//i.test(SUPABASE_URL) && SUPABASE_URL.indexOf("SEU-PROJETO") === -1 &&
+          !!SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.indexOf("SUA_CHAVE") === -1;
+      }
+
+      var parametros = parametrosDoHash();
+      var token = parametros.access_token || "";
+      var erroDoLink = parametros.error_description || parametros.error || "";
+
+      if (erroDoLink) {
+        mostrar("Não foi possível usar este link: " + erroDoLink + " Solicite um novo link de recuperação na extensão.", "erro");
+        return;
+      }
+      if (!configurado()) {
+        mostrar("Esta página ainda não foi configurada. Peça para quem instalou a extensão preencher SUPABASE_URL e SUPABASE_ANON_KEY no arquivo recovery.html.", "erro");
+        return;
+      }
+      if (!token || (parametros.type && parametros.type !== "recovery")) {
+        mostrar("Link inválido ou incompleto. Abra a extensão, clique em \"Esqueci minha senha\" e use o link mais recente do seu e-mail.", "erro");
+        return;
+      }
+
+      // O token não fica visível na barra de endereço depois de lido.
+      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) { /* ignora */ }
+
+      form.hidden = false;
+      campoNova.focus();
+
+      form.addEventListener("submit", function (evento) {
+        evento.preventDefault();
+        var nova = campoNova.value;
+        var confirma = campoConfirma.value;
+        if (!nova || nova.length < 6) {
+          mostrar("A nova senha precisa ter pelo menos 6 caracteres.", "erro");
+          campoNova.focus();
+          return;
+        }
+        if (nova !== confirma) {
+          mostrar("As duas senhas estão diferentes. Digite a mesma senha nos dois campos.", "erro");
+          campoConfirma.focus();
+          return;
+        }
+        botao.disabled = true;
+        botao.textContent = "Salvando…";
+        mensagem.hidden = true;
+
+        fetch(SUPABASE_URL.replace(/\/+$/, "") + "/auth/v1/user", {
+          method: "PUT",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ password: nova })
+        }).then(function (resposta) {
+          return resposta.text().then(function (texto) {
+            var dados = {};
+            try { dados = texto ? JSON.parse(texto) : {}; } catch (e) { dados = {}; }
+            if (!resposta.ok) {
+              var codigo = (dados && (dados.error_code || dados.code)) || "";
+              var textoErro = String((dados && (dados.msg || dados.message || dados.error_description)) || "");
+              if (codigo === "same_password" || /different from the old password|should be different/i.test(textoErro)) {
+                throw new Error("A nova senha precisa ser diferente da senha antiga.");
+              }
+              if (codigo === "weak_password" || /at least 6|weak/i.test(textoErro)) {
+                throw new Error("A senha é muito fraca. Use pelo menos 6 caracteres.");
+              }
+              if (resposta.status === 401 || resposta.status === 403 || /expired|invalid/i.test(textoErro)) {
+                throw new Error("O link de recuperação expirou ou já foi usado. Solicite um novo link na extensão.");
+              }
+              throw new Error("Não foi possível salvar a nova senha agora. Tente novamente.");
+            }
+          });
+        }).then(function () {
+          form.hidden = true;
+          rodape.hidden = false;
+          mostrar("Senha salva com sucesso! Volte para a extensão e entre com a nova senha.");
+        }).catch(function (erro) {
+          var semRede = erro && erro.name === "TypeError";
+          botao.disabled = false;
+          botao.textContent = "Salvar nova senha";
+          mostrar(semRede ? "Não foi possível conectar ao servidor. Verifique sua internet e tente novamente." : (erro && erro.message) || "Não foi possível salvar a nova senha.", "erro");
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

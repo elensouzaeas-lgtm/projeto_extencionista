@@ -1,0 +1,63 @@
+{
+  "manifest_version": 3,
+  "name": "Integra — Tecnologia que inclui.",
+  "short_name": "Integra",
+  "version": "2.0.0",
+  "description": "Acessibilidade para leitura e navegação: aumenta a página, ativa alto contraste, lê em voz alta, usa cursor ampliado e modo de leitura.",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Integra — Tecnologia que inclui.",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://nelyowcijjiiequezkdx.supabase.co/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "css": [
+        "content/content.css"
+      ],
+      "js": [
+        "shared/config.js",
+        "shared/browser-compat.js",
+        "shared/settings.js",
+        "shared/auth.js",
+        "content/content-util.js",
+        "content/content-extract.js",
+        "content/content-effects.js",
+        "content/content-speech.js",
+        "content/content-reader.js",
+        "content/content-main.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/cursors/*"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integra — Tecnologia que inclui.</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- ===================== TELA: CARREGANDO ===================== -->
+  <section id="tela-carregando" class="tela carregando" aria-live="polite">
+    <img src="assets/icons/icon128.png" alt="" width="64" height="64">
+    <p class="carregando-texto">Carregando…</p>
+  </section>
+
+  <!-- ===================== TELA: LOGIN ===================== -->
+  <section id="tela-login" class="tela" hidden>
+    <div class="marca-login">
+      <img src="assets/icons/icon128.png" alt="" width="72" height="72">
+      <h1>Integra</h1>
+      <p class="marca-slogan">Tecnologia que inclui.</p>
+      <p class="sub">Entre na sua conta para usar os recursos de acessibilidade.</p>
+    </div>
+
+    <div id="login-nao-configurado" class="mensagem info" hidden>
+      <strong>Login ainda não configurado.</strong>
+      <span>Para ativar o acesso, preencha o arquivo <code>config/supabase.json</code> com a URL e a chave pública do seu projeto Supabase e gere a extensão novamente. Veja o <code>README.md</code>.</span>
+    </div>
+
+    <div id="login-abas" class="abas" role="group" aria-label="Acesso à conta">
+      <button type="button" id="aba-entrar" class="botao aba" aria-pressed="true">Entrar</button>
+      <button type="button" id="aba-criar" class="botao aba" aria-pressed="false">Criar conta</button>
+    </div>
+
+    <form id="form-login" novalidate>
+      <div class="campo">
+        <label for="login-email">E-mail</label>
+        <input type="email" id="login-email" name="email" inputmode="email" autocomplete="email"
+          placeholder="voce@exemplo.com" required>
+      </div>
+
+      <div class="campo" id="campo-senha">
+        <label for="login-senha" id="rotulo-senha">Senha</label>
+        <div class="linha-senha">
+          <input type="password" id="login-senha" name="password" autocomplete="current-password"
+            placeholder="Sua senha" minlength="6" required>
+          <button type="button" id="mostrar-senha" class="botao secundario compacto"
+            aria-pressed="false" aria-label="Mostrar senha">Mostrar</button>
+        </div>
+        <p class="dica" id="dica-senha" hidden>Use pelo menos 6 caracteres.</p>
+      </div>
+
+      <p id="login-mensagem" class="mensagem" role="status" aria-live="polite" hidden></p>
+
+      <button type="submit" id="btn-login" class="botao largo">Entrar</button>
+    </form>
+
+    <div class="login-apoio">
+      <button type="button" id="login-esqueci" class="link">Esqueci minha senha</button>
+      <button type="button" id="login-voltar" class="link" hidden>Voltar para entrar</button>
+    </div>
+  </section>
+
+  <!-- ===================== TELA: APLICATIVO ===================== -->
+  <section id="tela-app" class="tela" hidden>
+    <header>
+      <div class="topo">
+        <div class="marca">
+          <img src="assets/icons/icon48.png" alt="" width="30" height="30">
+          <strong title="Integra — Tecnologia que inclui.">Integra</strong>
+        </div>
+      </div>
+      <div class="conta">
+        <span class="conta-rotulo">Conta</span>
+        <span id="usuario-email" class="email" title=""></span>
+        <button type="button" id="sair" class="botao secundario compacto">Sair</button>
+      </div>
+      <p id="aviso-pagina" class="aviso-pagina" role="status" aria-live="polite" hidden></p>
+    </header>
+
+    <!-- Tamanho da página -->
+    <section class="bloco" aria-labelledby="titulo-tamanho">
+      <h2 id="titulo-tamanho">Tamanho da página</h2>
+      <div class="linha-botoes" role="group" aria-label="Tamanho do texto e dos elementos da página">
+        <button type="button" id="menos" class="botao" aria-label="Diminuir o tamanho da página">A−</button>
+        <button type="button" id="padrao" class="botao" aria-label="Tamanho normal da página">A</button>
+        <button type="button" id="mais" class="botao" aria-label="Aumentar o tamanho da página">A+</button>
+      </div>
+      <p id="nivel" class="nivel" aria-live="polite">Tamanho: normal</p>
+    </section>
+
+    <!-- Cores -->
+    <section class="bloco" aria-labelledby="titulo-cores">
+      <h2 id="titulo-cores">Cores</h2>
+      <button type="button" id="contraste" class="botao largo" aria-pressed="false">Ativar alto contraste</button>
+    </section>
+
+    <!-- Leitura em voz alta -->
+    <section class="bloco" aria-labelledby="titulo-voz">
+      <h2 id="titulo-voz">Leitura em voz alta</h2>
+      <button type="button" id="falar" class="botao largo primario">Iniciar leitura em voz alta</button>
+      <button type="button" id="parar-leitura" class="botao largo secundario" hidden>Parar leitura</button>
+      <p class="rotulo-grupo">Velocidade da voz</p>
+      <div class="linha-botoes linha-velocidade" role="group" aria-label="Velocidade da voz">
+        <button type="button" class="botao btn-velocidade" data-velocidade="0.75" aria-pressed="false">Devagar</button>
+        <button type="button" class="botao btn-velocidade" data-velocidade="1" aria-pressed="true">Normal</button>
+        <button type="button" class="botao btn-velocidade" data-velocidade="1.4" aria-pressed="false">Rápido</button>
+      </div>
+      <p id="status-fala" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Cursor personalizado -->
+    <section class="bloco" aria-labelledby="titulo-cursor">
+      <h2 id="titulo-cursor">Cursor personalizado</h2>
+      <button type="button" id="cursor-toggle" class="botao largo" aria-pressed="false">Cursor personalizado: desligado</button>
+      <div class="opcoes-cursor" role="group" aria-label="Estilo do cursor">
+        <button type="button" id="cursor-amarelo" class="opcao-cursor" data-estilo="amarelo" aria-pressed="false">
+          <span class="previa"><img src="assets/cursors/amarelo-seta.png" alt="" width="42" height="42"></span>
+          <span class="rotulo">Amarelo ampliado</span>
+        </button>
+        <button type="button" id="cursor-preto" class="opcao-cursor" data-estilo="preto" aria-pressed="false">
+          <span class="previa"><img src="assets/cursors/preto-seta.png" alt="" width="42" height="42"></span>
+          <span class="rotulo">Preto com contorno branco</span>
+        </button>
+        <button type="button" id="cursor-branco" class="opcao-cursor" data-estilo="branco" aria-pressed="false">
+          <span class="previa"><img src="assets/cursors/branco-seta.png" alt="" width="42" height="42"></span>
+          <span class="rotulo">Branco com contorno preto</span>
+        </button>
+      </div>
+      <p id="status-cursor" class="status" role="status" aria-live="polite">Cursor personalizado desligado.</p>
+    </section>
+
+    <!-- Modo de leitura -->
+    <section class="bloco" aria-labelledby="titulo-leitor">
+      <h2 id="titulo-leitor">Modo de leitura</h2>
+      <p class="descricao">Mostra só o texto principal, sem menus, anúncios e barras laterais.</p>
+      <button type="button" id="btn-leitor" class="botao largo" aria-pressed="false">Modo de leitura</button>
+      <p id="status-leitor" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Restaurar configurações -->
+    <section class="bloco" aria-labelledby="titulo-restaurar">
+      <h2 id="titulo-restaurar">Restaurar configurações</h2>
+      <button type="button" id="restaurar" class="botao largo secundario">↺ Restaurar configurações</button>
+      <div id="confirmar-restauracao" class="confirmacao" role="group"
+        aria-labelledby="texto-confirmar-restauracao" hidden>
+        <p id="texto-confirmar-restauracao">Tem certeza? Isso desliga todos os recursos e volta ao tamanho normal de letra e de página.</p>
+        <div class="linha-botoes">
+          <button type="button" id="confirmar-restaurar" class="botao perigo">Sim, restaurar</button>
+          <button type="button" id="cancelar-restaurar" class="botao secundario">Cancelar</button>
+        </div>
+      </div>
+      <p id="status-restauracao" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <p class="nota-rodape">Nenhuma página visitada é enviada para servidores.</p>
+  </section>
+
+  <script src="shared/config.js"></script>
+  <script src="shared/browser-compat.js"></script>
+  <script src="shared/settings.js"></script>
+  <script src="shared/auth.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

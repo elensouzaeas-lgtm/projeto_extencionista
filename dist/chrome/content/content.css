@@ -1,0 +1,826 @@
+/* ==========================================================================
+   Integra — estilos injetados nas páginas
+   Seções:
+   1. Alto contraste (regras originais da versão 1.0.0, preservadas)
+   2. Cursor personalizado
+   3. Avisos na página
+   4. Leitura em voz alta (destaque do trecho lido)
+   5. Modo de leitura simplificada
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. MODO DE ALTO CONTRASTE
+   Fundo preto, texto branco, links amarelos. Imagens e vídeos não são alterados.
+   -------------------------------------------------------------------------- */
+
+html.integra-contraste,
+html.integra-contraste body {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+html.integra-contraste :where(*:not(img):not(video):not(canvas):not(svg):not(picture)) {
+  background-color: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border-color: #fff !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+html.integra-contraste a,
+html.integra-contraste a * {
+  color: #ffff00 !important;
+  text-decoration: underline !important;
+}
+
+html.integra-contraste button,
+html.integra-contraste input,
+html.integra-contraste select,
+html.integra-contraste textarea {
+  background-color: #000 !important;
+  color: #fff !important;
+  border: 2px solid #fff !important;
+}
+
+html.integra-contraste :focus {
+  outline: 3px solid #ffff00 !important;
+  outline-offset: 2px !important;
+}
+
+/* --------------------------------------------------------------------------
+   2. CURSOR PERSONALIZADO (dentro das páginas, sem alterar o cursor do sistema)
+   Imagens PNG de 48 px em assets/cursors (web_accessible_resources).
+   Pontos de ativação (hotspot): seta 4 4 · mão 21 2 · texto 24 24.
+   -------------------------------------------------------------------------- */
+
+/* :not(#integra-cursor-a#integra-cursor-b) nunca casa com nada, mas eleva a especificidade
+   acima de regras da p?gina com id + !important (ex.: #menu a { cursor: wait !important }). */
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b),
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) * {
+  cursor: var(--integra-cursor-seta) 4 4, auto !important;
+}
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b),
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) * {
+  cursor: var(--integra-cursor-seta) 4 4, auto !important;
+}
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b),
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) * {
+  cursor: var(--integra-cursor-seta) 4 4, auto !important;
+}
+
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) a, html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) a *,
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) button, html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) button *,
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) summary, html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) summary *,
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) select, html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) select *,
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [role="button"], html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [role="button"] *,
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [role="link"], html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [role="link"] *,
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [role="menuitem"], html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [role="tab"],
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [role="option"], html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [onclick],
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) label[for],
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) input[type="button"], html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) input[type="submit"],
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) input[type="reset"], html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) input[type="checkbox"],
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) input[type="radio"], html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) input[type="range"],
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) input[type="file"], html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) input[type="color"] {
+  cursor: var(--integra-cursor-mao) 21 2, pointer !important;
+}
+
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) a, html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) a *,
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) button, html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) button *,
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) summary, html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) summary *,
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) select, html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) select *,
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [role="button"], html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [role="button"] *,
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [role="link"], html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [role="link"] *,
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [role="menuitem"], html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [role="tab"],
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [role="option"], html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [onclick],
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) label[for],
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) input[type="button"], html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) input[type="submit"],
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) input[type="reset"], html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) input[type="checkbox"],
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) input[type="radio"], html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) input[type="range"],
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) input[type="file"], html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) input[type="color"] {
+  cursor: var(--integra-cursor-mao) 21 2, pointer !important;
+}
+
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) a, html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) a *,
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) button, html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) button *,
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) summary, html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) summary *,
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) select, html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) select *,
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [role="button"], html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [role="button"] *,
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [role="link"], html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [role="link"] *,
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [role="menuitem"], html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [role="tab"],
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [role="option"], html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [onclick],
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) label[for],
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) input[type="button"], html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) input[type="submit"],
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) input[type="reset"], html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) input[type="checkbox"],
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) input[type="radio"], html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) input[type="range"],
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) input[type="file"], html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) input[type="color"] {
+  cursor: var(--integra-cursor-mao) 21 2, pointer !important;
+}
+
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) textarea,
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [contenteditable=""] , html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [contenteditable="true"],
+html.integra-cursor-amarelo:not(#integra-cursor-a#integra-cursor-b) [contenteditable="plaintext-only"] {
+  cursor: var(--integra-cursor-texto) 24 24, text !important;
+}
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) textarea,
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [contenteditable=""], html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [contenteditable="true"],
+html.integra-cursor-preto:not(#integra-cursor-a#integra-cursor-b) [contenteditable="plaintext-only"] {
+  cursor: var(--integra-cursor-texto) 24 24, text !important;
+}
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) textarea,
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [contenteditable=""], html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [contenteditable="true"],
+html.integra-cursor-branco:not(#integra-cursor-a#integra-cursor-b) [contenteditable="plaintext-only"] {
+  cursor: var(--integra-cursor-texto) 24 24, text !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. AVISOS NA PÁGINA (toasts) e utilitário para leitores de tela
+   -------------------------------------------------------------------------- */
+
+.integra-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.integra-aviso {
+  position: fixed !important;
+  left: 50% !important;
+  bottom: 24px !important;
+  transform: translateX(-50%) !important;
+  z-index: 2147483647 !important;
+  box-sizing: border-box !important;
+  width: auto !important;
+  max-width: min(92vw, 640px) !important;
+  margin: 0 !important;
+  padding: 14px 22px !important;
+  border: 3px solid #c99a2e !important;
+  border-radius: 12px !important;
+  background: #1b2a4a !important;
+  color: #ffffff !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 17px !important;
+  font-weight: bold !important;
+  line-height: 1.45 !important;
+  text-align: center !important;
+  text-shadow: none !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35) !important;
+  pointer-events: none !important;
+}
+
+html.integra-contraste .integra-aviso {
+  background: #000 !important;
+  color: #ffff00 !important;
+  border-color: #ffff00 !important;
+  box-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. LEITURA EM VOZ ALTA — destaque do trecho lido (fora do modo de leitura)
+   -------------------------------------------------------------------------- */
+
+.integra-lendo {
+  background-color: #fff1a8 !important;
+  color: #1b2a4a !important;
+  box-shadow: 0 0 0 3px #c99a2e !important;
+  border-radius: 6px !important;
+  outline: none !important;
+  scroll-margin-top: 90px !important;
+  scroll-margin-bottom: 90px !important;
+}
+
+html.integra-contraste .integra-lendo,
+html.integra-contraste .integra-lendo *:not(img):not(video):not(canvas):not(svg):not(picture) {
+  background-color: #ffff00 !important;
+  color: #000000 !important;
+  box-shadow: 0 0 0 4px #ffff00 !important;
+  border-color: #000000 !important;
+  text-shadow: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. MODO DE LEITURA SIMPLIFICADA
+   A sobreposição fica fora do <body> (filha de <html>) para escapar do CSS do
+   site. Enquanto está aberta, o body fica inerte e a rolagem é bloqueada.
+   -------------------------------------------------------------------------- */
+
+html.integra-leitor-ativo,
+html.integra-leitor-ativo body {
+  overflow: hidden !important;
+}
+
+html.integra-leitor-ativo body {
+  pointer-events: none !important;
+}
+
+#integra-reader-root {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483646 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #fbf7ee !important;
+  background-image: none !important;
+  color: #1b2a4a !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 18px !important;
+  font-weight: normal !important;
+  font-style: normal !important;
+  line-height: 1.6 !important;
+  letter-spacing: normal !important;
+  text-align: left !important;
+  text-transform: none !important;
+  text-indent: 0 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+}
+
+#integra-reader-root *,
+#integra-reader-root *::before,
+#integra-reader-root *::after {
+  box-sizing: border-box !important;
+}
+
+/* Barra de ferramentas do leitor */
+#integra-reader-root .integra-reader-barra {
+  position: relative !important;
+  z-index: 2 !important;
+  flex: 0 0 auto !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px 16px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 12px 20px !important;
+  background: #1b2a4a !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-bottom: 4px solid #c99a2e !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+#integra-reader-root .integra-reader-marca {
+  display: inline-block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 18px !important;
+  font-weight: bold !important;
+  line-height: 1.3 !important;
+  color: #ffffff !important;
+  background: transparent !important;
+  white-space: nowrap !important;
+}
+
+#integra-reader-root .integra-reader-controles {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+#integra-reader-root .integra-reader-btn {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 64px !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  padding: 10px 18px !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 19px !important;
+  font-weight: bold !important;
+  line-height: 1.2 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  color: #ffffff !important;
+  background: #1b2a4a !important;
+  background-image: none !important;
+  border: 3px solid #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  opacity: 1 !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+#integra-reader-root .integra-reader-btn:hover {
+  background: #2e7d6b !important;
+  border-color: #ffffff !important;
+}
+
+#integra-reader-root .integra-reader-btn:focus-visible {
+  outline: 3px solid #c99a2e !important;
+  outline-offset: 3px !important;
+}
+
+#integra-reader-root .integra-reader-btn:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+
+#integra-reader-root .integra-reader-sair {
+  background: #c99a2e !important;
+  color: #1b2a4a !important;
+  border-color: #c99a2e !important;
+}
+
+#integra-reader-root .integra-reader-sair:hover {
+  background: #e0b64a !important;
+  border-color: #e0b64a !important;
+}
+
+/* Área de rolagem e artigo */
+#integra-reader-root .integra-reader-rolagem {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 28px 20px 72px !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  background: #fbf7ee !important;
+  background-image: none !important;
+  color: #1b2a4a !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#integra-reader-root .integra-reader-artigo {
+  display: block !important;
+  width: 100% !important;
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: #1b2a4a !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: var(--integra-reader-font, 22px) !important;
+  font-weight: normal !important;
+  line-height: 1.75 !important;
+  letter-spacing: normal !important;
+  text-align: left !important;
+  text-transform: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#integra-reader-root .integra-reader-titulo {
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 1.7em !important;
+  font-weight: bold !important;
+  line-height: 1.25 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  text-align: left !important;
+  color: #1b2a4a !important;
+  background: transparent !important;
+  border: 0 !important;
+  text-shadow: none !important;
+}
+
+#integra-reader-root .integra-reader-titulo:focus {
+  outline: none !important;
+}
+
+#integra-reader-root .integra-reader-fonte {
+  margin: 0 0 26px !important;
+  padding: 0 0 14px !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 0.7em !important;
+  font-weight: normal !important;
+  line-height: 1.4 !important;
+  color: #46567a !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 2px solid #d9cfae !important;
+  text-align: left !important;
+}
+
+#integra-reader-root .integra-reader-conteudo {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  color: #1b2a4a !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 1em !important;
+  line-height: 1.75 !important;
+  overflow-wrap: break-word !important;
+  word-wrap: break-word !important;
+}
+
+#integra-reader-root .integra-reader-conteudo * {
+  max-width: 100% !important;
+}
+
+#integra-reader-root .integra-reader-conteudo p,
+#integra-reader-root .integra-reader-conteudo li,
+#integra-reader-root .integra-reader-conteudo blockquote,
+#integra-reader-root .integra-reader-conteudo dt,
+#integra-reader-root .integra-reader-conteudo dd,
+#integra-reader-root .integra-reader-conteudo td,
+#integra-reader-root .integra-reader-conteudo th,
+#integra-reader-root .integra-reader-conteudo figcaption {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 1em !important;
+  font-weight: normal !important;
+  line-height: 1.75 !important;
+  letter-spacing: normal !important;
+  text-align: left !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+  color: #1b2a4a !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+#integra-reader-root .integra-reader-conteudo p {
+  margin: 0 0 1.1em !important;
+  padding: 0 !important;
+}
+
+#integra-reader-root .integra-reader-conteudo h1,
+#integra-reader-root .integra-reader-conteudo h2,
+#integra-reader-root .integra-reader-conteudo h3,
+#integra-reader-root .integra-reader-conteudo h4,
+#integra-reader-root .integra-reader-conteudo h5,
+#integra-reader-root .integra-reader-conteudo h6 {
+  margin: 1.5em 0 0.55em !important;
+  padding: 0 !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-weight: bold !important;
+  line-height: 1.3 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  text-align: left !important;
+  text-shadow: none !important;
+  color: #1b2a4a !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#integra-reader-root .integra-reader-conteudo h1 { font-size: 1.5em !important; }
+#integra-reader-root .integra-reader-conteudo h2 { font-size: 1.32em !important; }
+#integra-reader-root .integra-reader-conteudo h3 { font-size: 1.18em !important; }
+#integra-reader-root .integra-reader-conteudo h4,
+#integra-reader-root .integra-reader-conteudo h5,
+#integra-reader-root .integra-reader-conteudo h6 { font-size: 1.06em !important; }
+
+#integra-reader-root .integra-reader-conteudo > :first-child {
+  margin-top: 0 !important;
+}
+
+#integra-reader-root .integra-reader-conteudo a,
+#integra-reader-root .integra-reader-conteudo a * {
+  color: #14507a !important;
+  background: transparent !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px !important;
+  font-weight: inherit !important;
+}
+
+#integra-reader-root .integra-reader-conteudo a:hover,
+#integra-reader-root .integra-reader-conteudo a:hover * {
+  color: #0c3552 !important;
+  background: #f1ead8 !important;
+}
+
+#integra-reader-root .integra-reader-conteudo a:focus-visible {
+  outline: 3px solid #c99a2e !important;
+  outline-offset: 2px !important;
+  border-radius: 3px !important;
+}
+
+#integra-reader-root .integra-reader-conteudo strong,
+#integra-reader-root .integra-reader-conteudo b {
+  font-weight: bold !important;
+  color: inherit !important;
+}
+
+#integra-reader-root .integra-reader-conteudo em,
+#integra-reader-root .integra-reader-conteudo i {
+  font-style: italic !important;
+}
+
+#integra-reader-root .integra-reader-conteudo ul,
+#integra-reader-root .integra-reader-conteudo ol {
+  margin: 0 0 1.1em !important;
+  padding: 0 0 0 1.6em !important;
+  color: #1b2a4a !important;
+  background: transparent !important;
+  list-style-position: outside !important;
+}
+
+#integra-reader-root .integra-reader-conteudo ul { list-style-type: disc !important; }
+#integra-reader-root .integra-reader-conteudo ol { list-style-type: decimal !important; }
+
+#integra-reader-root .integra-reader-conteudo li {
+  display: list-item !important;
+  margin: 0 0 0.5em !important;
+  padding: 0 !important;
+}
+
+#integra-reader-root .integra-reader-conteudo li::marker {
+  color: #1b2a4a !important;
+}
+
+#integra-reader-root .integra-reader-conteudo img {
+  display: block !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin: 1.3em auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+#integra-reader-root .integra-reader-conteudo figure {
+  margin: 1.4em 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+#integra-reader-root .integra-reader-conteudo figcaption {
+  margin: 0.5em 0 0 !important;
+  padding: 0 !important;
+  font-size: 0.8em !important;
+  line-height: 1.5 !important;
+  color: #46567a !important;
+  text-align: center !important;
+}
+
+#integra-reader-root .integra-reader-conteudo blockquote {
+  margin: 1.2em 0 !important;
+  padding: 0.35em 0 0.35em 1em !important;
+  border: 0 !important;
+  border-left: 5px solid #c99a2e !important;
+  font-style: italic !important;
+  color: #33456b !important;
+  background: transparent !important;
+}
+
+#integra-reader-root .integra-reader-conteudo blockquote p {
+  color: inherit !important;
+  font-style: inherit !important;
+}
+
+#integra-reader-root .integra-reader-conteudo pre {
+  margin: 0 0 1.1em !important;
+  padding: 14px 16px !important;
+  overflow-x: auto !important;
+  white-space: pre-wrap !important;
+  word-wrap: break-word !important;
+  font-family: "Courier New", Courier, monospace !important;
+  font-size: 0.85em !important;
+  line-height: 1.55 !important;
+  color: #1b2a4a !important;
+  background: #f1ead8 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+}
+
+#integra-reader-root .integra-reader-conteudo code {
+  padding: 1px 5px !important;
+  font-family: "Courier New", Courier, monospace !important;
+  font-size: 0.92em !important;
+  color: #1b2a4a !important;
+  background: #f1ead8 !important;
+  border-radius: 4px !important;
+}
+
+#integra-reader-root .integra-reader-conteudo pre code {
+  padding: 0 !important;
+  font-size: 1em !important;
+  background: transparent !important;
+}
+
+#integra-reader-root .integra-reader-conteudo table {
+  display: block !important;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 0 1.2em !important;
+  overflow-x: auto !important;
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+  font-size: 0.92em !important;
+}
+
+#integra-reader-root .integra-reader-conteudo th,
+#integra-reader-root .integra-reader-conteudo td {
+  padding: 8px 10px !important;
+  border: 1px solid #b9ad8a !important;
+  vertical-align: top !important;
+}
+
+#integra-reader-root .integra-reader-conteudo th {
+  font-weight: bold !important;
+  background: #f1ead8 !important;
+}
+
+#integra-reader-root .integra-reader-conteudo hr {
+  height: 0 !important;
+  margin: 1.6em 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-top: 2px solid #d9cfae !important;
+  background: transparent !important;
+}
+
+#integra-reader-root .integra-reader-conteudo div,
+#integra-reader-root .integra-reader-conteudo section,
+#integra-reader-root .integra-reader-conteudo span,
+#integra-reader-root .integra-reader-conteudo article {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+/* Modo de leitura + alto contraste */
+html.integra-contraste #integra-reader-root,
+html.integra-contraste #integra-reader-root .integra-reader-rolagem {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-barra {
+  background: #000000 !important;
+  border-bottom-color: #ffff00 !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-marca {
+  color: #ffff00 !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-btn {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-color: #ffffff !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-btn:hover {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-btn:focus-visible {
+  outline-color: #ffff00 !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-sair {
+  background: #ffff00 !important;
+  color: #000000 !important;
+  border-color: #ffff00 !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-sair:hover {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-artigo,
+html.integra-contraste #integra-reader-root .integra-reader-titulo,
+html.integra-contraste #integra-reader-root .integra-reader-fonte,
+html.integra-contraste #integra-reader-root .integra-reader-conteudo,
+html.integra-contraste #integra-reader-root .integra-reader-conteudo * {
+  color: #ffffff !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: #ffffff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-fonte {
+  color: #ffffff !important;
+  border-bottom-color: #ffffff !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo a,
+html.integra-contraste #integra-reader-root .integra-reader-conteudo a * {
+  color: #ffff00 !important;
+  text-decoration: underline !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo a:hover,
+html.integra-contraste #integra-reader-root .integra-reader-conteudo a:hover * {
+  color: #000000 !important;
+  background-color: #ffff00 !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo li::marker {
+  color: #ffffff !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo blockquote {
+  border-left-color: #ffff00 !important;
+  color: #ffffff !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo th {
+  background-color: #000000 !important;
+  border-color: #ffffff !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo td {
+  border-color: #ffffff !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo pre,
+html.integra-contraste #integra-reader-root .integra-reader-conteudo code {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid #ffffff !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo pre code {
+  border: 0 !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo hr {
+  border-top-color: #ffffff !important;
+}
+
+/* Destaque da leitura em voz alta dentro do modo de leitura (vence as regras acima) */
+#integra-reader-root .integra-lendo,
+#integra-reader-root .integra-reader-conteudo .integra-lendo {
+  background-color: #fff1a8 !important;
+  color: #1b2a4a !important;
+  box-shadow: 0 0 0 3px #c99a2e !important;
+  border-radius: 6px !important;
+}
+
+#integra-reader-root .integra-reader-conteudo .integra-lendo * {
+  color: #1b2a4a !important;
+  background-color: transparent !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-lendo,
+html.integra-contraste #integra-reader-root .integra-reader-conteudo .integra-lendo {
+  background-color: #ffff00 !important;
+  color: #000000 !important;
+  box-shadow: 0 0 0 4px #ffff00 !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-lendo *,
+html.integra-contraste #integra-reader-root .integra-reader-conteudo .integra-lendo * {
+  color: #000000 !important;
+  background-color: transparent !important;
+}
+
+/* Links dentro do trecho destacado precisam continuar legíveis sobre o amarelo */
+#integra-reader-root .integra-reader-conteudo .integra-lendo a,
+#integra-reader-root .integra-reader-conteudo .integra-lendo a * {
+  color: #14507a !important;
+  background-color: transparent !important;
+}
+
+html.integra-contraste #integra-reader-root .integra-reader-conteudo .integra-lendo a,
+html.integra-contraste #integra-reader-root .integra-reader-conteudo .integra-lendo a * {
+  color: #000000 !important;
+  background-color: transparent !important;
+  text-decoration: underline !important;
+}
