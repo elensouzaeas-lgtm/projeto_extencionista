@@ -1,0 +1,36 @@
+Integra — Tecnologia que inclui.
+Gerenciador para Windows — versão 1.0.0
+
+COMO USAR
+---------
+1. Dê dois cliques em IntegraGerenciador.exe.
+2. Se aparecer o aviso azul do Windows ("O Windows protegeu seu computador"),
+   clique em "Mais informações" e depois em "Executar assim mesmo".
+3. Na janela da Integra, clique no botão grande "Instalar e abrir a Integra".
+4. O Microsoft Edge vai abrir com a Integra pronta. No alto do navegador,
+   clique no botão azul com A+ e entre com seu e-mail e senha.
+
+Da próxima vez, dê dois cliques no atalho "Integra" da área de trabalho.
+
+O QUE ELE FAZ
+-------------
+O gerenciador guarda a extensão e um perfil do Microsoft Edge na pasta
+%LOCALAPPDATA%\Integra, cria o atalho "Integra" na área de trabalho e no menu
+Iniciar e abre o Edge com a extensão carregada e fixada na barra.
+
+Esse perfil do Edge é separado do Edge que você já usa: os favoritos e as abas
+do seu Edge comum não aparecem nele. O Windows e os seus outros arquivos não
+são alterados. O gerenciador não pede senha de administrador.
+
+PARA REMOVER
+------------
+Abra o atalho Integra, clique em "Remover a Integra" no canto de baixo da
+janela e confirme em "Sim". Feche antes a janela do Edge aberta pelo atalho
+Integra.
+
+Se preferir apagar à mão: feche o Edge aberto pelo Integra, apague o atalho
+"Integra" da área de trabalho e a pasta %LOCALAPPDATA%\Integra.
+
+MAIS INFORMAÇÕES
+----------------
+https://github.com/elensouzaeas-lgtm/projeto_extencionista

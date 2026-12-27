@@ -9,6 +9,27 @@ Os pacotes em `dist/packages/` já estão gerados e configurados para o Supabase
 Eles também ficam disponíveis na página de
 [Releases](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases).
 
+## Usar sem complicação no Windows
+
+Para quem só quer usar a Integra, sem instalar nada à mão, baixe o gerenciador:
+[**IntegraGerenciador.exe**](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.0.0/IntegraGerenciador.exe)
+
+1. Baixe o arquivo e dê dois cliques.
+2. Se o Windows mostrar o aviso azul "O Windows protegeu o computador", clique em
+   **Mais informações** e depois em **Executar assim mesmo**. O programa ainda não tem
+   assinatura digital paga; por isso o aviso aparece.
+3. Na janela da Integra, clique no botão grande **Instalar e abrir a Integra**.
+
+O gerenciador copia a extensão para `%LOCALAPPDATA%\Integra`, cria o atalho **Integra** na
+área de trabalho e abre o Microsoft Edge com a extensão carregada e o botão A+ já fixado no
+alto do navegador. Na primeira vez abre também uma página com os primeiros passos. Depois,
+basta dar dois cliques no atalho **Integra**.
+
+Ele usa um perfil separado do Edge, só para a Integra, então não mexe no Edge que a pessoa
+já usa. Funciona no Windows 10 e 11 com o Microsoft Edge; para Chrome, Brave, Opera, Firefox
+e Safari, use a instalação manual abaixo. Detalhes, limitações e como compilar estão em
+[`gerenciador/README.md`](gerenciador/README.md).
+
 ## Recursos
 
 - Login com e-mail e senha pelo Supabase Auth. Os recursos só são liberados com uma sessão ativa.
@@ -21,7 +42,7 @@ Eles também ficam disponíveis na página de
 - Restaurar configurações com confirmação, sem deslogar a conta.
 - Tamanho da página em cinco níveis e alto contraste, mantidos da versão 1.0.0.
 
-## Instalar
+## Instalar manualmente
 
 Os pacotes para Chrome, Edge, Brave e Opera são carregados como extensão sem compactação.
 Baixe o `.zip` do navegador em `dist/packages/` ou na Release, descompacte em uma pasta fixa
@@ -92,7 +113,14 @@ src/             código da extensão
 supabase/        schema.sql, recovery.html e instruções do Supabase
 docs/            instalação, privacidade e relatório de testes
 tests/           testes ponta a ponta com Playwright
+gerenciador/     código, página de boas-vindas e executável do gerenciador para Windows
 dist/            build final e pacotes por navegador
+```
+
+Para gerar o gerenciador de novo, depois do build da extensão:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File gerenciador\compilar.ps1
 ```
 
 ## Testes
@@ -115,6 +143,11 @@ Chrome e Edge foram executados nos testes automatizados. Firefox, Brave, Opera e
 gerados e revisados, mas ainda não foram testados em execução. A leitura em voz alta foi
 validada com fala simulada; o áudio real depende das vozes instaladas no sistema. A
 identificação do conteúdo principal é heurística e pode variar em páginas fora do padrão.
+
+O gerenciador para Windows foi testado no Edge 159, em uma instalação nova e na abertura
+seguinte, incluindo o popup de login e a remoção. Ele não é assinado digitalmente e ainda não
+foi testado em outros computadores ou versões do Windows. Veja
+[`gerenciador/README.md`](gerenciador/README.md).
 
 ## Privacidade
 

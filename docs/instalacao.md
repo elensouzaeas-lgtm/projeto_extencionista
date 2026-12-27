@@ -1,8 +1,35 @@
-# Instalação por navegador
+# Instalação
 
 Os pacotes em `dist/packages/` já estão gerados com o Supabase do projeto. Cada `.zip` pode
 ser descompactado em uma pasta fixa e carregado como extensão sem compactação. As pastas
 equivalentes ficam em `dist/<navegador>/`.
+
+## Opção mais simples no Windows: gerenciador
+
+Para quem tem pouca prática com computador, o gerenciador faz a instalação no Microsoft Edge
+sem precisar entrar na página de extensões:
+
+1. Baixe o
+   [`IntegraGerenciador.exe`](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.0.0/IntegraGerenciador.exe)
+   e dê dois cliques.
+2. Se aparecer o aviso azul do Windows, clique em **Mais informações** e depois em
+   **Executar assim mesmo**.
+3. Clique no botão grande **Instalar e abrir a Integra**.
+
+O gerenciador guarda a extensão em `%LOCALAPPDATA%\Integra\Extensao`, usa um perfil do Edge
+só para a Integra (com o nome **Integra**) e cria o atalho **Integra** na área de trabalho e
+no menu Iniciar. Nas próximas vezes, basta clicar nesse atalho. Para desfazer, abra o
+gerenciador e clique em **Remover a Integra** no canto de baixo da janela.
+
+O perfil aberto pelo atalho Integra é separado do Edge comum: favoritos, abas e senhas de
+sites do Edge que a pessoa já usava não aparecem nele. O gerenciador funciona só com o Edge
+no Windows 10 e 11 e não é assinado digitalmente. Mais detalhes em
+[`gerenciador/README.md`](../gerenciador/README.md).
+
+## Instalação manual por navegador
+
+Use este caminho para Chrome, Brave, Opera, Firefox, Safari, ou para instalar a extensão no
+Edge comum que você já usa.
 
 | Navegador | Pasta | Pacote |
 | --- | --- | --- |

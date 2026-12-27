@@ -1,5 +1,21 @@
 # Histórico de alterações
 
+## Gerenciador para Windows 1.0.0 — 27/12/2026
+
+Aplicativo à parte, para quem só quer usar a Integra sem passar pelas telas de desenvolvedor
+do navegador.
+
+- Instala a extensão (build do Edge), cria o atalho **Integra** na área de trabalho e no menu
+  Iniciar e abre o Microsoft Edge já com a extensão carregada e o botão A+ fixado.
+- Tem uma janela com letras grandes, botão único **Instalar e abrir a Integra**, uma tela
+  **Como usar** e a opção **Remover a Integra**.
+- Usa um perfil separado do Edge, com o nome Integra, e não pede permissão de administrador.
+- Inclui a página de boas-vindas publicada no GitHub Pages em
+  `gerenciador/boas-vindas.html`.
+- Testado no Edge 159 no Windows: instalação nova, abertura seguinte, popup de login real e
+  remoção. O executável não é assinado digitalmente e ainda não foi testado em outras
+  versões do Windows.
+
 ## 2.0.0 — 27/12/2026
 
 Primeira versão com login e com os novos recursos de acessibilidade. Mantém os ícones, as

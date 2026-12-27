@@ -14,6 +14,7 @@ sido executado.
 | Leitura em voz alta | Lógica validada com `speechSynthesis` simulado (fila, voz pt-BR, eventos, destaque, pausa/retomada, velocidade, erros). **Áudio real e vozes do sistema operacional não foram testados.** |
 | Login | Validado contra um Supabase Auth simulado local (`tests/mock_supabase.py`), não contra um projeto Supabase real. |
 | Resultado | **42/42** casos no Chromium e **42/42** no Edge (27/12/2026) |
+| Gerenciador (Windows) | Instalação, atalhos, perfil com botão fixado, popup real do Supabase, abertura seguinte e remoção validados no Edge 159 (veja abaixo) |
 
 ## O que os testes cobrem
 
@@ -54,6 +55,32 @@ São 42 casos, separados por assunto:
 Além disso, cada caso falha se aparecer erro de JavaScript não esperado na página ou no
 popup. Respostas HTTP 4xx do Supabase simulado nos casos de erro de login são esperadas e
 não contam como erro de JavaScript.
+
+## Gerenciador para Windows
+
+O gerenciador (`gerenciador/IntegraGerenciador.exe`) foi validado à parte dos 42 casos, em
+27/12/2026, no Windows com Edge 159:
+
+| Verificação | Resultado |
+| --- | --- |
+| Janela inicial com botão **Instalar e abrir a Integra** | OK (captura de tela conferida) |
+| Instalação nova pelo clique no botão principal | OK |
+| Cópia da extensão, do executável e do ícone para a pasta isolada de teste | OK (28 arquivos da extensão) |
+| Atalhos `Integra.lnk` na área de trabalho e no menu Iniciar | OK |
+| Perfil do Edge criado com nome **Integra** e botão A+ fixado | OK |
+| Edge aberto maximizado na página de boas-vindas | OK |
+| Clique no botão A+ abrindo o popup com a configuração real do Supabase | OK (tela de login da Integra) |
+| Abertura seguinte pelo botão **Abrir a Integra** com o perfil já existente | OK |
+| Janela **Como usar a Integra** | OK (captura de tela conferida) |
+| Remoção pelo botão **Remover a Integra** com confirmação | OK (pasta apagada após fechar) |
+
+Limitações desse teste: foi usado um caminho isolado no mesmo computador, não uma instalação
+em outra máquina; o caminho de produção (`%LOCALAPPDATA%\Integra` e os atalhos reais da área
+de trabalho e do menu Iniciar) tem o mesmo código, mas os atalhos reais não foram acionados
+por clique. O aviso do SmartScreen em um download real, antivírus de terceiros, Windows 7/8,
+Edge Insider e versões futuras do Edge que mudem o suporte a `--load-extension` não foram
+testados. A página de boas-vindas foi conferida localmente; a versão publicada no GitHub
+Pages precisa ser aberta uma vez depois do envio para confirmar o endereço.
 
 ## Como repetir
 

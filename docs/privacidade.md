@@ -4,6 +4,13 @@ O Integra — Tecnologia que inclui. funciona sem coletar dados de navegação. 
 visitadas, o histórico, o texto lido e as preferências não são enviados ao Supabase nem a
 nenhum outro servidor.
 
+O gerenciador para Windows também não tem cadastro, telemetria nem atualização automática.
+Ele apenas copia os arquivos da extensão para `%LOCALAPPDATA%\Integra`, cria os atalhos e
+abre o Microsoft Edge com um perfil local próprio. A página de boas-vindas é estática e fica
+no GitHub Pages; como qualquer página acessada, o GitHub registra o endereço IP e os dados
+usuais de acesso do navegador. O login continua sendo feito pela extensão, direto no
+Supabase.
+
 ## O que fica guardado
 
 - Preferências (`escala`, `contraste`, `vozVelocidade`, `cursorEstilo` e `leitorTamanho`):
