@@ -1,5 +1,27 @@
 # Histórico de alterações
 
+## Mensagens de cadastro e limite de e-mail — 28/12/2026
+
+Ao criar uma conta, o popup podia mostrar "Não foi possível concluir a operação. Tente novamente"
+quando o Supabase recusava o envio do e-mail de confirmação (limite de envios ou endereço não
+autorizado no envio padrão) ou quando o servidor de login tinha uma falha inesperada. A extensão
+continua na versão 2.1.0; os pacotes em `dist/packages/` foram gerados de novo.
+
+- Mensagens amigáveis, sem detalhes técnicos, para limite de e-mails, endereço não autorizado,
+  criação de contas por e-mail desativada e erro inesperado do servidor de login.
+- Quando o e-mail já está cadastrado e confirmado, o popup agora avisa "Este e-mail já está
+  cadastrado. Tente entrar." em vez de dizer que enviou um link de confirmação.
+- As páginas de confirmação e de recuperação de senha diferenciam o limite de e-mails do limite
+  de tentativas e avisam quando o envio para o endereço não foi autorizado.
+- Documentação atualizada com o limite de 2 e-mails por hora do envio padrão do Supabase e a
+  recomendação de configurar um SMTP próprio.
+- Testes novos para cadastro (limite de e-mails, endereço não autorizado, erro do servidor,
+  e-mail já cadastrado e recurso desativado), exclusão e nova conta com o mesmo e-mail e
+  respostas de reenvio nas páginas.
+- Testes em 28/12/2026: 16/16 nos casos de cadastro e exclusão (8 no Chromium e 8 no Edge),
+  33/33 na página de confirmação (1 verificação estática e 16 casos em cada navegador) e 25/25
+  na página de recuperação (1 verificação estática e 12 casos em cada navegador).
+
 ## Correção da recuperação de senha — 28/12/2026
 
 A página de recuperação de senha não reconhecia o formato de link enviado pelo Supabase e

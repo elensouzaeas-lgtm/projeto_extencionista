@@ -1230,7 +1230,15 @@
           var codigo = codigoDoErro(dadosErro);
           var mensagem = String(dadosErro.msg || dadosErro.message || dadosErro.error_description || "");
           if (resposta.status === 429) {
-            definirStatusReenvio("Muitos pedidos seguidos. Aguarde alguns minutos e tente novamente.", "erro");
+            if (/over_email_send_rate_limit|email rate limit|too many emails/.test(codigo + " " + mensagem.toLowerCase())) {
+              definirStatusReenvio("Muitos e-mails foram enviados em pouco tempo. Aguarde um pouco (pode levar até uma hora) e tente novamente.", "erro");
+            } else {
+              definirStatusReenvio("Muitos pedidos seguidos. Aguarde alguns minutos e tente novamente.", "erro");
+            }
+            return;
+          }
+          if (/email_address_not_authorized/.test(codigo) || /email address not authorized/i.test(mensagem)) {
+            definirStatusReenvio("Não foi possível enviar o e-mail para este endereço. Fale com quem cuida da Integra.", "erro");
             return;
           }
           if (/email_address_invalid|validation_failed|invalid_email/.test(codigo) || /email address is invalid/i.test(mensagem)) {

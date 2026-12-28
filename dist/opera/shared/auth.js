@@ -31,6 +31,13 @@
     weak_password: "A senha é muito fraca. Use pelo menos 6 caracteres.",
     over_request_rate_limit:
       "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.",
+    over_email_send_rate_limit:
+      "Muitos e-mails foram enviados em pouco tempo. Aguarde um pouco (pode levar até uma hora) e tente novamente.",
+    email_address_not_authorized:
+      "Não foi possível enviar o e-mail para este endereço. Fale com quem cuida da Integra.",
+    email_provider_disabled: "A criação de contas por e-mail está desativada no momento.",
+    unexpected_failure:
+      "O servidor de login teve um problema inesperado. Tente novamente em alguns minutos.",
     email_address_invalid: "Digite um e-mail válido.",
     validation_failed: "Confira o e-mail e a senha digitados.",
     signup_disabled: "A criação de contas está desativada no momento.",
@@ -145,8 +152,15 @@
 
   function codigoDoErro(dados, statusHttp) {
     if (dados && typeof dados === "object") {
-      if (dados.error_code) return String(dados.error_code);
+      const codigo = String(dados.error_code || "").trim().toLowerCase();
+      if (codigo && MENSAGENS[codigo]) return codigo;
       const texto = String(dados.msg || dados.error_description || dados.error || dados.message || "");
+      if (/email rate limit|too many emails|over_email_send_rate_limit/i.test(texto)) {
+        return "over_email_send_rate_limit";
+      }
+      if (/email address not authorized|email_address_not_authorized/i.test(texto)) {
+        return "email_address_not_authorized";
+      }
       if (/invalid login credentials/i.test(texto)) return "invalid_credentials";
       if (/email not confirmed/i.test(texto)) return "email_not_confirmed";
       if (/already (registered|exists)/i.test(texto)) return "user_already_exists";
@@ -156,8 +170,10 @@
       if (/signups? (not allowed|disabled)/i.test(texto)) return "signup_disabled";
       if (/refresh token|expired|invalid_grant/i.test(texto)) return "sessao_expirada";
       if (/validation/i.test(texto)) return "validation_failed";
+      if (codigo) return codigo;
     }
     if (statusHttp === 429) return "over_request_rate_limit";
+    if (statusHttp >= 500) return "unexpected_failure";
     if (statusHttp === 401 || statusHttp === 403) return "invalid_credentials";
     return "generico";
   }
@@ -241,10 +257,25 @@
     });
     const sessao = normalizarSessao(dados);
     if (sessao) await saveSession(sessao);
+    // Sem sessão (confirmação de e-mail pendente), o Supabase devolve o
+    // usuário diretamente na raiz; com sessão, devolve em `user`.
+    const usuario = (dados && dados.user) || (dados && dados.id ? dados : null);
+    // Com a confirmação de e-mail ativada, o Supabase responde 200 com um
+    // usuário sem identidades quando o e-mail já está cadastrado e confirmado,
+    // para não revelar quais endereços existem. Não mostramos "enviamos link".
+    if (
+      !sessao &&
+      usuario &&
+      !usuario.invited_at &&
+      Array.isArray(usuario.identities) &&
+      usuario.identities.length === 0
+    ) {
+      throw criarErro("user_already_exists");
+    }
     return {
       sessao,
       precisaConfirmarEmail: !sessao,
-      usuario: (dados && dados.user) || null
+      usuario
     };
   }
 

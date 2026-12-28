@@ -831,6 +831,16 @@
         return String(dados.msg || dados.message || dados.error_description || "");
       }
 
+      function ehLimiteDeEmails(dados) {
+        var texto = (codigoDoErro(dados) + " " + mensagemDoErro(dados)).toLowerCase();
+        return /over_email_send_rate_limit|email rate limit|too many emails/.test(texto);
+      }
+
+      function ehEmailNaoAutorizado(dados) {
+        var texto = (codigoDoErro(dados) + " " + mensagemDoErro(dados)).toLowerCase();
+        return /email_address_not_authorized|email address not authorized/.test(texto);
+      }
+
       function erroDeLink(status, dados) {
         var codigo = codigoDoErro(dados);
         return Boolean(
@@ -1157,7 +1167,15 @@
             return;
           }
           if (resposta.status === 429) {
-            definirStatusReenvio("Muitos pedidos seguidos. Aguarde alguns minutos e tente novamente.", "erro");
+            if (ehLimiteDeEmails(resposta.dados)) {
+              definirStatusReenvio("Muitos e-mails foram enviados em pouco tempo. Aguarde um pouco (pode levar até uma hora) e tente novamente.", "erro");
+            } else {
+              definirStatusReenvio("Muitos pedidos seguidos. Aguarde alguns minutos e tente novamente.", "erro");
+            }
+            return;
+          }
+          if (ehEmailNaoAutorizado(resposta.dados)) {
+            definirStatusReenvio("Não foi possível enviar o e-mail para este endereço. Fale com quem cuida da Integra.", "erro");
             return;
           }
           var codigo = codigoDoErro(resposta.dados);

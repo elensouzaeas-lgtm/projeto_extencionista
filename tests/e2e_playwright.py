@@ -165,10 +165,11 @@ class Ambiente:
                     if "favicon" in texto.lower():
                         return
                     # Respostas HTTP de erro do Supabase simulado (senha errada,
-                    # e-mail já cadastrado, refresh revogado...) são esperadas
-                    # nos testes de login e não são erros de JavaScript.
+                    # e-mail já cadastrado, refresh revogado, falha de servidor
+                    # simulada...) são esperadas nos testes e não são erros de
+                    # JavaScript.
                     if texto.startswith("Failed to load resource") and re.search(
-                        r"status of (400|401|403|404|409|422|429)\b", texto
+                        r"status of (400|401|403|404|409|422|429|500)\b", texto
                     ):
                         return
                     self.erros_js.append(f"[{rotulo}] console.error: {texto}")

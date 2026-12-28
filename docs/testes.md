@@ -8,8 +8,8 @@ Nenhuma compatibilidade é declarada para navegador que não tenha sido executad
 | Item | Situação |
 | --- | --- |
 | Builds geradas | chrome, edge, brave, opera, firefox e safari; só Chromium e Edge foram executados |
-| Extensão 2.1.0 | **45/45** casos no Chromium e **45/45** no Edge (27/12/2026), contra um Supabase Auth simulado |
-| Página de confirmação de e-mail | **17/17** no Chromium e **17/17** no Edge (27/12/2026): 1 verificação estática e 16 casos de navegador contra um Supabase Auth simulado em memória |
+| Extensão 2.1.0 | **45/45** casos no Chromium e **45/45** no Edge (27/12/2026) na suíte completa; **8/8** casos novos ou ajustados de cadastro e exclusão em cada navegador (28/12/2026), contra um Supabase Auth simulado |
+| Página de confirmação de e-mail | **17/17** no Chromium e **17/17** no Edge (28/12/2026): 1 verificação estática e 16 casos de navegador contra um Supabase Auth simulado em memória |
 | Página de recuperação de senha | **25/25** no total (28/12/2026): 1 verificação estática e 12 casos em cada navegador (Chromium e Edge) contra um Supabase Auth simulado em memória |
 | Páginas publicadas | Abertas no Chromium e no Edge contra o Supabase real: sem link, a confirmação mostrou "Link de confirmação não encontrado" e a recuperação, "Link de recuperação não encontrado"; com token inválido, as duas mostraram "Link inválido ou expirado" |
 | Gerenciador para Windows 1.1.0 | Validado no Windows com Edge 159 e Chrome 159: telas, instalação nova no Edge em pasta isolada, abertura pelo atalho e remoção |
@@ -17,27 +17,32 @@ Nenhuma compatibilidade é declarada para navegador que não tenha sido executad
 
 ## O que foi testado
 
-- **Extensão (45 casos nos testes de ponta a ponta):** login, criação de conta, recuperação de
+- **Extensão (51 casos nos testes de ponta a ponta; 8/8 dos casos de cadastro e exclusão
+  repetidos em 28/12/2026 em cada navegador):** login, criação de conta, recuperação de
   senha, sessão (renovação, expiração e saída), bloqueio dos recursos sem login, tamanho da
   página, alto contraste, cursor personalizado, leitura em voz alta com fala simulada, modo de
   leitura, restauração das configurações, página restrita do navegador e exclusão de conta
-  contra o Supabase simulado (confirmação, cancelamento, sucesso e servidor sem a função).
+  contra o Supabase simulado (confirmação, cancelamento, sucesso, servidor sem a função e nova
+  conta com o mesmo e-mail). Os casos de cadastro também cobrem limite de e-mails, endereço
+  não autorizado, erro do servidor, e-mail já cadastrado e criação de contas por e-mail
+  desativada.
 - **Página de confirmação de e-mail (16 casos de navegador):** os dois formatos de retorno do
   Supabase (link direto com `token_hash` e redirecionamento padrão com tokens no `#`);
   verificação, sucesso com redirecionamento automático e cancelamento, já confirmado, link
   inválido ou expirado, página sem link, erros de rede, de servidor e excesso de tentativas,
-  nova tentativa, formulário de novo link, limpeza da URL, armazenamento local sem tokens ou
-  e-mail, acessibilidade (foco, contraste, alvos de toque, movimento reduzido) e telas de
-  390 px e 320 px sem rolagem horizontal.
+  nova tentativa, formulário de novo link (incluindo limite de e-mails, limite de requisições,
+  endereço não autorizado e falhas do servidor), limpeza da URL, armazenamento local sem
+  tokens ou e-mail, acessibilidade (foco, contraste, alvos de toque, movimento reduzido) e
+  telas de 390 px e 320 px sem rolagem horizontal.
 - **Página de recuperação de senha (12 casos de navegador):** os dois formatos de retorno do
   Supabase (link direto com `token_hash` e redirecionamento padrão com tokens no `#`), criação
   da nova senha, senha curta ou diferente, erros de senha fraca ou igual à antiga, erros de
   rede, servidor e excesso de tentativas, nova tentativa, sessão expirada, links inválidos,
-  expirados, usados, de outro tipo ou ausentes, pedido de novo link, limpeza da URL,
-  armazenamento local sem tokens ou cookies, encerramento da sessão temporária,
-  encaminhamento de links de recuperação que caem na página de confirmação, acessibilidade
-  (foco, contraste, alvos de toque, movimento reduzido) e telas de 390 px e 320 px sem rolagem
-  horizontal.
+  expirados, usados, de outro tipo ou ausentes, pedido de novo link (incluindo limite de
+  e-mails, limite de requisições e endereço não autorizado), limpeza da URL, armazenamento
+  local sem tokens ou cookies, encerramento da sessão temporária, encaminhamento de links de
+  recuperação que caem na página de confirmação, acessibilidade (foco, contraste, alvos de
+  toque, movimento reduzido) e telas de 390 px e 320 px sem rolagem horizontal.
 - **Páginas publicadas:** as URLs do GitHub Pages foram abertas no Chromium e no Edge. Sem
   link, a confirmação mostrou "Link de confirmação não encontrado" e a recuperação, "Link de
   recuperação não encontrado". Com um token falso, o Supabase real respondeu recusando o token
@@ -81,7 +86,9 @@ pelo próprio Playwright. As execuções podem receber `--navegadores chromium` 
   SMTP).
 - **E-mail real:** o envio de e-mail pelo Supabase e os ciclos completos de confirmação e de
   recuperação de senha com um e-mail de verdade não foram executados. Os testes nas páginas
-  publicadas cobriram apenas os estados sem link e de link inválido contra o servidor real.
+  publicadas cobriram apenas os estados sem link e de link inválido contra o servidor real. O
+  envio padrão do Supabase tem limite de 2 e-mails por hora no projeto inteiro e só entrega
+  para membros da equipe; para atender qualquer pessoa, configure um SMTP próprio.
 - **Navegadores:** somente Chromium e Edge foram executados. Firefox, Brave, Opera e Safari
   foram gerados e revisados, mas não testados em execução.
 - **Voz e acessibilidade:** a leitura em voz alta foi testada com fala simulada, não com áudio

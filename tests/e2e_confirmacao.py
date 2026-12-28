@@ -1023,6 +1023,10 @@ async def caso_reenvio(amb: Ambiente):
     msg_erro_geral = "Não foi possível pedir um novo link agora. Tente novamente em alguns minutos."
     msg_email = "Digite um e-mail válido, como voce@exemplo.com."
     msg_taxa = "Muitos pedidos seguidos. Aguarde alguns minutos e tente novamente."
+    msg_taxa_emails = (
+        "Muitos e-mails foram enviados em pouco tempo. Aguarde um pouco (pode levar até uma hora) e tente novamente."
+    )
+    msg_nao_autorizado = "Não foi possível enviar o e-mail para este endereço. Fale com quem cuida da Integra."
     msg_rede = "Não foi possível conectar ao servidor. Verifique sua internet e tente novamente."
 
     # 2) 200: mensagem neutra de sucesso e campo limpo.
@@ -1031,36 +1035,44 @@ async def caso_reenvio(amb: Ambiente):
     verificar(await pagina.input_value("#email-reenvio") == "", "campo deveria ser limpo após o envio")
     verificar(await pagina.get_attribute("#status-reenvio", "role") == "status", "status deveria manter o papel")
 
-    # 3) 429: limite de envios.
+    # 3) 429 de limite de e-mails: orienta a aguardar o limite do Supabase.
     mock.overrides["resend"].append((429, {"code": 429, "error_code": "over_email_send_rate_limit", "msg": "Email rate limit exceeded"}))
-    await enviar(msg_taxa, "erro", 2)
+    await enviar(msg_taxa_emails, "erro", 2)
 
-    # 4) 500: falha do servidor.
+    # 4) 429 de limite de requisições: mensagem diferente do limite de e-mails.
+    mock.overrides["resend"].append((429, {"code": 429, "error_code": "over_request_rate_limit", "msg": "Request rate limit reached"}))
+    await enviar(msg_taxa, "erro", 3)
+
+    # 5) 400 de e-mail não autorizado no envio padrão do Supabase.
+    mock.overrides["resend"].append((400, {"code": 400, "error_code": "email_address_not_authorized", "msg": "Email address not authorized"}))
+    await enviar(msg_nao_autorizado, "erro", 4)
+
+    # 6) 500: falha do servidor.
     mock.overrides["resend"].append((500, {"code": 500, "error_code": "unexpected_failure", "msg": "Internal error"}))
-    await enviar(msg_erro_geral, "erro", 3)
+    await enviar(msg_erro_geral, "erro", 5)
 
-    # 5) Falha de rede.
+    # 7) Falha de rede.
     mock.overrides["resend"].append("abort")
-    await enviar(msg_rede, "erro", 4)
+    await enviar(msg_rede, "erro", 6)
 
-    # 6) 400 de e-mail inválido devolvido pelo servidor.
+    # 8) 400 de e-mail inválido devolvido pelo servidor.
     mock.overrides["resend"].append((400, {"code": 400, "error_code": "email_address_invalid", "msg": "Email address is invalid"}))
-    await enviar(msg_email, "erro", 5)
+    await enviar(msg_email, "erro", 7)
 
-    # 7) 400 de conta já confirmada: mensagem neutra orientando a entrar.
+    # 9) 400 de conta já confirmada: mensagem neutra orientando a entrar.
     mock.overrides["resend"].append((400, {"code": 400, "error_code": "user_already_confirmed", "msg": "User already confirmed"}))
-    await enviar(msg_ja, "sucesso", 6)
+    await enviar(msg_ja, "sucesso", 8)
 
-    # 8) 400 de recurso desligado: mensagem genérica (não acusa e-mail inválido).
+    # 10) 400 de recurso desligado: mensagem genérica (não acusa e-mail inválido).
     mock.overrides["resend"].append((400, {"code": 400, "error_code": "signup_disabled", "msg": "Signups not allowed for this instance"}))
-    await enviar(msg_erro_geral, "erro", 7)
+    await enviar(msg_erro_geral, "erro", 9)
 
-    # 9) 422 de validação: pede e-mail válido.
+    # 11) 422 de validação: pede e-mail válido.
     mock.overrides["resend"].append((422, {"code": 422, "error_code": "validation_failed", "msg": "Invalid email address"}))
-    await enviar(msg_email, "erro", 8)
+    await enviar(msg_email, "erro", 10)
 
     requests = mock.chamadas("/auth/v1/resend")
-    verificar(len(requests) == 8, f"deveria haver 8 chamadas de reenvio: {len(requests)}")
+    verificar(len(requests) == 10, f"deveria haver 10 chamadas de reenvio: {len(requests)}")
     for req in requests:
         verificar(req["metodo"] == "POST", "reenvio deveria ser POST")
         verificar(req["corpo"] == {"type": "signup", "email": email}, f"corpo do reenvio inesperado: {req['corpo']!r}")
@@ -1068,7 +1080,8 @@ async def caso_reenvio(amb: Ambiente):
                   f"redirect_to do reenvio deveria ser a página limpa: {req['consulta']!r}")
         verificar(req["apikey"] == CHAVE_PUBLICA, "reenvio sem a chave publishable")
     await sem_detalhes_tecnicos(pagina, [
-        "over_email_send_rate_limit", "internal error", "email_address_invalid", "user_already_confirmed",
+        "over_email_send_rate_limit", "over_request_rate_limit", "email rate limit", "email_address_not_authorized",
+        "email address not authorized", "internal error", "email_address_invalid", "user_already_confirmed",
         "signup_disabled", "validation_failed", "failed to fetch", "supabase",
     ])
     conferir_url_limpa(pagina, amb.url())

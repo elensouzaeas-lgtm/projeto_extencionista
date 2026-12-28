@@ -761,14 +761,18 @@ async def caso_reenvio(amb: Ambiente):
     await conferir_contraste(pagina, "reenvio com sucesso")
 
     mock.overrides["recover"].extend([
+        (429, {"code": 429, "error_code": "over_email_send_rate_limit", "msg": "Email rate limit exceeded"}),
         (429, {"code": 429, "error_code": "over_request_rate_limit", "msg": "Request rate limit reached"}),
+        (400, {"code": 400, "error_code": "email_address_not_authorized", "msg": "Email address not authorized"}),
         (400, {"code": 400, "error_code": "validation_failed", "msg": "Invalid email address"}),
         (400, {"code": 400, "error_code": "email_address_invalid", "msg": "Email address is invalid"}),
         (500, {"code": 500, "error_code": "unexpected_failure", "msg": "Internal error"}),
         "abort",
     ])
     casos = [
-        ("Muitos pedidos seguidos", "limite de envios"),
+        ("Muitos e-mails foram enviados em pouco tempo", "limite de e-mails"),
+        ("Muitos pedidos seguidos", "limite de requisições"),
+        ("Não foi possível enviar o e-mail para este endereço", "e-mail não autorizado"),
         ("Digite um e-mail válido", "e-mail inválido do servidor"),
         ("Digite um e-mail válido", "email_address_invalid"),
         ("Não foi possível pedir um novo link agora", "erro de servidor"),
@@ -779,8 +783,12 @@ async def caso_reenvio(amb: Ambiente):
         verificar(await visivel(pagina, "#status-reenvio"), f"mensagem deveria aparecer em {rotulo}")
         await conferir_contraste(pagina, f"reenvio {rotulo}")
 
-    verificar(len(mock.chamadas("/auth/v1/recover")) == 6, "deveria haver 6 chamadas a /recover")
-    await sem_detalhes_tecnicos(pagina, ["500", "429", "unexpected_failure", "validation_failed", "supabase"])
+    verificar(len(mock.chamadas("/auth/v1/recover")) == 8, "deveria haver 8 chamadas a /recover")
+    await sem_detalhes_tecnicos(pagina, [
+        "500", "429", "unexpected_failure", "validation_failed", "supabase",
+        "over_email_send_rate_limit", "over_request_rate_limit", "email rate limit",
+        "email_address_not_authorized", "email address not authorized",
+    ])
     await asyncio.sleep(0.45)
     await amb.screenshot(pagina, "recuperacao-07-reenvio-desktop")
 

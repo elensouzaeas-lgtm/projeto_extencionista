@@ -178,9 +178,12 @@ As variáveis `INTEGRA_SUPABASE_URL`, `INTEGRA_SUPABASE_ANON_KEY` e
 11. Abra `recovery.html` sem link: deve aparecer "Link de recuperação não encontrado" e o mesmo
     formulário para pedir um novo link.
 
-O envio padrão do Supabase costuma entregar apenas para e-mails de membros da equipe do
-projeto e tem limite de poucos envios por hora. Para enviar a qualquer pessoa, configure um
-SMTP próprio. Se o e-mail não chegar, confira a caixa de spam e as configurações de SMTP.
+O envio padrão do Supabase entrega apenas para e-mails de membros da equipe do projeto e tem
+limite de 2 e-mails por hora para o projeto inteiro. Para enviar a qualquer pessoa e evitar o
+bloqueio por limite, configure um SMTP próprio em *Authentication → Emails → SMTP Settings*
+(ou *Project Settings → Auth → SMTP Settings*). Se o e-mail não chegar, confira a caixa de
+spam e as configurações de SMTP. Se o popup avisar que muitos e-mails foram enviados ou que
+não foi possível enviar para o endereço, aguarde o limite ou configure o SMTP próprio.
 
 ## 7. Segurança e privacidade
 
@@ -204,6 +207,10 @@ SMTP próprio. Se o e-mail não chegar, confira a caixa de spam e as configuraç
 | Popup mostra "Login ainda não configurado" | Preencha `config/supabase.json` e rode `python scripts/build.py` de novo. |
 | "Confirme seu e-mail antes de entrar." | Abra o link enviado por e-mail e conclua a confirmação na página. |
 | E-mail de confirmação ou de recuperação não chega | Confira o spam; o envio padrão tem limite e só entrega para membros da equipe. Para outros destinatários, configure um SMTP próprio. |
+| Popup mostra "Muitos e-mails foram enviados em pouco tempo..." | O limite de envio do Supabase foi atingido (2 e-mails por hora no projeto inteiro). Aguarde cerca de uma hora ou configure um SMTP próprio. |
+| Popup mostra "Não foi possível enviar o e-mail para este endereço..." | O envio padrão do Supabase só entrega para membros da equipe do projeto. Configure um SMTP próprio para enviar aos demais endereços. |
+| Popup mostra "O servidor de login teve um problema inesperado..." | Tente de novo em alguns minutos. Se continuar, confira os logs em *Authentication → Logs* no Supabase. |
+| Popup mostra "Este e-mail já está cadastrado. Tente entrar." | A conta já existe. Entre com a senha ou use **Esqueci minha senha** para criar outra. |
 | O link do e-mail abre a página padrão do Supabase | Coloque a URL de `confirmacao.html` na **Site URL** ou use o modelo com `token_hash`. |
 | O link de recuperação abre a confirmação ou diz "Link não encontrado" | Confira a **Site URL** e as **Redirect URLs**. Abra o botão do e-mail mais recente; se o link expirou, peça outro na própria página de recuperação. |
 | A página diz "Link de confirmação não encontrado" | A página foi aberta sem o link do e-mail. Abra pelo botão da mensagem ou peça um novo link. |

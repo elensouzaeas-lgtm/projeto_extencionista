@@ -86,6 +86,8 @@ Para o administrador do projeto, o painel do Supabase precisa de:
 - **Site URL:** `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html`
 - **Redirect URLs:** a URL de `confirmacao.html` e a URL de `recovery.html`
 - **Confirm email** ligado em Authentication → Providers → Email.
+- **SMTP próprio** em Authentication → Emails → SMTP Settings (recomendado): o envio padrão do
+  Supabase só entrega para membros da equipe do projeto e tem limite de 2 e-mails por hora.
 
 O modelo de e-mail pode continuar sendo o padrão do Supabase. Se quiser usar o link direto
 com `token_hash` na confirmação ou na recuperação de senha, os modelos estão em
@@ -143,10 +145,11 @@ dist/            build final e pacotes por navegador
 ## Testes
 
 Os testes ficam em `tests/` e usam Playwright com um site local e um Supabase Auth simulado.
-Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge na extensão, 17/17 no
-Chromium e 17/17 no Edge na página de confirmação de e-mail, e 25/25 na página de recuperação
-de senha (uma verificação estática e 12 casos em cada navegador). O relatório e as limitações
-estão em [`docs/testes.md`](docs/testes.md).
+Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge na suíte completa da
+extensão (27/12/2026) e 8/8 casos novos ou ajustados de cadastro e exclusão em cada navegador
+(28/12/2026), 17/17 no Chromium e 17/17 no Edge na página de confirmação de e-mail, e 25/25 na
+página de recuperação de senha (uma verificação estática e 12 casos em cada navegador). O
+relatório e as limitações estão em [`docs/testes.md`](docs/testes.md).
 
 ```powershell
 python -u tests/e2e_confirmacao.py --navegadores chromium,msedge

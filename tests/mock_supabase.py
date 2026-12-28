@@ -49,6 +49,8 @@ def criar_estado(semear: bool = True) -> dict:
         "requisicoes": [],
         "expires_in": 3600,
         "taxa_limite": False,
+        "signup_erro": None,
+        "signup_obfuscado": False,
         "rpc_delete_ausente": False,
         "contador": {"signup": 0, "login": 0, "refresh": 0, "logout": 0, "recover": 0, "user": 0, "delete": 0},
     }
@@ -247,6 +249,10 @@ class MockSupabaseHandler(BaseHTTPRequestHandler):
     # ------------------------------------------------------------------
     def _signup(self, corpo) -> None:
         self.estado["contador"]["signup"] += 1
+        erro = self.estado.get("signup_erro")
+        if erro:
+            self._enviar(*_erro(*erro))
+            return
         corpo = corpo if isinstance(corpo, dict) else {}
         email = str(corpo.get("email") or "").strip().lower()
         senha = str(corpo.get("password") or "")
@@ -257,6 +263,26 @@ class MockSupabaseHandler(BaseHTTPRequestHandler):
             self._enviar(*_erro(422, "weak_password", "Password should be at least 6 characters."))
             return
         if email in self.estado["usuarios"]:
+            if self.estado.get("signup_obfuscado"):
+                # Com "Confirm email" ligado, o GoTrue responde 200 com um
+                # usuário fictício sem identidades para não revelar se o
+                # endereço já está cadastrado.
+                self._enviar(
+                    200,
+                    {
+                        "id": str(uuid.uuid4()),
+                        "aud": "authenticated",
+                        "role": "authenticated",
+                        "email": email,
+                        "email_confirmed_at": None,
+                        "confirmed_at": None,
+                        "last_sign_in_at": None,
+                        "app_metadata": {"provider": "email", "providers": ["email"]},
+                        "user_metadata": {},
+                        "identities": [],
+                    },
+                )
+                return
             self._enviar(*_erro(422, "user_already_exists", "User already registered"))
             return
         # Contas com "confirmar" no começo do e-mail ficam pendentes de confirmação.

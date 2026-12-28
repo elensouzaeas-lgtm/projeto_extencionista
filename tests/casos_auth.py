@@ -238,6 +238,127 @@ def _(amb):
     verificar(popup.is_visible("#tela-login") and not popup.is_visible("#tela-app"))
 
 
+@caso("criar_conta_email_existente_confirmacao_ativa")
+def _(amb):
+    popup = _abrir_login(amb)
+    popup.click("#aba-criar")
+    amb.mock["signup_obfuscado"] = True
+    popup.fill("#login-email", EMAIL)
+    popup.fill("#login-senha", "outraSenha123")
+    popup.click("#btn-login")
+    esperar_texto(popup, "#login-mensagem", "Este e-mail já está cadastrado. Tente entrar.")
+    verificar("erro" in _classe(popup, "#login-mensagem"))
+    _esperar_botao_livre(popup, "Criar conta")
+    verificar("Conta criada" not in popup.inner_text("#login-mensagem"), "não deveria dizer que a conta foi criada")
+    verificar(amb.mock["contador"]["signup"] == 1)
+    verificar("integraAuthSession" not in amb.local(popup), "não deveria entrar em conta existente")
+    verificar(amb.mock["usuarios"][EMAIL]["password"] == SENHA, "a senha da conta existente não deveria mudar")
+    verificar(popup.is_visible("#tela-login") and not popup.is_visible("#tela-app"))
+
+
+@caso("criar_conta_email_desativado")
+def _(amb):
+    popup = _abrir_login(amb)
+    popup.click("#aba-criar")
+    email = "confirmar.desativado@exemplo.com"
+    amb.mock["signup_erro"] = (400, "email_provider_disabled", "Email logins are disabled")
+    popup.fill("#login-email", email)
+    popup.fill("#login-senha", "senha123456")
+    popup.click("#btn-login")
+    esperar_texto(
+        popup,
+        "#login-mensagem",
+        "A criação de contas por e-mail está desativada no momento.",
+    )
+    verificar("erro" in _classe(popup, "#login-mensagem"))
+    _esperar_botao_livre(popup, "Criar conta")
+    verificar(email not in amb.mock["usuarios"], "conta não deveria ter sido criada")
+    verificar(popup.is_visible("#tela-login") and not popup.is_visible("#tela-app"))
+
+
+@caso("criar_conta_limite_de_emails_e_tentar_de_novo")
+def _(amb):
+    popup = _abrir_login(amb)
+    popup.click("#aba-criar")
+    email = "confirmar.limite@exemplo.com"
+    amb.mock["signup_erro"] = (429, "over_email_send_rate_limit", "email rate limit exceeded")
+    popup.fill("#login-email", email)
+    popup.fill("#login-senha", "senha123456")
+    popup.click("#btn-login")
+    esperar_texto(
+        popup,
+        "#login-mensagem",
+        "Muitos e-mails foram enviados em pouco tempo. Aguarde um pouco (pode levar até uma hora) e tente novamente.",
+    )
+    verificar("erro" in _classe(popup, "#login-mensagem"), "mensagem deveria ser de erro")
+    _esperar_botao_livre(popup, "Criar conta")
+    texto = popup.inner_text("#login-mensagem").lower()
+    for termo in ("429", "rate limit", "over_email", "supabase"):
+        verificar(termo not in texto, f"mensagem não deveria mostrar detalhe técnico {termo!r}: {texto!r}")
+    verificar("integraAuthSession" not in amb.local(popup), "não deveria salvar sessão quando o e-mail falha")
+    verificar(popup.is_visible("#tela-login") and not popup.is_visible("#tela-app"))
+    verificar(popup.input_value("#login-email") == email, "e-mail deveria continuar preenchido")
+    verificar(amb.mock["contador"]["signup"] == 1)
+
+    # Depois que o limite passa, tentar de novo com o mesmo e-mail funciona.
+    amb.mock["signup_erro"] = None
+    popup.click("#btn-login")
+    esperar_texto(popup, "#login-mensagem", f"Conta criada! Enviamos um link de confirmação para {email}.")
+    verificar("erro" not in _classe(popup, "#login-mensagem"), "a nova tentativa deveria dar certo")
+    _esperar_botao_livre(popup, "Entrar")
+    verificar(popup.input_value("#login-email") == email, "e-mail preenchido para entrar")
+    verificar(amb.mock["contador"]["signup"] == 2)
+    verificar(email in amb.mock["usuarios"], "conta deveria existir depois da nova tentativa")
+
+
+@caso("criar_conta_email_nao_autorizado")
+def _(amb):
+    popup = _abrir_login(amb)
+    popup.click("#aba-criar")
+    email = "confirmar.naoautorizado@exemplo.com"
+    amb.mock["signup_erro"] = (400, "email_address_not_authorized", "Email address not authorized")
+    popup.fill("#login-email", email)
+    popup.fill("#login-senha", "senha123456")
+    popup.click("#btn-login")
+    esperar_texto(
+        popup,
+        "#login-mensagem",
+        "Não foi possível enviar o e-mail para este endereço. Fale com quem cuida da Integra.",
+    )
+    verificar("erro" in _classe(popup, "#login-mensagem"))
+    _esperar_botao_livre(popup, "Criar conta")
+    texto = popup.inner_text("#login-mensagem").lower()
+    for termo in ("400", "not authorized", "email_address", "supabase"):
+        verificar(termo not in texto, f"mensagem não deveria mostrar detalhe técnico {termo!r}: {texto!r}")
+    verificar("integraAuthSession" not in amb.local(popup), "não deveria salvar sessão")
+    verificar(email not in amb.mock["usuarios"], "conta não deveria ter sido criada")
+    verificar(popup.is_visible("#tela-login") and not popup.is_visible("#tela-app"))
+
+
+@caso("criar_conta_erro_inesperado_do_servidor")
+def _(amb):
+    popup = _abrir_login(amb)
+    popup.click("#aba-criar")
+    email = "confirmar.servidor@exemplo.com"
+    amb.mock["signup_erro"] = (500, "unexpected_failure", "Database error saving new user")
+    popup.fill("#login-email", email)
+    popup.fill("#login-senha", "senha123456")
+    popup.click("#btn-login")
+    esperar_texto(
+        popup,
+        "#login-mensagem",
+        "O servidor de login teve um problema inesperado. Tente novamente em alguns minutos.",
+    )
+    verificar("erro" in _classe(popup, "#login-mensagem"))
+    _esperar_botao_livre(popup, "Criar conta")
+    texto = popup.inner_text("#login-mensagem").lower()
+    for termo in ("500", "unexpected", "database error", "supabase"):
+        verificar(termo not in texto, f"mensagem não deveria mostrar detalhe técnico {termo!r}: {texto!r}")
+    verificar("integraAuthSession" not in amb.local(popup), "não deveria salvar sessão")
+    verificar(email not in amb.mock["usuarios"], "conta não deveria ter sido criada")
+    verificar(popup.is_visible("#tela-login") and not popup.is_visible("#tela-app"))
+
+
 # ---------------------------------------------------------------------------
 # Recuperar senha
 # ---------------------------------------------------------------------------
@@ -562,6 +683,35 @@ def _(amb):
     esperar_texto(popup, "#login-mensagem", "E-mail ou senha incorretos. Confira e tente novamente.")
     verificar("erro" in _classe(popup, "#login-mensagem"))
     verificar(not popup.is_visible("#tela-app"))
+
+
+@caso("excluir_e_criar_conta_com_o_mesmo_email")
+def _(amb):
+    popup = _abrir_login(amb)
+    amb.login(popup)
+    popup.click("#excluir-conta")
+    popup.wait_for_selector("#confirmar-exclusao:not([hidden])", timeout=4000)
+    popup.fill("#exclusao-palavra", "excluir")
+    popup.click("#confirmar-exclusao-btn")
+    popup.wait_for_selector("#tela-login:not([hidden])", timeout=8000)
+    esperar_texto(popup, "#login-mensagem", "Sua conta foi excluída. Você pode criar outra conta quando quiser.")
+    verificar("erro" not in _classe(popup, "#login-mensagem"))
+    verificar(EMAIL not in amb.mock["usuarios"], "a conta antiga deveria ter sido apagada")
+    verificar(_sessao_de(amb, popup) is None, "a sessão antiga deveria ter sido limpa")
+    _esperar_botao_livre(popup, "Entrar")
+
+    # O mesmo e-mail pode ser usado de novo para criar outra conta.
+    popup.click("#aba-criar")
+    popup.fill("#login-email", EMAIL)
+    popup.fill("#login-senha", "outraSenha123")
+    popup.click("#btn-login")
+    popup.wait_for_selector("#tela-app:not([hidden])", timeout=8000)
+    verificar(amb.mock["contador"]["delete"] == 1 and amb.mock["contador"]["signup"] == 1,
+              "deveria excluir a conta antiga e cadastrar a nova uma vez")
+    verificar(EMAIL in amb.mock["usuarios"], "a conta recriada deveria existir no servidor")
+    verificar(amb.mock["usuarios"][EMAIL]["password"] == "outraSenha123", "a conta recriada deveria usar a nova senha")
+    verificar(amb.texto("#usuario-email") == EMAIL, "o e-mail da conta recriada deveria aparecer no popup")
+    verificar(popup.is_visible("#tela-app"), "deveria entrar na conta recriada")
 
 
 @caso("excluir_conta_indisponivel_no_servidor")
