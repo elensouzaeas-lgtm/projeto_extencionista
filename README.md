@@ -14,9 +14,11 @@ Eles também ficam disponíveis na página de
 
 > **Atenção — Somente Windows:** O executável `IntegraGerenciador.exe` funciona **apenas no Windows**. Ele **não tem suporte para macOS (MacBook) nem Linux**. Se você usa Mac ou Linux, clique aqui para ir direto ao [**passo a passo de instalação manual**](#instalar-manualmente-windows-macos-e-linux).
 
-No Windows, o gerenciador facilita a extração da extensão e mostra o passo a passo manual na tela para cada navegador ([`gerenciador/IntegraGerenciador.exe`](gerenciador/IntegraGerenciador.exe)):
+No Windows, o gerenciador facilita a extração da extensão e mostra o passo a passo manual na tela para cada navegador:
 
-1. Baixe `IntegraGerenciador.exe` e dê dois cliques.
+[**⬇️ Baixar IntegraGerenciador.exe (somente Windows)**](https://github.com/elensouzaeas-lgtm/projeto_extencionista/raw/main/gerenciador/IntegraGerenciador.exe)
+
+1. Clique no link acima para baixar o `IntegraGerenciador.exe` e dê dois cliques nele.
 2. Se o Windows mostrar o aviso azul "O Windows protegeu o computador", clique em
    **Mais informações** e depois em **Executar assim mesmo**. O programa ainda não tem
    assinatura digital paga; por isso o aviso aparece.

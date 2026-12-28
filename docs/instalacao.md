@@ -12,8 +12,7 @@ O gerenciador extrai a extensão para `%LOCALAPPDATA%\Integra\Extensao`, cria o 
 **Integra** na área de trabalho e mostra na tela o passo a passo manual de instalação para
 cada navegador escolhido (Edge, Chrome, Brave, Opera, Firefox e Safari).
 
-1. Baixe [`gerenciador/IntegraGerenciador.exe`](../gerenciador/IntegraGerenciador.exe) e dê
-   dois cliques.
+1. Baixe [`IntegraGerenciador.exe`](https://github.com/elensouzaeas-lgtm/projeto_extencionista/raw/main/gerenciador/IntegraGerenciador.exe) e dê dois cliques.
 2. Se aparecer o aviso azul do Windows, clique em **Mais informações** e depois em
    **Executar assim mesmo**.
 3. Na janela da Integra, marque os navegadores desejados e clique em **Instalar e ver passo a
