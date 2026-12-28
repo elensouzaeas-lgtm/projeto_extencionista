@@ -636,6 +636,11 @@ namespace IntegraGerenciador
         public static void AbrirPaginaExtensoes(NavegadorInfo nav)
         {
             if (nav == null) return;
+            try
+            {
+                if (!string.IsNullOrEmpty(nav.UrlExtensoes)) Clipboard.SetText(nav.UrlExtensoes);
+            }
+            catch { }
             if (NaoAbrirExterno()) return;
             try
             {
@@ -1196,7 +1201,7 @@ namespace IntegraGerenciador
             }
             else
             {
-                sb.Append("Clique no botão “Abrir o " + nav.Nome + "” abaixo. Se a página não abrir, abra o " + nav.Nome + " normalmente, digite " + nav.UrlExtensoes + " na barra de endereços e aperte Enter.\r\n\r\n");
+                sb.Append("Clique no botão “Abrir o " + nav.Nome + "” abaixo. Se aparecer a tela de escolher perfil (“Quem está usando...”), clique no seu perfil: o endereço " + nav.UrlExtensoes + " já fica copiado, basta colar na barra de endereços (Ctrl+V) e apertar Enter.\r\n\r\n");
             }
 
             if (nav.Id == "firefox")
