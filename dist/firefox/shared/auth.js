@@ -35,6 +35,9 @@
     validation_failed: "Confira o e-mail e a senha digitados.",
     signup_disabled: "A criação de contas está desativada no momento.",
     sessao_expirada: "Sua sessão expirou. Entre novamente.",
+    exclusao_indisponivel:
+      "A exclusão de conta ainda não foi ativada neste servidor. Fale com quem cuida da Integra.",
+    exclusao_falhou: "Não foi possível excluir sua conta agora. Tente novamente em alguns minutos.",
     resposta_invalida: "O servidor de login respondeu de forma inesperada. Tente novamente.",
     generico: "Não foi possível concluir a operação. Tente novamente."
   });
@@ -212,6 +215,7 @@
       const codigo = codigoDoErro(dados, resposta.status);
       const err = criarErro(codigo);
       err.status = resposta.status;
+      err.dados = dados;
       throw err;
     }
     return dados || {};
@@ -325,6 +329,60 @@
     return true;
   }
 
+  /**
+   * Exclui a própria conta no Supabase pela função SQL public.delete_own_account()
+   * (veja supabase/schema.sql). A função roda com security definer e só apaga o
+   * usuário dono do token enviado; por isso a chave pública basta e a chave
+   * service_role nunca é usada aqui.
+   *
+   * Em caso de sucesso a sessão local é apagada na hora. Se a função ainda não
+   * tiver sido criada no projeto, devolve o erro "exclusao_indisponivel" e
+   * mantém a sessão para a pessoa tentar de novo depois.
+   */
+  async function deleteAccount() {
+    await ensureServerPermission();
+    const sessao = await ensureFreshSession();
+    if (!sessao || !isSessionActive(sessao) || !sessao.access_token) {
+      await clearSession();
+      throw criarErro("sessao_expirada");
+    }
+    try {
+      await requisitar("/rest/v1/rpc/delete_own_account", {
+        method: "POST",
+        body: {},
+        token: sessao.access_token,
+        timeout: 20000
+      });
+    } catch (e) {
+      if (e && e.codigo === "rede") throw e;
+      const status = Number(e && e.status) || 0;
+      const dados = (e && e.dados && typeof e.dados === "object" && e.dados) || {};
+      const codigoPg = String(dados.code || dados.error_code || "");
+      const texto = String(dados.msg || dados.message || dados.error_description || dados.error || "");
+      const junto = codigoPg + " " + texto;
+      if (
+        status === 404 ||
+        /PGRST202/i.test(codigoPg) ||
+        /42501/.test(codigoPg) ||
+        /could not find the function|schema cache|permission denied|function .*does not exist/i.test(junto)
+      ) {
+        throw criarErro("exclusao_indisponivel");
+      }
+      if (
+        status === 401 ||
+        status === 403 ||
+        /^PGRST30\d$/i.test(codigoPg) ||
+        /not_authenticated|jwt|token is expired|invalid claim/i.test(junto)
+      ) {
+        await clearSession();
+        throw criarErro("sessao_expirada");
+      }
+      throw criarErro("exclusao_falhou");
+    }
+    await clearSession();
+    return true;
+  }
+
   /** Observa login/logout/sessão em qualquer parte da extensão. */
   function onAuthChanged(callback) {
     return compat.onStorageChanged((mudancas, area) => {
@@ -352,6 +410,7 @@
     signIn,
     signOut,
     recoverPassword,
+    deleteAccount,
     onAuthChanged,
     mensagemErro,
     normalizarSessao

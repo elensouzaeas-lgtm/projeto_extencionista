@@ -1,9 +1,10 @@
 # Supabase — login e estrutura de usuários
 
-O Integra — Tecnologia que inclui. 2.0.0 usa o **Supabase Auth** para login (e-mail e senha).
+O Integra — Tecnologia que inclui. 2.1.0 usa o **Supabase Auth** para login (e-mail e senha).
 A extensão só libera os recursos de acessibilidade depois que a pessoa entra na conta.
 Nenhuma página visitada, histórico, texto lido ou preferência é enviado ao Supabase:
-o banco guarda apenas o perfil mínimo da conta (e-mail e nome opcional).
+o banco guarda apenas o perfil mínimo da conta (e-mail e nome opcional). A pessoa também pode
+excluir a própria conta pelo popup, pela função `public.delete_own_account()` descrita abaixo.
 
 Este repositório já está configurado para o projeto
 `https://nelyowcijjiiequezkdx.supabase.co`. A chave publishable está em
@@ -16,7 +17,7 @@ Arquivos desta pasta:
 
 | Arquivo | Para que serve |
 | --- | --- |
-| `schema.sql` | Cria `public.profiles`, RLS, permissões e gatilhos. Rode no SQL Editor do Supabase. |
+| `schema.sql` | Cria `public.profiles`, RLS, permissões, gatilhos e a função `public.delete_own_account()`. Rode no SQL Editor do Supabase. |
 | `recovery.html` | Página de "criar nova senha" aberta pelo link enviado por e-mail. Publique em qualquer hospedagem estática (GitHub Pages, Netlify, Vercel, bucket do Supabase...). |
 
 ## 1. Criar o projeto
@@ -39,9 +40,19 @@ Arquivos desta pasta:
    - **Row Level Security** ligada e forçada: cada usuário autenticado só lê o próprio perfil e só
      pode alterar o campo `nome`; o papel `anon` não tem acesso;
    - gatilho em `auth.users` que cria o perfil automaticamente no cadastro;
-   - gatilho que atualiza `updated_at`.
+   - gatilho que atualiza `updated_at`;
+   - `public.delete_own_account()`: função `security definer` que apaga a linha de quem chamou
+     em `auth.users` usando `auth.uid()`. O perfil correspondente em `public.profiles` some em
+     cascata. A execução é revogada de `public` e `anon` e liberada só para `authenticated`.
 4. Em *Authentication → Users* você confere as contas criadas. Em *Table Editor → profiles*,
    os perfis correspondentes.
+
+Se o projeto já tinha o schema da versão 2.0.0, **rode o `schema.sql` de novo**. A chave
+publishable usada pela extensão não tem permissão para criar funções no banco, então a
+atualização não pode ser feita pelo aplicativo: é preciso colar o arquivo no SQL Editor e
+clicar em **Run**. Sem isso, o botão **Excluir conta** do popup mostra "A exclusão de conta
+ainda não foi ativada neste servidor." e não apaga nada. No fim do arquivo há uma consulta de
+verificação comentada que lista a função criada.
 
 > A chave **anon** é pública por definição — ela vai dentro da extensão. A proteção real vem
 > das políticas de RLS. **Nunca** coloque a chave `service_role` no arquivo de configuração da
@@ -102,6 +113,10 @@ configurados.
 4. Se a confirmação de e-mail estiver ligada, abra o link recebido; depois entre na extensão.
 5. Feche e reabra o popup: a sessão deve continuar ativa até o token expirar (o popup renova
    sozinho usando o `refresh_token`).
+6. Para testar a exclusão, entre com uma conta de teste, abra **Excluir conta** no fim da tela
+   do aplicativo, digite `EXCLUIR`, clique em **Sim, excluir** e confirme que a conta sumiu de
+   *Authentication → Users* e que o popup voltou para o login. Esse passo ainda não foi feito
+   contra o projeto real: só contra o Supabase simulado dos testes.
 
 ## 7. Segurança e privacidade
 
@@ -112,8 +127,12 @@ configurados.
   `storage.sync` do navegador e não são enviadas ao Supabase.
 - O código usa apenas a API REST de autenticação do Supabase, com `fetch`, sem bibliotecas
   externas. A extensão não lê nem envia o conteúdo das páginas visitadas.
-- Para apagar uma conta, use *Authentication → Users* no painel do Supabase. O perfil em
-  `public.profiles` é removido em cascata (`on delete cascade`).
+- A exclusão da conta é feita pela extensão chamando
+  `POST /rest/v1/rpc/delete_own_account` com o token da pessoa. O banco identifica o usuário
+  por `auth.uid()`, apaga só aquela conta e o perfil em cascata. A extensão nunca usa nem
+  recebe a chave `service_role`. As preferências de acessibilidade continuam no navegador.
+- Para apagar uma conta manualmente, use *Authentication → Users* no painel do Supabase. O
+  perfil em `public.profiles` é removido em cascata (`on delete cascade`).
 
 ## 8. Problemas comuns
 
@@ -125,3 +144,5 @@ configurados.
 | E-mail de recuperação não chega | SMTP padrão do Supabase com limite de envios | Configure um SMTP próprio em *Project Settings → Auth*; o Supabase limita envios de teste. |
 | Link de recuperação cai na página padrão do Supabase | `recoveryRedirectUrl` vazio ou fora de *Redirect URLs* | Cadastre a URL de `recovery.html` nas duas configurações. |
 | Extensão diz que a sessão expirou logo depois de entrar | Token de renovação revogado (logout em outro lugar) ou expirado | Entre novamente. |
+| "A exclusão de conta ainda não foi ativada neste servidor" | `schema.sql` antigo, sem `delete_own_account()` | Rode o `schema.sql` atualizado no **SQL Editor** do Supabase. |
+| "Não foi possível excluir sua conta agora" | Falha de rede, função ausente ou erro inesperado no servidor | Confira se o schema foi rodado e tente de novo com internet. |

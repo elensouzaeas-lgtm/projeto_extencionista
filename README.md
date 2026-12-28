@@ -1,9 +1,11 @@
 # Integra — Tecnologia que inclui.
 
 Extensão de acessibilidade para navegador, feita para pessoas idosas e para quem tem
-dificuldade de enxergar ou acompanhar textos na web. A versão 2.0.0 parte da extensão
-original (tamanho da página e alto contraste) e acrescenta login, leitura em voz alta,
-cursor personalizado, modo de leitura e restauração das configurações.
+dificuldade de enxergar ou acompanhar textos na web. A versão 2.1.0 parte da extensão
+original (tamanho da página e alto contraste) e mantém login, leitura em voz alta, cursor
+personalizado, modo de leitura e restauração das configurações. Nesta versão entraram o ícone
+novo da Integra (a letra I amarela em um quadrado azul-marinho) e a exclusão da própria conta
+pelo popup.
 
 Os pacotes em `dist/packages/` já estão gerados e configurados para o Supabase do projeto.
 Eles também ficam disponíveis na página de
@@ -12,22 +14,27 @@ Eles também ficam disponíveis na página de
 ## Usar sem complicação no Windows
 
 Para quem só quer usar a Integra, sem instalar nada à mão, baixe o gerenciador:
-[**IntegraGerenciador.exe**](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.0.0/IntegraGerenciador.exe)
+[**IntegraGerenciador.exe**](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.0/IntegraGerenciador.exe)
 
 1. Baixe o arquivo e dê dois cliques.
 2. Se o Windows mostrar o aviso azul "O Windows protegeu o computador", clique em
    **Mais informações** e depois em **Executar assim mesmo**. O programa ainda não tem
    assinatura digital paga; por isso o aviso aparece.
-3. Na janela da Integra, clique no botão grande **Instalar e abrir a Integra**.
+3. Na janela da Integra aparecem os navegadores instalados, com caixas de marcar. O Edge já
+   vem marcado; marque outros que você usa ou clique em **Marcar todos**.
+4. Clique no botão grande **Instalar e abrir a Integra** e siga o que aparecer na tela.
 
 O gerenciador copia a extensão para `%LOCALAPPDATA%\Integra`, cria o atalho **Integra** na
-área de trabalho e abre o Microsoft Edge com a extensão carregada e o botão A+ já fixado no
-alto do navegador. Na primeira vez abre também uma página com os primeiros passos. Depois,
-basta dar dois cliques no atalho **Integra**.
+área de trabalho e prepara um perfil separado para cada navegador que aceita instalação
+automática. No Microsoft Edge (e, em teste, no Brave e no Opera) a extensão entra sozinha, com
+o botão da letra I já fixado no alto do navegador. No Google Chrome e no Mozilla Firefox, que
+não aceitam esse tipo de instalação automática fora da loja, aparece um passo a passo na tela
+com letras grandes; no Firefox ele precisa ser repetido quando o navegador é fechado. Na
+primeira vez abre também uma página com os primeiros passos. Depois, basta dar dois cliques no
+atalho **Integra**.
 
-Ele usa um perfil separado do Edge, só para a Integra, então não mexe no Edge que a pessoa
-já usa. Funciona no Windows 10 e 11 com o Microsoft Edge; para Chrome, Brave, Opera, Firefox
-e Safari, use a instalação manual abaixo. Detalhes, limitações e como compilar estão em
+O perfil separado não mexe nos navegadores que a pessoa já usa. Funciona no Windows 10 e 11.
+Detalhes, limitações, o que foi testado e como compilar estão em
 [`gerenciador/README.md`](gerenciador/README.md).
 
 ## Recursos
@@ -40,6 +47,9 @@ e Safari, use a instalação manual abaixo. Detalhes, limitações e como compil
 - Modo de leitura com título e conteúdo principal, sem menus nem anúncios, botões A−/A+ e
   saída por botão ou Esc.
 - Restaurar configurações com confirmação, sem deslogar a conta.
+- Excluir a própria conta pelo popup, com confirmação em duas etapas: é preciso digitar
+  `EXCLUIR` e clicar em **Sim, excluir**. A conta, o perfil e a sessão são apagados; as
+  preferências locais do navegador continuam guardadas.
 - Tamanho da página em cinco níveis e alto contraste, mantidos da versão 1.0.0.
 
 ## Instalar manualmente
@@ -56,7 +66,7 @@ e não mova nem apague essa pasta depois.
 4. Fixe o ícone **Integra** na barra do navegador e clique nele para entrar ou criar uma conta.
 
 O Firefox 140+ usa `about:debugging#/runtime/this-firefox` → **Carregar add-on temporário** →
-`manifest.json` da pasta `dist/firefox` (ou do zip `integra-2.0.0-firefox.zip`). O add-on fica
+`manifest.json` da pasta `dist/firefox` (ou do zip `integra-2.1.0-firefox.zip`). O add-on fica
 ativo até fechar o navegador; para instalação permanente é preciso assinar o pacote na AMO.
 O Safari precisa ser convertido em app no macOS com Xcode (`scripts/build-safari.sh`).
 
@@ -82,9 +92,30 @@ estar cadastrada em **Authentication → URL Configuration → Redirect URLs** n
 Supabase, junto com a URL do site. O caminho relativo no repositório continua sendo
 `supabase/recovery.html`.
 
-O script `supabase/schema.sql` cria a tabela `public.profiles` com Row Level Security. Ele
-pode ser executado de novo sem erro. Os usuários são criados e removidos em
-**Authentication → Users** no painel do Supabase.
+O script `supabase/schema.sql` cria a tabela `public.profiles` com Row Level Security e a
+função `public.delete_own_account()`, que só o usuário autenticado pode chamar para apagar a
+própria conta. Ele pode ser executado de novo sem erro. **Quem já tinha rodado a versão
+anterior do schema precisa rodá-lo de novo no SQL Editor do Supabase** para a exclusão de
+conta passar a funcionar na extensão; enquanto isso, o popup mostra que a exclusão ainda não
+foi ativada no servidor. O painel **Authentication → Users** continua servindo para conferir
+contas e apagar alguma conta manualmente.
+
+## Excluir a conta
+
+A exclusão fica no fim da tela do aplicativo, no bloco **Excluir conta**. Ao clicar em
+**Excluir conta**, aparece uma caixa pedindo para digitar `EXCLUIR`. O botão **Sim, excluir**
+só fica ativo com a palavra certa. Ao confirmar, a extensão chama
+`POST /rest/v1/rpc/delete_own_account` com o token da própria pessoa; o banco confere quem é
+pelo token e apaga o usuário em `auth.users`, o que remove junto o perfil em
+`public.profiles` (chave estrangeira em cascata). Em seguida a extensão limpa a sessão e volta
+para a tela de login com a mensagem "Sua conta foi excluída. Você pode criar outra conta
+quando quiser.".
+
+A chave `service_role` não é usada em nenhum lugar: a função roda com `security definer`,
+fica no schema `public`, tem execução revogada de `public` e `anon` e liberada só para
+`authenticated`, e usa `auth.uid()` para apagar apenas a conta de quem chamou. As preferências
+locais de acessibilidade não são apagadas junto; se a pessoa criar outra conta no mesmo
+navegador, elas continuam lá.
 
 ## Gerar novamente
 
@@ -126,7 +157,7 @@ powershell -ExecutionPolicy Bypass -File gerenciador\compilar.ps1
 ## Testes
 
 Os testes ficam em `tests/` e usam Playwright com um site local e um Supabase Auth simulado.
-Resultado da última execução: 42/42 casos no Chromium e 42/42 no Edge. O relatório completo,
+Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge. O relatório completo,
 incluindo o que não foi validado, está em [`docs/testes.md`](docs/testes.md).
 
 ```powershell
@@ -144,20 +175,29 @@ gerados e revisados, mas ainda não foram testados em execução. A leitura em v
 validada com fala simulada; o áudio real depende das vozes instaladas no sistema. A
 identificação do conteúdo principal é heurística e pode variar em páginas fora do padrão.
 
-O gerenciador para Windows foi testado no Edge 159, em uma instalação nova e na abertura
-seguinte, incluindo o popup de login e a remoção. Ele não é assinado digitalmente e ainda não
-foi testado em outros computadores ou versões do Windows. Veja
-[`gerenciador/README.md`](gerenciador/README.md).
+A exclusão de conta foi validada contra o Supabase simulado. Para funcionar no projeto real,
+o `supabase/schema.sql` atualizado precisa ser executado no SQL Editor do Supabase (a chave
+publishable não tem permissão para criar a função). O envio real de e-mail de confirmação e
+recuperação também depende da configuração de SMTP do projeto no painel do Supabase.
+
+O gerenciador para Windows 1.1.0 foi testado no Edge 159 (instalação nova, abertura pelo atalho
+e remoção) e com Chrome 159 presente na máquina; o passo a passo de Chrome, Firefox e Brave e
+a lista de navegadores foram conferidos na tela. A instalação automática em Brave e Opera e a
+carga manual da extensão pelo passo a passo não foram executadas em execução real. Ele não é
+assinado digitalmente e ainda não foi testado em outros computadores ou versões do Windows.
+Veja [`gerenciador/README.md`](gerenciador/README.md).
 
 ## Privacidade
 
 A extensão guarda apenas preferências no navegador e a sessão em `storage.local`. Páginas
 visitadas, histórico e texto lido não são enviados ao Supabase nem a terceiros. O Supabase
-recebe somente os dados necessários para login, cadastro e recuperação de senha. Veja
+recebe somente os dados necessários para login, cadastro, recuperação de senha e exclusão da
+conta. Ao excluir a conta, o e-mail, o perfil, o hash da senha e as sessões são apagados do
+Supabase; as preferências locais continuam apenas no navegador. Veja
 [`docs/privacidade.md`](docs/privacidade.md).
 
 ## Créditos
 
-Projeto derivado da versão original 1.0.0, com a mesma identidade visual, os mesmos ícones e
-os recursos de tamanho de página e alto contraste. Consulte quem forneceu o projeto original
-antes de redistribuir.
+Projeto derivado da versão original 1.0.0, com a mesma paleta de cores (creme, azul-marinho,
+verde e âmbar), os recursos de tamanho de página e alto contraste e um ícone novo com a letra
+I. Consulte quem forneceu o projeto original antes de redistribuir.

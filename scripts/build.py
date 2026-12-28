@@ -39,7 +39,7 @@ PASTA_FONTE = RAIZ / "src"
 PASTA_MANIFESTOS = RAIZ / "manifests"
 ARQUIVO_CONFIG = RAIZ / "config" / "supabase.json"
 NOME_PACOTE = "integra"
-VERSAO = "2.0.0"
+VERSAO = "2.1.0"
 
 # navegador -> (modelo de manifesto, rótulo exibido)
 NAVEGADORES = {

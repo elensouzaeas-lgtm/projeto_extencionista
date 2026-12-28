@@ -499,3 +499,87 @@ def _(amb):
         "página bloquear recursos quando a sessão some",
     )
     verificar(not popup.is_visible("#tela-app"))
+
+
+# ---------------------------------------------------------------------------
+# Excluir conta
+# ---------------------------------------------------------------------------
+
+
+@caso("excluir_conta_confirmacao_e_cancelar")
+def _(amb):
+    popup = _abrir_login(amb)
+    amb.login(popup)
+
+    verificar(popup.is_visible("#excluir-conta"), "botão Excluir conta deveria estar visível")
+    verificar(not popup.is_visible("#confirmar-exclusao"), "confirmação deve começar oculta")
+
+    popup.click("#excluir-conta")
+    popup.wait_for_selector("#confirmar-exclusao:not([hidden])", timeout=4000)
+    verificar(popup.is_disabled("#confirmar-exclusao-btn"), "confirmar exclusão deve começar desabilitado")
+
+    popup.fill("#exclusao-palavra", "apagar")
+    verificar(popup.is_disabled("#confirmar-exclusao-btn"), "palavra errada não deve habilitar exclusão")
+
+    popup.fill("#exclusao-palavra", "excluir")
+    verificar(not popup.is_disabled("#confirmar-exclusao-btn"), "digitar excluir (minúsculo/maiúsculo) habilita botão")
+
+    popup.click("#cancelar-exclusao")
+    verificar(not popup.is_visible("#confirmar-exclusao"), "cancelar deve fechar a confirmação")
+    verificar(amb.mock["contador"]["delete"] == 0, "nenhuma exclusão deve ser enviada ao cancelar")
+    verificar(EMAIL in amb.mock["usuarios"], "usuário deve continuar existindo")
+    verificar(popup.is_visible("#tela-app"), "deve permanecer no aplicativo")
+
+
+@caso("excluir_conta_sucesso")
+def _(amb):
+    popup = _abrir_login(amb)
+    amb.login(popup)
+    popup.click("#contraste")
+    aguardar(lambda: amb.js("() => document.documentElement.classList.contains('integra-contraste')"), 6,
+             "contraste aplicado antes da exclusão")
+
+    popup.click("#excluir-conta")
+    popup.wait_for_selector("#confirmar-exclusao:not([hidden])", timeout=4000)
+    popup.fill("#exclusao-palavra", "EXCLUIR")
+    amb.screenshot(popup, "popup-excluir-conta", full_page=False)
+    popup.click("#confirmar-exclusao-btn")
+
+    popup.wait_for_selector("#tela-login:not([hidden])", timeout=8000)
+    esperar_texto(popup, "#login-mensagem", "Sua conta foi excluída. Você pode criar outra conta quando quiser.")
+    verificar("erro" not in _classe(popup, "#login-mensagem"))
+    verificar(_sessao_de(amb, popup) is None, "sessão local deve ser apagada após excluir conta")
+    verificar(amb.mock["contador"]["delete"] == 1, "deveria ter chamado delete_own_account uma vez")
+    verificar(EMAIL not in amb.mock["usuarios"], "usuário deve ter sido removido do servidor simulado")
+
+    aguardar(lambda: not amb.js("() => document.documentElement.classList.contains('integra-contraste')"), 6,
+             "recursos desligados na página após excluir conta")
+
+    # Tentar entrar de novo com a conta excluída falha.
+    popup.fill("#login-email", EMAIL)
+    popup.fill("#login-senha", SENHA)
+    popup.click("#btn-login")
+    esperar_texto(popup, "#login-mensagem", "E-mail ou senha incorretos. Confira e tente novamente.")
+    verificar("erro" in _classe(popup, "#login-mensagem"))
+    verificar(not popup.is_visible("#tela-app"))
+
+
+@caso("excluir_conta_indisponivel_no_servidor")
+def _(amb):
+    amb.mock["rpc_delete_ausente"] = True
+    popup = _abrir_login(amb)
+    amb.login(popup)
+
+    popup.click("#excluir-conta")
+    popup.wait_for_selector("#confirmar-exclusao:not([hidden])", timeout=4000)
+    popup.fill("#exclusao-palavra", "EXCLUIR")
+    popup.click("#confirmar-exclusao-btn")
+
+    esperar_texto(
+        popup,
+        "#status-exclusao",
+        "A exclusão de conta ainda não foi ativada neste servidor. Fale com quem cuida da Integra.",
+    )
+    verificar("erro" in _classe(popup, "#status-exclusao"))
+    verificar(popup.is_visible("#tela-app"), "sessão deve permanecer aberta quando a função não existe")
+    verificar(_sessao_de(amb, popup) is not None, "sessão local preservada")

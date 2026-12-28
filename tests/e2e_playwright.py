@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Testes ponta a ponta do Integra 2.0.0 (Chromium/Edge + Playwright).
+"""Testes ponta a ponta do Integra 2.1.0 (Chromium/Edge + Playwright).
 
 Como rodar:
     1. Gere uma build de teste apontando para o Supabase simulado:
@@ -168,7 +168,7 @@ class Ambiente:
                     # e-mail já cadastrado, refresh revogado...) são esperadas
                     # nos testes de login e não são erros de JavaScript.
                     if texto.startswith("Failed to load resource") and re.search(
-                        r"status of (400|401|403|409|422|429)\b", texto
+                        r"status of (400|401|403|404|409|422|429)\b", texto
                     ):
                         return
                     self.erros_js.append(f"[{rotulo}] console.error: {texto}")
@@ -335,7 +335,7 @@ def preparar_pasta_build(ext_root, navegador):
 
 
 def executar(argv=None):
-    parser = argparse.ArgumentParser(description="Testes ponta a ponta do Integra 2.0.0.")
+    parser = argparse.ArgumentParser(description="Testes ponta a ponta do Integra 2.1.0.")
     parser.add_argument(
         "--ext-dir",
         default=str(Path(tempfile.gettempdir()) / "integra-build-teste"),

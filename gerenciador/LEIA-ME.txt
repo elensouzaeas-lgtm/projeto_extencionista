@@ -1,35 +1,58 @@
 Integra — Tecnologia que inclui.
-Gerenciador para Windows — versão 1.0.0
+Gerenciador para Windows — versão 1.1.0
 
 COMO USAR
 ---------
 1. Dê dois cliques em IntegraGerenciador.exe.
 2. Se aparecer o aviso azul do Windows ("O Windows protegeu seu computador"),
    clique em "Mais informações" e depois em "Executar assim mesmo".
-3. Na janela da Integra, clique no botão grande "Instalar e abrir a Integra".
-4. O Microsoft Edge vai abrir com a Integra pronta. No alto do navegador,
-   clique no botão azul com A+ e entre com seu e-mail e senha.
+3. Na janela da Integra, aparecem os navegadores encontrados neste computador.
+   O Microsoft Edge já vem marcado. Marque os outros que você também usa ou
+   clique em "Marcar todos".
+4. Clique no botão grande "Instalar e abrir a Integra".
+   - No Microsoft Edge, a Integra entra sozinha e o navegador abre pronto.
+   - No Brave e no Opera, o gerenciador tenta instalar sozinho. Se não
+     funcionar nesta versão, aparece um passo a passo na tela.
+   - No Google Chrome e no Mozilla Firefox, aparece um passo a passo na tela,
+     porque esses navegadores não aceitam a instalação automática. Siga os
+     passos uma vez. No Firefox, repita os passos quando abrir o navegador
+     de novo.
+5. No alto do navegador, clique no botão azul com a letra I amarela e entre
+   com seu e-mail e senha.
 
 Da próxima vez, dê dois cliques no atalho "Integra" da área de trabalho.
 
 O QUE ELE FAZ
 -------------
-O gerenciador guarda a extensão e um perfil do Microsoft Edge na pasta
-%LOCALAPPDATA%\Integra, cria o atalho "Integra" na área de trabalho e no menu
-Iniciar e abre o Edge com a extensão carregada e fixada na barra.
+O gerenciador guarda a extensão na pasta %LOCALAPPDATA%\Integra\Extensao,
+copia o próprio programa para a mesma pasta, cria o atalho "Integra" na área
+de trabalho e no menu Iniciar e prepara um perfil separado para cada
+navegador escolhido:
+- Microsoft Edge: %LOCALAPPDATA%\Integra\Navegador
+- Brave: %LOCALAPPDATA%\Integra\Navegador-brave
+- Opera: %LOCALAPPDATA%\Integra\Navegador-opera
 
-Esse perfil do Edge é separado do Edge que você já usa: os favoritos e as abas
-do seu Edge comum não aparecem nele. O Windows e os seus outros arquivos não
-são alterados. O gerenciador não pede senha de administrador.
+Esses perfis são separados dos que você já usa: favoritos, abas e senhas dos
+seus navegadores comuns não aparecem neles nem são alterados. O Windows e os
+seus outros arquivos não são alterados. O gerenciador não pede senha de
+administrador.
+
+No Google Chrome e no Mozilla Firefox, a extensão fica no seu perfil normal,
+carregada por você pelo passo a passo. O gerenciador não mexe nas
+configurações desses navegadores.
 
 PARA REMOVER
 ------------
 Abra o atalho Integra, clique em "Remover a Integra" no canto de baixo da
-janela e confirme em "Sim". Feche antes a janela do Edge aberta pelo atalho
-Integra.
+janela e confirme em "Sim". Feche antes as janelas dos navegadores abertas
+pelo atalho Integra. A remoção apaga os atalhos, a extensão copiada e os
+perfis separados da Integra. Se você instalou a extensão à mão no Chrome, no
+Firefox, no Brave ou no Opera, remova-a também pela página de extensões do
+navegador.
 
-Se preferir apagar à mão: feche o Edge aberto pelo Integra, apague o atalho
-"Integra" da área de trabalho e a pasta %LOCALAPPDATA%\Integra.
+Se preferir apagar à mão: feche os navegadores abertos pelo Integra, apague o
+atalho "Integra" da área de trabalho, o atalho do menu Iniciar e a pasta
+%LOCALAPPDATA%\Integra.
 
 MAIS INFORMAÇÕES
 ----------------

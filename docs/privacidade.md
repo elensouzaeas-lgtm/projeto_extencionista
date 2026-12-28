@@ -6,10 +6,10 @@ nenhum outro servidor.
 
 O gerenciador para Windows também não tem cadastro, telemetria nem atualização automática.
 Ele apenas copia os arquivos da extensão para `%LOCALAPPDATA%\Integra`, cria os atalhos e
-abre o Microsoft Edge com um perfil local próprio. A página de boas-vindas é estática e fica
-no GitHub Pages; como qualquer página acessada, o GitHub registra o endereço IP e os dados
-usuais de acesso do navegador. O login continua sendo feito pela extensão, direto no
-Supabase.
+prepara perfis locais separados (Edge, e em teste Brave e Opera) para abrir esses navegadores
+com a extensão. A página de boas-vindas é estática e fica no GitHub Pages; como qualquer
+página acessada, o GitHub registra o endereço IP e os dados usuais de acesso do navegador. O
+login continua sendo feito pela extensão, direto no Supabase.
 
 ## O que fica guardado
 
@@ -47,8 +47,16 @@ de leitura. As únicas requisições da extensão vão para o domínio do Supaba
   endpoint de autenticação do Supabase.
 - Ao sair da conta, a sessão local é apagada na hora e o Supabase é avisado em segundo plano.
   Ao remover a extensão, o navegador apaga os dados locais e sincronizados dela.
-- Para apagar uma conta, use **Authentication → Users** no painel do Supabase. O perfil em
-  `public.profiles` é removido junto.
+- A exclusão da conta pelo popup chama a função `public.delete_own_account()` no Supabase com
+  o token da própria pessoa. Ela apaga a conta em `auth.users`; o perfil em `public.profiles`
+  e as sessões daquele usuário somem junto. A extensão limpa a sessão local em seguida. As
+  preferências de acessibilidade guardadas no navegador não são apagadas, porque não são
+  dados da conta.
+- A função de exclusão tem execução revogada de `public` e `anon` e liberada só para
+  `authenticated`, usa `security definer` e `auth.uid()`, então cada pessoa autenticada só
+  consegue apagar a própria conta. O `service_role` continua sem uso no projeto.
+- Para apagar uma conta manualmente, use **Authentication → Users** no painel do Supabase. O
+  perfil em `public.profiles` é removido junto.
 
 ## Declarações para as lojas
 

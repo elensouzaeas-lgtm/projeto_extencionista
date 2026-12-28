@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Integra — Tecnologia que inclui.",
   "short_name": "Integra",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Acessibilidade para leitura e navegação: aumenta a página, ativa alto contraste, lê em voz alta, usa cursor ampliado e modo de leitura.",
   "icons": {
     "16": "assets/icons/icon16.png",

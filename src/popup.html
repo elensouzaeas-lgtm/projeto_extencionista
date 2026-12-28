@@ -153,6 +153,25 @@
       <p id="status-restauracao" class="status" role="status" aria-live="polite"></p>
     </section>
 
+    <!-- Excluir conta -->
+    <section class="bloco" aria-labelledby="titulo-excluir-conta">
+      <h2 id="titulo-excluir-conta">Excluir conta</h2>
+      <p class="descricao">Apaga a sua conta e o seu e-mail do cadastro. Não tem como desfazer.</p>
+      <button type="button" id="excluir-conta" class="botao largo perigo-contorno">Excluir conta</button>
+      <div id="confirmar-exclusao" class="confirmacao" role="group"
+        aria-labelledby="texto-confirmar-exclusao" hidden>
+        <p id="texto-confirmar-exclusao"><strong>Tem certeza?</strong> Sua conta será apagada e você não poderá entrar de novo com este e-mail. As configurações deste navegador continuam salvas.</p>
+        <label for="exclusao-palavra">Para confirmar, digite <strong>EXCLUIR</strong></label>
+        <input type="text" id="exclusao-palavra" autocomplete="off" autocapitalize="characters"
+          spellcheck="false" placeholder="EXCLUIR">
+        <div class="linha-botoes">
+          <button type="button" id="confirmar-exclusao-btn" class="botao perigo" disabled>Sim, excluir</button>
+          <button type="button" id="cancelar-exclusao" class="botao secundario">Cancelar</button>
+        </div>
+      </div>
+      <p id="status-exclusao" class="status" role="status" aria-live="polite"></p>
+    </section>
+
     <p class="nota-rodape">Nenhuma página visitada é enviada para servidores.</p>
   </section>
 

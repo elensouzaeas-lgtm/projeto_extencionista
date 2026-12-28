@@ -12,7 +12,7 @@ if (-not (Test-Path $csc)) {
   throw "Compilador do .NET Framework 4 não encontrado."
 }
 
-$edgeZip = Join-Path $raiz "dist\packages\integra-2.0.0-edge.zip"
+$edgeZip = Join-Path $raiz "dist\packages\integra-2.1.0-edge.zip"
 if (-not (Test-Path $edgeZip)) {
   throw "Pacote do Edge não encontrado. Rode antes: python scripts/build.py"
 }

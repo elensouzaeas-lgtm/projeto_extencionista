@@ -339,8 +339,14 @@ def _(amb):
     env = dict(os.environ)
     for chave in ("INTEGRA_SUPABASE_URL", "INTEGRA_SUPABASE_ANON_KEY", "INTEGRA_RECOVERY_REDIRECT_URL"):
         env.pop(chave, None)
+    # Roda o build numa cópia sem config/supabase.json. O repositório de trabalho
+    # tem o config real do projeto, e o teste precisa da build sem configuração.
+    fonte = temp / "fonte"
+    for pasta in ("scripts", "src", "manifests"):
+        shutil.copytree(RAIZ / pasta, fonte / pasta)
     processo = subprocess.run(
-        [sys.executable, str(RAIZ / "scripts" / "build.py"), "--out", str(saida), "--apenas", "chrome", "--sem-zip"],
+        [sys.executable, str(fonte / "scripts" / "build.py"), "--out", str(saida), "--apenas", "chrome", "--sem-zip"],
+        cwd=str(fonte),
         env=env,
         capture_output=True,
         text=True,

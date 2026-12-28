@@ -16,11 +16,11 @@ using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("Gerenciador Integra")]
-[assembly: AssemblyDescription("Instala e abre a extensão Integra no Microsoft Edge")]
+[assembly: AssemblyDescription("Instala e abre a extensão Integra nos navegadores do Windows")]
 [assembly: AssemblyCompany("Integra")]
 [assembly: AssemblyProduct("Integra — Tecnologia que inclui.")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace IntegraGerenciador
 {
@@ -52,8 +52,8 @@ namespace IntegraGerenciador
 
     internal static class Config
     {
-        public const string VersaoGerenciador = "1.0.0";
-        public const string VersaoExtensao = "2.0.0";
+        public const string VersaoGerenciador = "1.1.0";
+        public const string VersaoExtensao = "2.1.0";
         public const string UrlBoasVindasPadrao = "https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/boas-vindas.html";
 
         public static string UrlBoasVindas
@@ -89,27 +89,30 @@ namespace IntegraGerenciador
         }
 
         public static string PastaExtensao { get { return Path.Combine(PastaLocal, "Extensao"); } }
-        public static string PastaNavegador { get { return Path.Combine(PastaLocal, "Navegador"); } }
         public static string CaminhoExeInstalado { get { return Path.Combine(PastaLocal, "IntegraGerenciador.exe"); } }
         public static string CaminhoIcone { get { return Path.Combine(PastaLocal, "Integra.ico"); } }
         public static string CaminhoIconePng { get { return Path.Combine(PastaLocal, "icone.png"); } }
         public static string CaminhoBoasVindasLocal { get { return Path.Combine(PastaLocal, "boas-vindas.html"); } }
         public static string CaminhoSelo { get { return Path.Combine(PastaLocal, "versao.txt"); } }
+        public static string CaminhoSelecao { get { return Path.Combine(PastaLocal, "selecao.txt"); } }
 
-        public static string CaminhoPreferencias
+        /// <summary>
+        /// Pasta do perfil separado de cada navegador. O Edge mantém o nome
+        /// "Navegador" usado desde a versão 1.0.0 para não perder quem já instalou.
+        /// </summary>
+        public static string PastaNavegadorDe(string idNavegador)
         {
-            get { return Path.Combine(Path.Combine(PastaNavegador, "Default"), "Preferences"); }
+            if (string.Equals(idNavegador, "edge", StringComparison.OrdinalIgnoreCase))
+            {
+                return Path.Combine(PastaLocal, "Navegador");
+            }
+            return Path.Combine(PastaLocal, "Navegador-" + idNavegador);
         }
 
-        public static string CaminhoPreferenciasSeguras
-        {
-            get { return Path.Combine(Path.Combine(PastaNavegador, "Default"), "Secure Preferences"); }
-        }
-
-        public static string CaminhoBackupPreferencias
-        {
-            get { return Path.Combine(Path.Combine(PastaNavegador, "Default"), "Preferences.integra.bak"); }
-        }
+        public static string PastaNavegador { get { return PastaNavegadorDe("edge"); } }
+        public static string CaminhoPreferenciasDe(string idNavegador) { return Path.Combine(Path.Combine(PastaNavegadorDe(idNavegador), "Default"), "Preferences"); }
+        public static string CaminhoPreferenciasSegurasDe(string idNavegador) { return Path.Combine(Path.Combine(PastaNavegadorDe(idNavegador), "Default"), "Secure Preferences"); }
+        public static string CaminhoBackupPreferenciasDe(string idNavegador) { return Path.Combine(Path.Combine(PastaNavegadorDe(idNavegador), "Default"), "Preferences.integra.bak"); }
 
         public static string CaminhoAtalhoDesktop
         {
@@ -222,7 +225,7 @@ namespace IntegraGerenciador
             return null;
         }
 
-        private static string LerRegistro(string chave)
+        public static string LerRegistro(string chave)
         {
             try
             {
@@ -257,6 +260,242 @@ namespace IntegraGerenciador
         }
     }
 
+    /// <summary>
+    /// Navegador encontrado no computador e a forma de instalar a Integra nele.
+    /// </summary>
+    internal sealed class NavegadorInfo
+    {
+        public string Id;
+        public string Nome;
+        public string CaminhoExe;
+        public string UrlExtensoes;
+        public string UrlDownload;
+        public string ModoTexto;
+        public string NomeCaixa;
+        public bool Automatico;
+        public bool Validado;
+
+        public bool Guiado { get { return !Automatico; } }
+
+        public override string ToString()
+        {
+            return Nome + " — " + ModoTexto;
+        }
+    }
+
+    internal static class Navegadores
+    {
+        // A ordem também é a ordem de preferência para o atalho Integra.
+        private static readonly string[] Ids = new string[] { "edge", "chrome", "brave", "opera", "firefox" };
+
+        public static bool IdConhecido(string id)
+        {
+            for (int i = 0; i < Ids.Length; i++)
+            {
+                if (string.Equals(Ids[i], id, StringComparison.OrdinalIgnoreCase)) return true;
+            }
+            return false;
+        }
+
+        private static NavegadorInfo Modelo(string id)
+        {
+            NavegadorInfo n = new NavegadorInfo();
+            n.Id = id.ToLowerInvariant();
+            if (n.Id == "edge")
+            {
+                n.Nome = "Microsoft Edge";
+                n.NomeCaixa = "Microsoft Edge";
+                n.Automatico = true;
+                n.Validado = true;
+                n.ModoTexto = "instalação automática (recomendado)";
+                n.UrlExtensoes = "edge://extensions/";
+                n.UrlDownload = "https://www.microsoft.com/edge";
+            }
+            else if (n.Id == "chrome")
+            {
+                n.Nome = "Google Chrome";
+                n.NomeCaixa = "Google Chrome";
+                n.Automatico = false;
+                n.ModoTexto = "passo a passo manual";
+                n.UrlExtensoes = "chrome://extensions/";
+                n.UrlDownload = "https://www.google.com/chrome/";
+            }
+            else if (n.Id == "brave")
+            {
+                n.Nome = "Brave";
+                n.NomeCaixa = "Brave";
+                n.Automatico = true;
+                n.Validado = false;
+                n.ModoTexto = "instalação automática (em teste)";
+                n.UrlExtensoes = "brave://extensions/";
+                n.UrlDownload = "https://brave.com/download/";
+            }
+            else if (n.Id == "opera")
+            {
+                n.Nome = "Opera";
+                n.NomeCaixa = "Opera";
+                n.Automatico = true;
+                n.Validado = false;
+                n.ModoTexto = "instalação automática (em teste)";
+                n.UrlExtensoes = "opera://extensions/";
+                n.UrlDownload = "https://www.opera.com/download";
+            }
+            else
+            {
+                n.Nome = "Mozilla Firefox";
+                n.NomeCaixa = "Mozilla Firefox";
+                n.Automatico = false;
+                n.ModoTexto = "passo a passo manual";
+                n.UrlExtensoes = "about:debugging#/runtime/this-firefox";
+                n.UrlDownload = "https://www.mozilla.org/firefox/new/";
+            }
+            return n;
+        }
+
+        private static string EncontrarExe(string id)
+        {
+            string pf = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+            string pf86 = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            List<string> candidatos = new List<string>();
+            string registro = null;
+
+            if (id == "edge")
+            {
+                candidatos.Add(Combinar(pf86, @"Microsoft\Edge\Application\msedge.exe"));
+                candidatos.Add(Combinar(pf, @"Microsoft\Edge\Application\msedge.exe"));
+                candidatos.Add(Combinar(local, @"Microsoft\Edge\Application\msedge.exe"));
+                registro = "msedge.exe";
+            }
+            else if (id == "chrome")
+            {
+                candidatos.Add(Combinar(pf86, @"Google\Chrome\Application\chrome.exe"));
+                candidatos.Add(Combinar(pf, @"Google\Chrome\Application\chrome.exe"));
+                candidatos.Add(Combinar(local, @"Google\Chrome\Application\chrome.exe"));
+                registro = "chrome.exe";
+            }
+            else if (id == "brave")
+            {
+                candidatos.Add(Combinar(pf86, @"BraveSoftware\Brave-Browser\Application\brave.exe"));
+                candidatos.Add(Combinar(pf, @"BraveSoftware\Brave-Browser\Application\brave.exe"));
+                candidatos.Add(Combinar(local, @"BraveSoftware\Brave-Browser\Application\brave.exe"));
+                registro = "brave.exe";
+            }
+            else if (id == "opera")
+            {
+                candidatos.Add(Combinar(local, @"Programs\Opera\opera.exe"));
+                candidatos.Add(Combinar(local, @"Programs\Opera\launcher.exe"));
+                candidatos.Add(Combinar(pf86, @"Opera\opera.exe"));
+                candidatos.Add(Combinar(pf, @"Opera\opera.exe"));
+                candidatos.Add(Combinar(pf86, @"Opera\launcher.exe"));
+                candidatos.Add(Combinar(pf, @"Opera\launcher.exe"));
+                registro = "opera.exe";
+            }
+            else
+            {
+                candidatos.Add(Combinar(pf, @"Mozilla Firefox\firefox.exe"));
+                candidatos.Add(Combinar(pf86, @"Mozilla Firefox\firefox.exe"));
+                candidatos.Add(Combinar(local, @"Mozilla Firefox\firefox.exe"));
+                registro = "firefox.exe";
+            }
+
+            for (int i = 0; i < candidatos.Count; i++)
+            {
+                if (!string.IsNullOrEmpty(candidatos[i]) && File.Exists(candidatos[i])) return candidatos[i];
+            }
+            if (!string.IsNullOrEmpty(registro))
+            {
+                string caminho = Recursos.LerRegistro(@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\" + registro);
+                if (!string.IsNullOrEmpty(caminho))
+                {
+                    caminho = caminho.Trim().Trim('"');
+                    if (File.Exists(caminho)) return caminho;
+                }
+            }
+            return null;
+        }
+
+        private static string Combinar(string basePasta, string relativo)
+        {
+            if (string.IsNullOrEmpty(basePasta)) return null;
+            return Path.Combine(basePasta, relativo);
+        }
+
+        /// <summary>
+        /// Lista os navegadores instalados. Para testes de desenvolvimento, a variável
+        /// INTEGRA_GERENCIADOR_NAVEGADORES substitui a detecção real:
+        /// "nenhum" ou itens "id=caminho" separados por ponto e vírgula.
+        /// </summary>
+        public static List<NavegadorInfo> Detectar()
+        {
+            string simulado = Environment.GetEnvironmentVariable("INTEGRA_GERENCIADOR_NAVEGADORES");
+            if (simulado != null)
+            {
+                Dictionary<string, string> caminhos = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                string texto = simulado.Trim();
+                if (texto.Length > 0 && !string.Equals(texto, "nenhum", StringComparison.OrdinalIgnoreCase))
+                {
+                    string[] partes = texto.Split(new char[] { ';' }, StringSplitOptions.RemoveEmptyEntries);
+                    for (int i = 0; i < partes.Length; i++)
+                    {
+                        string parte = partes[i].Trim();
+                        if (parte.Length == 0) continue;
+                        int igual = parte.IndexOf('=');
+                        string id = igual >= 0 ? parte.Substring(0, igual).Trim() : parte;
+                        string caminho = igual >= 0 ? parte.Substring(igual + 1).Trim() : "";
+                        if (!IdConhecido(id)) continue;
+                        if (caminho.Length == 0) caminho = EncontrarExe(id.ToLowerInvariant());
+                        if (!string.IsNullOrEmpty(caminho)) caminhos[id.ToLowerInvariant()] = caminho;
+                    }
+                }
+
+                List<NavegadorInfo> listaSimulada = new List<NavegadorInfo>();
+                for (int i = 0; i < Ids.Length; i++)
+                {
+                    string caminho;
+                    if (caminhos.TryGetValue(Ids[i], out caminho))
+                    {
+                        NavegadorInfo n = Modelo(Ids[i]);
+                        n.CaminhoExe = caminho;
+                        listaSimulada.Add(n);
+                    }
+                }
+                return listaSimulada;
+            }
+
+            List<NavegadorInfo> lista = new List<NavegadorInfo>();
+            for (int i = 0; i < Ids.Length; i++)
+            {
+                string caminho = EncontrarExe(Ids[i]);
+                if (string.IsNullOrEmpty(caminho)) continue;
+                NavegadorInfo n = Modelo(Ids[i]);
+                n.CaminhoExe = caminho;
+                lista.Add(n);
+            }
+            return lista;
+        }
+
+        public static NavegadorInfo PorId(List<NavegadorInfo> navegadores, string id)
+        {
+            if (navegadores == null) return null;
+            for (int i = 0; i < navegadores.Count; i++)
+            {
+                if (string.Equals(navegadores[i].Id, id, StringComparison.OrdinalIgnoreCase)) return navegadores[i];
+            }
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// O que o fluxo preparou: navegadores automáticos prontos para abrir e
+    /// navegadores que precisam do passo a passo manual.
+    /// </summary>
+    internal sealed class ResultadoFluxo
+    {
+        public List<NavegadorInfo> ParaAbrir = new List<NavegadorInfo>();
+        public List<NavegadorInfo> Guias = new List<NavegadorInfo>();
+    }
+
     internal sealed class Fluxo
     {
         private readonly Action<string> progresso;
@@ -279,13 +518,71 @@ namespace IntegraGerenciador
                 && File.Exists(Config.CaminhoAtalhoDesktop);
         }
 
-        public void PrepararEIniciar()
+        public static List<string> LerSelecao()
         {
-            string edge = Recursos.LocalizarEdge();
-            if (string.IsNullOrEmpty(edge))
+            List<string> ids = new List<string>();
+            try
             {
-                throw new ErroAmigavel("Não encontrei o Microsoft Edge neste computador. Ele já vem instalado no Windows 10 e 11. Instale o Edge pelo site da Microsoft e abra este gerenciador de novo.");
+                if (!File.Exists(Config.CaminhoSelecao)) return ids;
+                string[] linhas = File.ReadAllLines(Config.CaminhoSelecao, Encoding.UTF8);
+                for (int i = 0; i < linhas.Length; i++)
+                {
+                    string id = linhas[i].Trim().ToLowerInvariant();
+                    if (id.Length == 0 || !Navegadores.IdConhecido(id)) continue;
+                    if (!ids.Contains(id)) ids.Add(id);
+                }
             }
+            catch { }
+            return ids;
+        }
+
+        public static void SalvarSelecao(List<NavegadorInfo> selecionados)
+        {
+            try
+            {
+                Directory.CreateDirectory(Config.PastaLocal);
+                List<string> ids = new List<string>();
+                if (selecionados != null)
+                {
+                    for (int i = 0; i < selecionados.Count; i++) ids.Add(selecionados[i].Id);
+                }
+                File.WriteAllLines(Config.CaminhoSelecao, ids.ToArray(), new UTF8Encoding(false));
+            }
+            catch { }
+        }
+
+        public static bool NaoAbrirExterno()
+        {
+            string valor = Environment.GetEnvironmentVariable("INTEGRA_GERENCIADOR_NAO_ABRIR");
+            return valor == "1" || string.Equals(valor, "true", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Seleção padrão quando ainda não há nada salvo: Edge; se não houver, o primeiro encontrado.</summary>
+        public static List<NavegadorInfo> SelecaoPadrao(List<NavegadorInfo> detectados)
+        {
+            List<NavegadorInfo> escolhidos = new List<NavegadorInfo>();
+            if (detectados == null || detectados.Count == 0) return escolhidos;
+            NavegadorInfo edge = Navegadores.PorId(detectados, "edge");
+            if (edge != null) { escolhidos.Add(edge); return escolhidos; }
+            for (int i = 0; i < detectados.Count; i++)
+            {
+                if (detectados[i].Automatico) { escolhidos.Add(detectados[i]); return escolhidos; }
+            }
+            escolhidos.Add(detectados[0]);
+            return escolhidos;
+        }
+
+        /// <summary>
+        /// Prepara arquivos, atalhos e perfis dos navegadores escolhidos. Não abre
+        /// janelas: devolve o que deve ser aberto e o que precisa de passo a passo.
+        /// </summary>
+        public ResultadoFluxo Preparar(List<NavegadorInfo> selecionados, List<string> anteriores)
+        {
+            if (selecionados == null || selecionados.Count == 0)
+            {
+                throw new ErroAmigavel("Marque pelo menos um navegador na lista.");
+            }
+            if (anteriores == null) anteriores = new List<string>();
 
             Avisar("Copiando os arquivos da Integra...");
             Directory.CreateDirectory(Config.PastaLocal);
@@ -294,11 +591,170 @@ namespace IntegraGerenciador
             Avisar("Criando o atalho Integra...");
             CriarAtalhos();
 
-            Avisar("Preparando o navegador...");
-            PrepararNavegador(edge);
+            ResultadoFluxo resultado = new ResultadoFluxo();
+            List<NavegadorInfo> automaticos = new List<NavegadorInfo>();
+            List<NavegadorInfo> guiados = new List<NavegadorInfo>();
+            for (int i = 0; i < selecionados.Count; i++)
+            {
+                NavegadorInfo nav = selecionados[i];
+                if (nav == null) continue;
+                if (nav.Automatico)
+                {
+                    Avisar("Preparando o " + nav.Nome + "...");
+                    bool pronto = PrepararNavegador(nav);
+                    if (pronto) automaticos.Add(nav);
+                    else
+                    {
+                        // Brave e Opera usam o mesmo esquema do Edge, mas não foram
+                        // validados em execução. Se o registro não aparecer, cai no
+                        // passo a passo em vez de fingir que deu certo.
+                        guiados.Add(nav);
+                        resultado.Guias.Add(nav);
+                    }
+                }
+                else
+                {
+                    guiados.Add(nav);
+                    if (!anteriores.Contains(nav.Id)) resultado.Guias.Add(nav);
+                }
+            }
 
-            Avisar("Abrindo o Microsoft Edge...");
-            AbrirNavegador(edge);
+            SalvarSelecao(selecionados);
+
+            bool temNovoAutomatico = false;
+            for (int i = 0; i < automaticos.Count; i++)
+            {
+                if (!anteriores.Contains(automaticos[i].Id)) { temNovoAutomatico = true; break; }
+            }
+            if (temNovoAutomatico)
+            {
+                for (int i = 0; i < automaticos.Count; i++)
+                {
+                    if (!anteriores.Contains(automaticos[i].Id)) resultado.ParaAbrir.Add(automaticos[i]);
+                }
+            }
+            else if (automaticos.Count > 0)
+            {
+                resultado.ParaAbrir.Add(automaticos[0]);
+            }
+            else if (guiados.Count > 0 && resultado.Guias.Count == 0)
+            {
+                // Só há navegadores manuais e a pessoa pediu para abrir de novo.
+                resultado.Guias.Add(guiados[0]);
+            }
+            return resultado;
+        }
+
+        /// <summary>
+        /// Fluxo do atalho Integra (--abrir): usa a última seleção salva, ou o Edge
+        /// quando ainda não existe seleção (quem vem da versão 1.0.0).
+        /// </summary>
+        public ResultadoFluxo PrepararPeloAtalho()
+        {
+            List<NavegadorInfo> detectados = Navegadores.Detectar();
+            if (detectados.Count == 0)
+            {
+                throw new ErroAmigavel("Não encontrei Edge, Chrome, Brave, Opera nem Firefox neste computador. Abra o gerenciador Integra para ver as opções.");
+            }
+            List<string> salvas = LerSelecao();
+            List<NavegadorInfo> selecionados = new List<NavegadorInfo>();
+            for (int i = 0; i < detectados.Count; i++)
+            {
+                if (salvas.Contains(detectados[i].Id)) selecionados.Add(detectados[i]);
+            }
+            if (selecionados.Count == 0)
+            {
+                return PrepararPrimeiraVez(SelecaoPadrao(detectados));
+            }
+            List<NavegadorInfo> automaticos = new List<NavegadorInfo>();
+            for (int i = 0; i < selecionados.Count; i++)
+            {
+                if (selecionados[i].Automatico) automaticos.Add(selecionados[i]);
+            }
+            if (automaticos.Count > 0)
+            {
+                // Só reabre: a seleção já é conhecida, então não reaparece passo a passo.
+                return Preparar(selecionados, salvas);
+            }
+            // Só há navegadores manuais na seleção: mostra o passo a passo do primeiro.
+            ResultadoFluxo resultado = Preparar(selecionados, new List<string>());
+            if (resultado.Guias.Count > 1) resultado.Guias.RemoveRange(1, resultado.Guias.Count - 1);
+            return resultado;
+        }
+
+        private ResultadoFluxo PrepararPrimeiraVez(List<NavegadorInfo> selecionados)
+        {
+            ResultadoFluxo resultado = Preparar(selecionados, new List<string>());
+            // Numa instalação nova (ou vinda da 1.0.0), o atalho só abre sozinho
+            // navegadores automáticos. Se só houver manual, mostra o passo a passo.
+            if (resultado.ParaAbrir.Count > 0)
+            {
+                resultado.Guias.Clear();
+            }
+            else if (resultado.Guias.Count > 1)
+            {
+                resultado.Guias.RemoveRange(1, resultado.Guias.Count - 1);
+            }
+            return resultado;
+        }
+
+        public void AbrirNavegadores(List<NavegadorInfo> lista)
+        {
+            if (lista == null) return;
+            for (int i = 0; i < lista.Count; i++) AbrirNavegador(lista[i]);
+        }
+
+        public static void AbrirPaginaExtensoes(NavegadorInfo nav)
+        {
+            if (nav == null) return;
+            if (NaoAbrirExterno()) return;
+            try
+            {
+                string args;
+                if (nav.Id == "firefox")
+                {
+                    args = "-new-window " + Recursos.Aspas(nav.UrlExtensoes);
+                }
+                else
+                {
+                    args = "--new-window " + Recursos.Aspas(nav.UrlExtensoes);
+                }
+                ProcessStartInfo psi = new ProcessStartInfo(nav.CaminhoExe, args);
+                psi.UseShellExecute = true;
+                Process.Start(psi);
+            }
+            catch
+            {
+                // O texto do passo a passo também ensina a digitar o endereço à mão.
+            }
+        }
+
+        public static void AbrirPastaExtensao()
+        {
+            if (NaoAbrirExterno()) return;
+            try
+            {
+                Directory.CreateDirectory(Config.PastaExtensao);
+                ProcessStartInfo psi = new ProcessStartInfo("explorer.exe", Recursos.Aspas(Config.PastaExtensao));
+                psi.UseShellExecute = true;
+                Process.Start(psi);
+            }
+            catch
+            {
+                // Se o Explorer não abrir, o caminho continua escrito no passo a passo.
+            }
+        }
+
+        public static void AbrirSite(string url)
+        {
+            if (string.IsNullOrEmpty(url) || NaoAbrirExterno()) return;
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo(url);
+                psi.UseShellExecute = true;
+                Process.Start(psi);
+            }
+            catch { }
         }
 
         private void PrepararArquivos()
@@ -450,22 +906,27 @@ namespace IntegraGerenciador
             }
         }
 
-        private void PrepararNavegador(string edge)
+        private bool PrepararNavegador(NavegadorInfo nav)
         {
-            Directory.CreateDirectory(Config.PastaNavegador);
+            if (nav == null || string.IsNullOrEmpty(nav.CaminhoExe) || !File.Exists(nav.CaminhoExe)) return false;
+            string pasta = Config.PastaNavegadorDe(nav.Id);
+            Directory.CreateDirectory(pasta);
             string id = Recursos.CalcularIdExtensao(Config.PastaExtensao);
-            bool registrada = ArquivoContem(Config.CaminhoPreferenciasSeguras, id);
+            bool registrada = ArquivoContem(Config.CaminhoPreferenciasSegurasDe(nav.Id), id);
             if (!registrada)
             {
-                InicializarPerfil(edge);
+                InicializarPerfil(nav, pasta);
+                registrada = ArquivoContem(Config.CaminhoPreferenciasSegurasDe(nav.Id), id);
             }
-            Fixar(id);
-            AjustarNomeNoLocalState();
+            if (!registrada) return false;
+            Fixar(nav.Id, id);
+            AjustarNomeNoLocalState(pasta);
+            return true;
         }
 
-        private static void AjustarNomeNoLocalState()
+        private static void AjustarNomeNoLocalState(string pasta)
         {
-            string caminho = Path.Combine(Config.PastaNavegador, "Local State");
+            string caminho = Path.Combine(pasta, "Local State");
             if (!File.Exists(caminho)) return;
             try
             {
@@ -510,12 +971,12 @@ namespace IntegraGerenciador
             }
         }
 
-        private void InicializarPerfil(string edge)
+        private void InicializarPerfil(NavegadorInfo nav, string pasta)
         {
-            Avisar("Preparando o navegador. Na primeira vez, isso leva alguns segundos...");
+            Avisar("Preparando o " + nav.Nome + ". Na primeira vez, isso leva alguns segundos...");
             string id = Recursos.CalcularIdExtensao(Config.PastaExtensao);
             string args = "--headless=new --disable-gpu --no-first-run --no-default-browser-check --disable-sync --dump-dom "
-                + "--user-data-dir=" + Recursos.Aspas(Config.PastaNavegador)
+                + "--user-data-dir=" + Recursos.Aspas(pasta)
                 + " --load-extension=" + Recursos.Aspas(Config.PastaExtensao)
                 + " about:blank";
 
@@ -523,7 +984,7 @@ namespace IntegraGerenciador
             {
                 try
                 {
-                    ProcessStartInfo psi = new ProcessStartInfo(edge, args);
+                    ProcessStartInfo psi = new ProcessStartInfo(nav.CaminhoExe, args);
                     psi.UseShellExecute = false;
                     psi.CreateNoWindow = true;
                     psi.RedirectStandardOutput = true;
@@ -553,13 +1014,13 @@ namespace IntegraGerenciador
                     // Se o Edge não conseguir iniciar escondido, a janela normal ainda carrega a extensão.
                 }
                 Thread.Sleep(1200);
-                if (ArquivoContem(Config.CaminhoPreferenciasSeguras, id)) break;
+                if (ArquivoContem(Config.CaminhoPreferenciasSegurasDe(nav.Id), id)) break;
             }
         }
 
-        private static void Fixar(string id)
+        private static void Fixar(string idNavegador, string id)
         {
-            string pref = Config.CaminhoPreferencias;
+            string pref = Config.CaminhoPreferenciasDe(idNavegador);
             string pasta = Path.GetDirectoryName(pref);
             if (!string.IsNullOrEmpty(pasta)) Directory.CreateDirectory(pasta);
 
@@ -592,9 +1053,9 @@ namespace IntegraGerenciador
 
             try
             {
-                if (existia && !File.Exists(Config.CaminhoBackupPreferencias))
+                if (existia && !File.Exists(Config.CaminhoBackupPreferenciasDe(idNavegador)))
                 {
-                    File.Copy(pref, Config.CaminhoBackupPreferencias, false);
+                    File.Copy(pref, Config.CaminhoBackupPreferenciasDe(idNavegador), false);
                 }
                 File.WriteAllText(pref, serializador.Serialize(raiz), new UTF8Encoding(false));
             }
@@ -664,23 +1125,26 @@ namespace IntegraGerenciador
             return new Dictionary<string, object>();
         }
 
-        private void AbrirNavegador(string edge)
+        private void AbrirNavegador(NavegadorInfo nav)
         {
-            Directory.CreateDirectory(Config.PastaNavegador);
-            string args = "--user-data-dir=" + Recursos.Aspas(Config.PastaNavegador)
+            if (nav == null) return;
+            if (NaoAbrirExterno()) return;
+            string pasta = Config.PastaNavegadorDe(nav.Id);
+            Directory.CreateDirectory(pasta);
+            string args = "--user-data-dir=" + Recursos.Aspas(pasta)
                 + " --load-extension=" + Recursos.Aspas(Config.PastaExtensao)
                 + " --no-first-run --no-default-browser-check --disable-sync --new-window "
                 + Recursos.Aspas(Config.UrlBoasVindas);
             try
             {
-                ProcessStartInfo psi = new ProcessStartInfo(edge, args);
+                ProcessStartInfo psi = new ProcessStartInfo(nav.CaminhoExe, args);
                 psi.UseShellExecute = true;
                 psi.WindowStyle = ProcessWindowStyle.Maximized;
                 psi.WorkingDirectory = Config.PastaLocal;
                 Process processo = Process.Start(psi);
                 if (processo == null)
                 {
-                    throw new ErroAmigavel("Não consegui abrir o Microsoft Edge. Tente pelo atalho Integra da área de trabalho.");
+                    throw new ErroAmigavel("Não consegui abrir o " + nav.Nome + ". Tente pelo atalho Integra da área de trabalho.");
                 }
             }
             catch (ErroAmigavel)
@@ -689,7 +1153,7 @@ namespace IntegraGerenciador
             }
             catch (Exception ex)
             {
-                throw new ErroAmigavel("Não consegui abrir o Microsoft Edge. Tente pelo atalho Integra da área de trabalho. (" + ex.Message + ")");
+                throw new ErroAmigavel("Não consegui abrir o " + nav.Nome + ". Tente pelo atalho Integra da área de trabalho. (" + ex.Message + ")");
             }
         }
     }
@@ -701,7 +1165,20 @@ namespace IntegraGerenciador
             try
             {
                 if (Directory.Exists(Config.PastaExtensao)) Directory.Delete(Config.PastaExtensao, true);
-                if (Directory.Exists(Config.PastaNavegador)) Directory.Delete(Config.PastaNavegador, true);
+                // Perfis separados da Integra (Edge, Brave, Opera e qualquer outro que venha a existir).
+                if (Directory.Exists(Config.PastaLocal))
+                {
+                    string[] pastas = Directory.GetDirectories(Config.PastaLocal, "Navegador*");
+                    for (int i = 0; i < pastas.Length; i++)
+                    {
+                        string nome = Path.GetFileName(pastas[i]);
+                        if (string.Equals(nome, "Navegador", StringComparison.OrdinalIgnoreCase)
+                            || nome.StartsWith("Navegador-", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Directory.Delete(pastas[i], true);
+                        }
+                    }
+                }
 
                 ApagarArquivo(Config.CaminhoAtalhoDesktop);
                 ApagarArquivo(Config.CaminhoAtalhoMenuIniciar);
@@ -709,6 +1186,7 @@ namespace IntegraGerenciador
                 ApagarArquivo(Config.CaminhoIconePng);
                 ApagarArquivo(Config.CaminhoBoasVindasLocal);
                 ApagarArquivo(Config.CaminhoSelo);
+                ApagarArquivo(Config.CaminhoSelecao);
 
                 bool rodandoInstalado = MesmoCaminho(Assembly.GetExecutingAssembly().Location, Config.CaminhoExeInstalado);
                 if (rodandoInstalado)
@@ -770,8 +1248,8 @@ namespace IntegraGerenciador
         {
             Text = "Como usar a Integra";
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(880, 690);
-            MinimumSize = new Size(720, 560);
+            ClientSize = new Size(900, 655);
+            MinimumSize = new Size(760, 600);
             BackColor = Cores.Fundo;
             ForeColor = Cores.Navy;
             Font = new Font("Segoe UI", 14F, FontStyle.Regular, GraphicsUnit.Point);
@@ -822,19 +1300,22 @@ namespace IntegraGerenciador
             texto.Margin = new Padding(32, 22, 32, 10);
             texto.Text =
                 "1. Abra o navegador pelo atalho Integra\r\n" +
-                "Na área de trabalho, dê dois cliques no ícone azul com A+. O Microsoft Edge abre já com a Integra pronta.\r\n\r\n" +
-                "2. Clique no botão A+ do navegador\r\n" +
-                "No canto de cima do navegador, procure o quadradinho azul com A+ amarelo e clique nele. Se ele não aparecer, clique no ícone de peça de quebra-cabeça (Extensões), procure “Integra — Tecnologia que inclui.” e clique no alfinete.\r\n\r\n" +
+                "Na área de trabalho, dê dois cliques no ícone azul com a letra I amarela. O navegador escolhido abre já com a Integra pronta.\r\n\r\n" +
+                "2. Clique no botão da Integra\r\n" +
+                "No canto de cima do navegador, procure o quadradinho azul com a letra I amarela e clique nele. Se ele não aparecer, clique no ícone de peça de quebra-cabeça (Extensões), procure “Integra — Tecnologia que inclui.” e clique no alfinete.\r\n\r\n" +
                 "3. Entre na sua conta\r\n" +
                 "Digite seu e-mail e sua senha e clique em Entrar. Se ainda não tem conta, clique em Criar conta e siga as instruções; o primeiro acesso pede para confirmar o e-mail. Se esquecer a senha, clique em “Esqueci minha senha”.\r\n\r\n" +
                 "4. Use os botões da Integra\r\n" +
                 "Com a conta aberta, use Tamanho da página, Alto contraste, Ler em voz alta, Cursor, Modo de leitura e Restaurar configurações. As mudanças valem para a página que está aberta na aba.\r\n\r\n" +
+                "Se você usa Chrome, Brave, Opera ou Firefox\r\n" +
+                "No Chrome e no Firefox a instalação é manual: ao marcar um deles no gerenciador, aparece um passo a passo na tela. No Brave e no Opera, o gerenciador tenta instalar sozinho; se não conseguir, também mostra o passo a passo. No Firefox, o passo a passo precisa ser repetido quando o navegador é fechado.\r\n\r\n" +
                 "Para usar em outro site\r\n" +
-                "Abra o site normalmente neste mesmo navegador e clique de novo no botão A+. Para abrir o navegador da Integra outra vez, use sempre o atalho Integra da área de trabalho.";
+                "Abra o site normalmente neste mesmo navegador e clique de novo no botão da Integra. Para abrir o navegador da Integra outra vez, use sempre o atalho Integra da área de trabalho.";
             Destacar(texto, "1. Abra o navegador pelo atalho Integra");
-            Destacar(texto, "2. Clique no botão A+ do navegador");
+            Destacar(texto, "2. Clique no botão da Integra");
             Destacar(texto, "3. Entre na sua conta");
             Destacar(texto, "4. Use os botões da Integra");
+            Destacar(texto, "Se você usa Chrome, Brave, Opera ou Firefox");
             Destacar(texto, "Para usar em outro site");
             texto.Select(0, 0);
 
@@ -878,6 +1359,195 @@ namespace IntegraGerenciador
         }
     }
 
+    internal sealed class FormGuia : Form
+    {
+        private readonly NavegadorInfo navegador;
+        private readonly bool automaticoFalhou;
+
+        public FormGuia(NavegadorInfo nav, bool falhouAutomatico)
+        {
+            navegador = nav;
+            automaticoFalhou = falhouAutomatico;
+            Text = "Passo a passo no " + nav.Nome;
+            StartPosition = FormStartPosition.CenterParent;
+            ClientSize = new Size(920, 700);
+            MinimumSize = new Size(820, 620);
+            BackColor = Cores.Fundo;
+            ForeColor = Cores.Navy;
+            Font = new Font("Segoe UI", 14F, FontStyle.Regular, GraphicsUnit.Point);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            Icon = Recursos.CriarIcone();
+
+            TableLayoutPanel raiz = new TableLayoutPanel();
+            raiz.Dock = DockStyle.Fill;
+            raiz.ColumnCount = 1;
+            raiz.RowCount = 3;
+            raiz.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 96F));
+            raiz.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            raiz.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            Panel topo = new Panel();
+            topo.Dock = DockStyle.Fill;
+            topo.BackColor = Cores.Navy;
+            topo.Margin = new Padding(0);
+
+            PictureBox pic = new PictureBox();
+            pic.Size = new Size(58, 58);
+            pic.Location = new Point(28, 19);
+            pic.SizeMode = PictureBoxSizeMode.Zoom;
+            pic.BackColor = Color.Transparent;
+            pic.Image = Recursos.CriarImagemIcone();
+            topo.Controls.Add(pic);
+
+            Label titulo = new Label();
+            titulo.Text = "Instalar no " + nav.Nome;
+            titulo.AutoSize = true;
+            titulo.ForeColor = Color.White;
+            titulo.Font = new Font("Segoe UI", 23F, FontStyle.Bold, GraphicsUnit.Point);
+            titulo.Location = new Point(104, 26);
+            topo.Controls.Add(titulo);
+
+            RichTextBox texto = new RichTextBox();
+            texto.Dock = DockStyle.Fill;
+            texto.BackColor = Cores.Fundo;
+            texto.ForeColor = Cores.Navy;
+            texto.BorderStyle = BorderStyle.None;
+            texto.ReadOnly = true;
+            texto.DetectUrls = false;
+            texto.ShortcutsEnabled = true;
+            texto.TabStop = false;
+            texto.Font = new Font("Segoe UI", 14.5F, FontStyle.Regular, GraphicsUnit.Point);
+            texto.Margin = new Padding(32, 20, 32, 6);
+            texto.Text = MontarTexto(nav, falhouAutomatico);
+            DestacarTitulos(texto);
+            texto.Select(0, 0);
+
+            FlowLayoutPanel rodape = new FlowLayoutPanel();
+            rodape.Dock = DockStyle.Fill;
+            rodape.FlowDirection = FlowDirection.RightToLeft;
+            rodape.WrapContents = true;
+            rodape.AutoSize = true;
+            rodape.BackColor = Cores.Fundo;
+            rodape.Padding = new Padding(24, 6, 24, 16);
+
+            Button fechar = new Button();
+            fechar.Text = "Fechar";
+            fechar.Size = new Size(130, 54);
+            fechar.Margin = new Padding(10, 0, 0, 0);
+            fechar.FlatStyle = FlatStyle.Flat;
+            fechar.FlatAppearance.BorderSize = 0;
+            fechar.FlatAppearance.MouseOverBackColor = Cores.Verde;
+            fechar.BackColor = Cores.Navy;
+            fechar.ForeColor = Color.White;
+            fechar.Font = new Font("Segoe UI", 15F, FontStyle.Bold, GraphicsUnit.Point);
+            fechar.Cursor = Cursors.Hand;
+            fechar.UseVisualStyleBackColor = false;
+            fechar.DialogResult = DialogResult.OK;
+            rodape.Controls.Add(fechar);
+
+            Button pasta = new Button();
+            pasta.Text = "Abrir a pasta da extensão";
+            pasta.Size = new Size(285, 54);
+            pasta.Margin = new Padding(10, 0, 0, 0);
+            pasta.FlatStyle = FlatStyle.Flat;
+            pasta.FlatAppearance.BorderSize = 2;
+            pasta.FlatAppearance.BorderColor = Cores.Navy;
+            pasta.BackColor = Cores.Fundo;
+            pasta.ForeColor = Cores.Navy;
+            pasta.Font = new Font("Segoe UI", 14.5F, FontStyle.Bold, GraphicsUnit.Point);
+            pasta.Cursor = Cursors.Hand;
+            pasta.UseVisualStyleBackColor = false;
+            pasta.Click += delegate { Fluxo.AbrirPastaExtensao(); };
+            rodape.Controls.Add(pasta);
+
+            Button abrir = new Button();
+            abrir.Text = "Abrir o " + nav.Nome;
+            abrir.Size = new Size(300, 54);
+            abrir.Margin = new Padding(10, 0, 0, 0);
+            abrir.FlatStyle = FlatStyle.Flat;
+            abrir.FlatAppearance.BorderSize = 0;
+            abrir.FlatAppearance.MouseOverBackColor = Cores.Verde;
+            abrir.BackColor = Cores.Navy;
+            abrir.ForeColor = Color.White;
+            abrir.Font = new Font("Segoe UI", 15F, FontStyle.Bold, GraphicsUnit.Point);
+            abrir.Cursor = Cursors.Hand;
+            abrir.UseVisualStyleBackColor = false;
+            abrir.Click += delegate { Fluxo.AbrirPaginaExtensoes(navegador); };
+            rodape.Controls.Add(abrir);
+
+            raiz.Controls.Add(topo, 0, 0);
+            raiz.Controls.Add(texto, 0, 1);
+            raiz.Controls.Add(rodape, 0, 2);
+            Controls.Add(raiz);
+
+            AcceptButton = fechar;
+            CancelButton = fechar;
+        }
+
+        private static string MontarTexto(NavegadorInfo nav, bool falhouAutomatico)
+        {
+            StringBuilder sb = new StringBuilder();
+            if (nav.Automatico)
+            {
+                sb.Append("A instalação automática no " + nav.Nome + " não funcionou nesta versão.\r\n");
+                sb.Append("Por isso, siga estes passos manuais uma vez. Eles valem só para este navegador.\r\n\r\n");
+            }
+            else
+            {
+                sb.Append("O " + nav.Nome + " não aceita que a Integra seja instalada sozinha.\r\n");
+                sb.Append("Por isso, estes passos são feitos à mão uma vez só.\r\n\r\n");
+            }
+
+            sb.Append("1. Abra o " + nav.Nome + " nas extensões\r\n");
+            sb.Append("Clique no botão azul abaixo. Se a página não abrir, digite " + nav.UrlExtensoes + " na barra de endereços e aperte Enter.\r\n\r\n");
+
+            if (nav.Id == "firefox")
+            {
+                sb.Append("2. Clique em Carregar complemento temporário\r\n");
+                sb.Append("Na página que abrir, procure “Este Firefox” e clique em “Carregar complemento temporário...”.\r\n\r\n");
+                sb.Append("3. Escolha o arquivo manifest.json\r\n");
+                sb.Append("Na janela que abrir, entre na pasta Extensao e escolha o arquivo manifest.json. O botão “Abrir a pasta da extensão” abaixo mostra onde ela fica (%LOCALAPPDATA%\\Integra\\Extensao).\r\n\r\n");
+                sb.Append("4. Confira se a Integra apareceu\r\n");
+                sb.Append("A Integra aparece na lista de complementos temporários. Clique no ícone de peça de quebra-cabeça no alto do Firefox para ver o botão dela.\r\n\r\n");
+                sb.Append("Importante\r\n");
+                sb.Append("O Firefox apaga complementos temporários quando é fechado. Ao abrir o Firefox de novo, repita estes passos ou abra o gerenciador Integra.\r\n");
+            }
+            else
+            {
+                sb.Append("2. Ligue o Modo do desenvolvedor\r\n");
+                sb.Append("No canto de cima à direita da página, clique em “Modo do desenvolvedor” para o botão ficar azul.\r\n\r\n");
+                sb.Append("3. Clique em “Carregar sem compactação”\r\n");
+                sb.Append("Também pode aparecer como “Carregar descompactada”. Na janela que abrir, escolha a pasta Extensao. O botão “Abrir a pasta da extensão” abaixo mostra onde ela fica (%LOCALAPPDATA%\\Integra\\Extensao).\r\n\r\n");
+                sb.Append("4. Fixe o botão da Integra\r\n");
+                sb.Append("Clique no ícone de peça de quebra-cabeça (Extensões) no alto do " + nav.Nome + ", procure “Integra — Tecnologia que inclui.” e clique no alfinete. O botão azul com a letra I amarela fica fixo no alto do navegador.\r\n");
+            }
+            return sb.ToString();
+        }
+
+        private static void DestacarTitulos(RichTextBox texto)
+        {
+            // O RichTextBox guarda o texto com quebras "\n"; por isso a posição
+            // avança pelo tamanho real de cada linha, sem contar "\r\n".
+            string conteudo = texto.Text;
+            int posicao = 0;
+            string[] linhas = conteudo.Split('\n');
+            for (int i = 0; i < linhas.Length; i++)
+            {
+                string linha = linhas[i].TrimEnd('\r');
+                bool titulo = (linha.Length > 2 && char.IsDigit(linha[0]) && linha[1] == '.')
+                    || string.Equals(linha, "Importante", StringComparison.Ordinal);
+                if (titulo)
+                {
+                    texto.Select(posicao, linha.Length);
+                    texto.SelectionFont = new Font(texto.Font, FontStyle.Bold);
+                }
+                posicao += linha.Length + 1;
+            }
+        }
+    }
+
     internal sealed class FormPrincipal : Form
     {
         private readonly Label lblStatus;
@@ -886,6 +1556,14 @@ namespace IntegraGerenciador
         private readonly Button btnComoUsar;
         private readonly Label lblInfo;
         private readonly Button btnRemover;
+        private readonly Button btnMarcarTodos;
+        private readonly Button btnDesmarcarTodos;
+        private readonly Panel painelLista;
+        private readonly List<NavegadorInfo> navegadores;
+        private readonly Dictionary<string, CheckBox> caixas;
+        private readonly List<string> selecaoAnterior;
+        private Label lblVazio;
+        private LinkLabel linkBaixar;
         private readonly Timer timerFechar;
         private BackgroundWorker worker;
         private bool ocupado;
@@ -893,12 +1571,15 @@ namespace IntegraGerenciador
 
         public FormPrincipal()
         {
+            selecaoAnterior = Fluxo.LerSelecao();
+            navegadores = Navegadores.Detectar();
+            caixas = new Dictionary<string, CheckBox>(StringComparer.OrdinalIgnoreCase);
             instalado = Fluxo.EstaInstalado();
 
             Text = "Integra — Gerenciador";
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(900, 650);
-            MinimumSize = new Size(780, 620);
+            ClientSize = new Size(920, 680);
+            MinimumSize = new Size(840, 660);
             BackColor = Cores.Fundo;
             ForeColor = Cores.Navy;
             Font = new Font("Segoe UI", 14F, FontStyle.Regular, GraphicsUnit.Point);
@@ -911,7 +1592,7 @@ namespace IntegraGerenciador
             raiz.ColumnCount = 1;
             raiz.RowCount = 2;
             raiz.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 122F));
+            raiz.RowStyles.Add(new RowStyle(SizeType.Absolute, 104F));
             raiz.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 
             Panel banner = new Panel();
@@ -920,8 +1601,8 @@ namespace IntegraGerenciador
             banner.Margin = new Padding(0);
 
             PictureBox picIcone = new PictureBox();
-            picIcone.Size = new Size(74, 74);
-            picIcone.Location = new Point(36, 24);
+            picIcone.Size = new Size(68, 68);
+            picIcone.Location = new Point(34, 18);
             picIcone.SizeMode = PictureBoxSizeMode.Zoom;
             picIcone.BackColor = Color.Transparent;
             picIcone.Image = Recursos.CriarImagemIcone();
@@ -931,8 +1612,8 @@ namespace IntegraGerenciador
             titulo.Text = "Integra";
             titulo.AutoSize = true;
             titulo.ForeColor = Color.White;
-            titulo.Font = new Font("Segoe UI", 30F, FontStyle.Bold, GraphicsUnit.Point);
-            titulo.Location = new Point(132, 16);
+            titulo.Font = new Font("Segoe UI", 29F, FontStyle.Bold, GraphicsUnit.Point);
+            titulo.Location = new Point(126, 10);
             banner.Controls.Add(titulo);
 
             Label slogan = new Label();
@@ -940,44 +1621,80 @@ namespace IntegraGerenciador
             slogan.AutoSize = true;
             slogan.ForeColor = Cores.CremeClaro;
             slogan.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
-            slogan.Location = new Point(135, 74);
+            slogan.Location = new Point(129, 65);
             banner.Controls.Add(slogan);
 
             TableLayoutPanel painel = new TableLayoutPanel();
             painel.Dock = DockStyle.Fill;
             painel.BackColor = Cores.Fundo;
-            painel.Padding = new Padding(40, 28, 40, 16);
+            painel.Padding = new Padding(36, 18, 36, 12);
             painel.ColumnCount = 1;
-            painel.RowCount = 6;
+            painel.RowCount = 8;
             painel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            painel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             painel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             painel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             painel.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             painel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            painel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            painel.RowStyles.Add(new RowStyle(SizeType.Absolute, 78F));
+            painel.RowStyles.Add(new RowStyle(SizeType.Absolute, 58F));
             painel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
             lblStatus = new Label();
             lblStatus.AutoSize = true;
             lblStatus.Dock = DockStyle.Fill;
-            lblStatus.Font = new Font("Segoe UI", 23F, FontStyle.Bold, GraphicsUnit.Point);
+            lblStatus.Font = new Font("Segoe UI", 21F, FontStyle.Bold, GraphicsUnit.Point);
             lblStatus.ForeColor = Cores.Navy;
-            lblStatus.Margin = new Padding(0, 0, 0, 10);
+            lblStatus.Margin = new Padding(0, 0, 0, 4);
             painel.Controls.Add(lblStatus, 0, 0);
 
             lblDetalhe = new Label();
             lblDetalhe.AutoSize = true;
             lblDetalhe.Dock = DockStyle.Fill;
-            lblDetalhe.Font = new Font("Segoe UI", 15.5F, FontStyle.Regular, GraphicsUnit.Point);
+            lblDetalhe.Font = new Font("Segoe UI", 14.5F, FontStyle.Regular, GraphicsUnit.Point);
             lblDetalhe.ForeColor = Cores.Navy;
-            lblDetalhe.Margin = new Padding(0, 0, 0, 0);
+            lblDetalhe.Margin = new Padding(0, 0, 0, 8);
             painel.Controls.Add(lblDetalhe, 0, 1);
+
+            Label lblListaTitulo = new Label();
+            lblListaTitulo.Text = "Navegadores encontrados neste computador";
+            lblListaTitulo.AutoSize = true;
+            lblListaTitulo.Dock = DockStyle.Fill;
+            lblListaTitulo.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point);
+            lblListaTitulo.ForeColor = Cores.Navy;
+            lblListaTitulo.Margin = new Padding(0, 0, 0, 4);
+            painel.Controls.Add(lblListaTitulo, 0, 2);
+
+            painelLista = new Panel();
+            painelLista.Dock = DockStyle.Fill;
+            painelLista.BackColor = Color.White;
+            painelLista.BorderStyle = BorderStyle.FixedSingle;
+            painelLista.AutoScroll = true;
+            painelLista.Margin = new Padding(0, 0, 0, 4);
+            painelLista.Resize += delegate { AjustarLista(); };
+            painel.Controls.Add(painelLista, 0, 3);
+
+            FlowLayoutPanel faixaMarcar = new FlowLayoutPanel();
+            faixaMarcar.Dock = DockStyle.Fill;
+            faixaMarcar.AutoSize = true;
+            faixaMarcar.WrapContents = false;
+            faixaMarcar.BackColor = Cores.Fundo;
+            faixaMarcar.Margin = new Padding(0, 0, 0, 2);
+            faixaMarcar.Padding = new Padding(0, 4, 0, 2);
+
+            btnMarcarTodos = CriarBotaoLista("Marcar todos", 176);
+            btnMarcarTodos.Click += delegate { if (!ocupado) MarcarTodos(true); };
+            faixaMarcar.Controls.Add(btnMarcarTodos);
+
+            btnDesmarcarTodos = CriarBotaoLista("Desmarcar todos", 196);
+            btnDesmarcarTodos.Click += delegate { if (!ocupado) MarcarTodos(false); };
+            faixaMarcar.Controls.Add(btnDesmarcarTodos);
+            painel.Controls.Add(faixaMarcar, 0, 4);
 
             btnPrincipal = new Button();
             btnPrincipal.Dock = DockStyle.Fill;
-            btnPrincipal.Height = 84;
-            btnPrincipal.Margin = new Padding(0, 10, 0, 12);
-            btnPrincipal.Font = new Font("Segoe UI", 22F, FontStyle.Bold, GraphicsUnit.Point);
+            btnPrincipal.Margin = new Padding(0, 6, 0, 6);
+            btnPrincipal.Font = new Font("Segoe UI", 20.5F, FontStyle.Bold, GraphicsUnit.Point);
             btnPrincipal.FlatStyle = FlatStyle.Flat;
             btnPrincipal.FlatAppearance.BorderSize = 0;
             btnPrincipal.FlatAppearance.MouseOverBackColor = Cores.Verde;
@@ -987,14 +1704,13 @@ namespace IntegraGerenciador
             btnPrincipal.Cursor = Cursors.Hand;
             btnPrincipal.UseVisualStyleBackColor = false;
             btnPrincipal.Click += delegate { IniciarFluxo(); };
-            painel.Controls.Add(btnPrincipal, 0, 3);
+            painel.Controls.Add(btnPrincipal, 0, 5);
 
             btnComoUsar = new Button();
             btnComoUsar.Dock = DockStyle.Fill;
-            btnComoUsar.Height = 58;
-            btnComoUsar.Margin = new Padding(0, 0, 0, 14);
+            btnComoUsar.Margin = new Padding(0, 0, 0, 8);
             btnComoUsar.Text = "Como usar a Integra";
-            btnComoUsar.Font = new Font("Segoe UI", 16.5F, FontStyle.Bold, GraphicsUnit.Point);
+            btnComoUsar.Font = new Font("Segoe UI", 15.5F, FontStyle.Bold, GraphicsUnit.Point);
             btnComoUsar.FlatStyle = FlatStyle.Flat;
             btnComoUsar.FlatAppearance.BorderSize = 2;
             btnComoUsar.FlatAppearance.BorderColor = Cores.Navy;
@@ -1004,7 +1720,7 @@ namespace IntegraGerenciador
             btnComoUsar.UseVisualStyleBackColor = false;
             btnComoUsar.MouseEnter += delegate
             {
-                if (!ocupado)
+                if (!ocupado && btnComoUsar.Enabled)
                 {
                     btnComoUsar.BackColor = Cores.Verde;
                     btnComoUsar.ForeColor = Color.White;
@@ -1023,7 +1739,7 @@ namespace IntegraGerenciador
                     instrucoes.ShowDialog(this);
                 }
             };
-            painel.Controls.Add(btnComoUsar, 0, 4);
+            painel.Controls.Add(btnComoUsar, 0, 6);
 
             TableLayoutPanel rodape = new TableLayoutPanel();
             rodape.Dock = DockStyle.Fill;
@@ -1038,10 +1754,10 @@ namespace IntegraGerenciador
             lblInfo = new Label();
             lblInfo.AutoSize = true;
             lblInfo.Dock = DockStyle.Fill;
-            lblInfo.Font = new Font("Segoe UI", 11.5F, FontStyle.Regular, GraphicsUnit.Point);
+            lblInfo.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point);
             lblInfo.ForeColor = Cores.Suave;
             lblInfo.Margin = new Padding(0, 0, 12, 0);
-            lblInfo.Text = "Funciona com o Microsoft Edge, que já vem no Windows 10 e 11. Os dados da Integra ficam guardados só neste computador.";
+            lblInfo.Text = "Funciona com Edge, Chrome, Brave, Opera e Firefox. Os dados da Integra ficam guardados só neste computador.";
             rodape.Controls.Add(lblInfo, 0, 0);
 
             btnRemover = new Button();
@@ -1059,14 +1775,16 @@ namespace IntegraGerenciador
             btnRemover.Margin = new Padding(0);
             btnRemover.Click += delegate { Remover(); };
             rodape.Controls.Add(btnRemover, 1, 0);
-            painel.Controls.Add(rodape, 0, 5);
+            painel.Controls.Add(rodape, 0, 7);
 
             raiz.Controls.Add(banner, 0, 0);
             raiz.Controls.Add(painel, 0, 1);
             Controls.Add(raiz);
 
+            MontarListaNavegadores();
+
             timerFechar = new Timer();
-            timerFechar.Interval = 1900;
+            timerFechar.Interval = 2600;
             timerFechar.Tick += delegate
             {
                 timerFechar.Stop();
@@ -1076,43 +1794,236 @@ namespace IntegraGerenciador
             AtualizarTela();
         }
 
+        private static Button CriarBotaoLista(string texto, int largura)
+        {
+            Button botao = new Button();
+            botao.Text = texto;
+            botao.Size = new Size(largura, 44);
+            botao.Margin = new Padding(0, 0, 12, 0);
+            botao.FlatStyle = FlatStyle.Flat;
+            botao.FlatAppearance.BorderSize = 2;
+            botao.FlatAppearance.BorderColor = Cores.Navy;
+            botao.FlatAppearance.MouseOverBackColor = Cores.Verde;
+            botao.BackColor = Color.White;
+            botao.ForeColor = Cores.Navy;
+            botao.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold, GraphicsUnit.Point);
+            botao.Cursor = Cursors.Hand;
+            botao.UseVisualStyleBackColor = false;
+            botao.MouseEnter += delegate
+            {
+                if (botao.Enabled)
+                {
+                    botao.BackColor = Cores.Verde;
+                    botao.ForeColor = Color.White;
+                }
+            };
+            botao.MouseLeave += delegate
+            {
+                botao.BackColor = Color.White;
+                botao.ForeColor = Cores.Navy;
+            };
+            return botao;
+        }
+
+        private void MontarListaNavegadores()
+        {
+            painelLista.Controls.Clear();
+            caixas.Clear();
+
+            if (navegadores.Count == 0)
+            {
+                lblVazio = new Label();
+                lblVazio.Text = "Não encontrei Edge, Chrome, Brave, Opera nem Firefox neste computador. Instale um navegador e abra o gerenciador de novo.";
+                lblVazio.Font = new Font("Segoe UI", 14.5F, FontStyle.Regular, GraphicsUnit.Point);
+                lblVazio.ForeColor = Cores.Navy;
+                lblVazio.AutoSize = false;
+                lblVazio.BackColor = Color.Transparent;
+                painelLista.Controls.Add(lblVazio);
+
+                linkBaixar = new LinkLabel();
+                linkBaixar.Text = "Baixar o Microsoft Edge";
+                linkBaixar.Font = new Font("Segoe UI", 14F, FontStyle.Regular, GraphicsUnit.Point);
+                linkBaixar.AutoSize = true;
+                linkBaixar.LinkColor = Cores.Verde;
+                linkBaixar.ActiveLinkColor = Cores.Navy;
+                linkBaixar.LinkClicked += delegate { Fluxo.AbrirSite("https://www.microsoft.com/edge"); };
+                painelLista.Controls.Add(linkBaixar);
+
+                AjustarLista();
+                return;
+            }
+
+            bool temSelecaoSalva = false;
+            for (int i = 0; i < navegadores.Count; i++)
+            {
+                NavegadorInfo nav = navegadores[i];
+                CheckBox caixa = new CheckBox();
+                caixa.Text = nav.Nome + " — " + nav.ModoTexto;
+                caixa.Tag = nav;
+                caixa.AutoSize = false;
+                caixa.Height = 44;
+                caixa.Font = new Font("Segoe UI", 14.5F, FontStyle.Regular, GraphicsUnit.Point);
+                caixa.ForeColor = Cores.Navy;
+                caixa.BackColor = Color.White;
+                caixa.CheckAlign = ContentAlignment.MiddleLeft;
+                caixa.TextAlign = ContentAlignment.MiddleLeft;
+                caixa.Padding = new Padding(8, 0, 6, 0);
+                caixa.FlatStyle = FlatStyle.Standard;
+                caixa.Cursor = Cursors.Hand;
+                caixa.Checked = selecaoAnterior.Contains(nav.Id);
+                if (caixa.Checked) temSelecaoSalva = true;
+                caixa.MouseEnter += delegate(object origem, EventArgs e)
+                {
+                    CheckBox atual = origem as CheckBox;
+                    if (atual != null && atual.Enabled) atual.BackColor = Cores.CremeClaro;
+                };
+                caixa.MouseLeave += delegate(object origem, EventArgs e)
+                {
+                    CheckBox atual = origem as CheckBox;
+                    if (atual != null) atual.BackColor = Color.White;
+                };
+                caixas[nav.Id] = caixa;
+                painelLista.Controls.Add(caixa);
+            }
+
+            if (!temSelecaoSalva)
+            {
+                List<NavegadorInfo> padrao = Fluxo.SelecaoPadrao(navegadores);
+                for (int i = 0; i < padrao.Count; i++)
+                {
+                    CheckBox caixa;
+                    if (caixas.TryGetValue(padrao[i].Id, out caixa)) caixa.Checked = true;
+                }
+            }
+            AjustarLista();
+        }
+
+        private void AjustarLista()
+        {
+            int largura = painelLista.ClientSize.Width;
+            if (lblVazio != null)
+            {
+                lblVazio.Location = new Point(14, 12);
+                lblVazio.Size = new Size(Math.Max(120, largura - 34), 84);
+                if (linkBaixar != null) linkBaixar.Location = new Point(14, 102);
+                return;
+            }
+            int y = 6;
+            for (int i = 0; i < navegadores.Count; i++)
+            {
+                CheckBox caixa;
+                if (!caixas.TryGetValue(navegadores[i].Id, out caixa)) continue;
+                caixa.Location = new Point(6, y);
+                caixa.Size = new Size(Math.Max(200, largura - 16), 44);
+                y += 45;
+            }
+        }
+
+        private void MarcarTodos(bool marcado)
+        {
+            foreach (CheckBox caixa in caixas.Values) caixa.Checked = marcado;
+        }
+
+        private List<NavegadorInfo> Selecionados()
+        {
+            List<NavegadorInfo> selecionados = new List<NavegadorInfo>();
+            for (int i = 0; i < navegadores.Count; i++)
+            {
+                CheckBox caixa;
+                if (caixas.TryGetValue(navegadores[i].Id, out caixa) && caixa.Checked) selecionados.Add(navegadores[i]);
+            }
+            return selecionados;
+        }
+
         private void AtualizarTela()
         {
             instalado = Fluxo.EstaInstalado();
             lblStatus.ForeColor = Cores.Navy;
+            if (navegadores.Count == 0)
+            {
+                lblStatus.Text = "Nenhum navegador compatível foi encontrado.";
+                lblDetalhe.Text = "Instale o Microsoft Edge, o Google Chrome, o Brave, o Opera ou o Firefox e abra este gerenciador de novo.";
+                btnPrincipal.Text = "Instalar e abrir a Integra";
+                btnRemover.Visible = instalado;
+                EstilizarBotoesPrincipais(!ocupado);
+                return;
+            }
+            EstilizarBotoesPrincipais(!ocupado);
             if (instalado)
             {
                 lblStatus.Text = "A Integra já está instalada neste computador.";
-                lblDetalhe.Text = "Clique no botão abaixo para abrir o Microsoft Edge com a Integra pronta. No canto de cima do navegador, clique no botão azul com A+ para entrar na sua conta.";
+                lblDetalhe.Text = "Clique no botão para abrir a Integra. No alto do navegador, o botão azul com a letra I amarela abre a sua conta. Se marcar um navegador novo, ele também é preparado.";
                 btnPrincipal.Text = "Abrir a Integra";
             }
             else
             {
                 lblStatus.Text = "A Integra ainda não está instalada neste computador.";
-                lblDetalhe.Text = "Clique no botão abaixo. Em poucos segundos, o gerenciador instala a extensão, cria o atalho Integra na área de trabalho e abre o Microsoft Edge já com a Integra pronta para usar.";
+                lblDetalhe.Text = "Marque abaixo em quais navegadores você quer usar a Integra e clique no botão. O Edge instala sozinho; Chrome e Firefox mostram um passo a passo.";
                 btnPrincipal.Text = "Instalar e abrir a Integra";
             }
             btnRemover.Visible = instalado;
+        }
+
+        private void EstilizarBotoesPrincipais(bool livre)
+        {
+            bool podePrincipal = livre && navegadores.Count > 0;
+            btnPrincipal.Enabled = podePrincipal;
+            if (podePrincipal)
+            {
+                btnPrincipal.BackColor = Cores.Navy;
+                btnPrincipal.ForeColor = Color.White;
+            }
+            else
+            {
+                // Fundo claro no botão desligado: o texto cinza do Windows fica legível.
+                btnPrincipal.BackColor = Cores.CremeClaro;
+                btnPrincipal.ForeColor = Cores.Suave;
+            }
+            btnComoUsar.Enabled = livre;
+            btnComoUsar.BackColor = Cores.Fundo;
+            btnComoUsar.ForeColor = Cores.Navy;
+            btnRemover.Enabled = livre;
+            btnMarcarTodos.Enabled = livre && caixas.Count > 0;
+            btnDesmarcarTodos.Enabled = livre && caixas.Count > 0;
         }
 
         private void DefinirOcupado(bool valor)
         {
             ocupado = valor;
             Cursor = valor ? Cursors.AppStarting : Cursors.Default;
-            btnPrincipal.Enabled = !valor;
-            btnComoUsar.Enabled = !valor;
-            btnRemover.Enabled = !valor;
+            foreach (CheckBox caixa in caixas.Values) caixa.Enabled = !valor;
+            EstilizarBotoesPrincipais(!valor);
             UseWaitCursor = valor;
+        }
+
+        private void MostrarErro(string mensagem)
+        {
+            DefinirOcupado(false);
+            lblStatus.ForeColor = Cores.Vermelho;
+            lblStatus.Text = "Não foi possível abrir a Integra.";
+            lblDetalhe.Text = mensagem;
+            MessageBox.Show(this, mensagem, "Integra", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private void IniciarFluxo()
         {
             if (ocupado) return;
             timerFechar.Stop();
+            List<NavegadorInfo> selecionados = Selecionados();
+            if (selecionados.Count == 0)
+            {
+                if (navegadores.Count == 0) return;
+                lblStatus.ForeColor = Cores.Vermelho;
+                lblStatus.Text = "Marque pelo menos um navegador.";
+                lblDetalhe.Text = "Escolha na lista acima em quais navegadores você quer usar a Integra e clique no botão de novo.";
+                return;
+            }
+
             DefinirOcupado(true);
             lblStatus.ForeColor = Cores.Navy;
             lblStatus.Text = "Preparando a Integra...";
             lblDetalhe.Text = "Aguarde um momentinho. Na primeira vez, isso pode levar alguns segundos.";
+            List<string> anteriores = new List<string>(selecaoAnterior);
 
             worker = new BackgroundWorker();
             worker.WorkerReportsProgress = true;
@@ -1120,7 +2031,7 @@ namespace IntegraGerenciador
             {
                 BackgroundWorker bg = (BackgroundWorker)origem;
                 Fluxo fluxo = new Fluxo(delegate(string texto) { bg.ReportProgress(0, texto); });
-                fluxo.PrepararEIniciar();
+                args.Result = fluxo.Preparar(selecionados, anteriores);
             };
             worker.ProgressChanged += delegate(object origem, ProgressChangedEventArgs args)
             {
@@ -1130,26 +2041,70 @@ namespace IntegraGerenciador
             {
                 if (args.Error != null)
                 {
-                    DefinirOcupado(false);
-                    string mensagem = Mensagens.Explicar(args.Error);
-                    lblStatus.ForeColor = Cores.Vermelho;
-                    lblStatus.Text = "Não foi possível abrir a Integra.";
-                    lblDetalhe.Text = mensagem;
-                    MessageBox.Show(this, mensagem, "Integra", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MostrarErro(Mensagens.Explicar(args.Error));
+                    return;
+                }
+                ResultadoFluxo resultado = args.Result as ResultadoFluxo;
+                if (resultado == null)
+                {
+                    MostrarErro("Algo deu errado ao preparar a Integra. Tente de novo.");
                     return;
                 }
 
+                // Primeiro o passo a passo dos navegadores manuais; depois os
+                // navegadores automáticos abrem, para as janelas não competirem.
+                for (int i = 0; i < resultado.Guias.Count; i++)
+                {
+                    NavegadorInfo nav = resultado.Guias[i];
+                    using (FormGuia guia = new FormGuia(nav, nav.Automatico))
+                    {
+                        guia.ShowDialog(this);
+                    }
+                }
+
+                try
+                {
+                    new Fluxo(null).AbrirNavegadores(resultado.ParaAbrir);
+                }
+                catch (Exception ex)
+                {
+                    MostrarErro(Mensagens.Explicar(ex));
+                    return;
+                }
+
+                selecaoAnterior.Clear();
+                for (int i = 0; i < selecionados.Count; i++) selecaoAnterior.Add(selecionados[i].Id);
                 instalado = true;
                 AtualizarTela();
-                lblStatus.Text = "Pronto! A Integra abriu no Microsoft Edge.";
-                lblDetalhe.Text = "Siga os passos da página que abriu no navegador. Da próxima vez, use o atalho Integra que ficou na área de trabalho.";
                 DefinirOcupado(false);
-                btnPrincipal.Enabled = false;
-                btnComoUsar.Enabled = false;
-                btnRemover.Enabled = false;
+
+                if (resultado.ParaAbrir.Count == 1)
+                {
+                    lblStatus.Text = "Pronto! A Integra abriu no " + resultado.ParaAbrir[0].Nome + ".";
+                }
+                else if (resultado.ParaAbrir.Count > 1)
+                {
+                    List<string> nomes = new List<string>();
+                    for (int i = 0; i < resultado.ParaAbrir.Count; i++) nomes.Add(resultado.ParaAbrir[i].Nome);
+                    lblStatus.Text = "Pronto! A Integra abriu em " + ListaEmPortugues(nomes) + ".";
+                }
+                else
+                {
+                    lblStatus.Text = "Pronto! Siga o passo a passo para instalar a Integra.";
+                }
+                lblDetalhe.Text = "Siga os passos da página que abriu no navegador. Da próxima vez, use o atalho Integra que ficou na área de trabalho.";
+                EstilizarBotoesPrincipais(false);
+                foreach (CheckBox caixa in caixas.Values) caixa.Enabled = false;
                 timerFechar.Start();
             };
             worker.RunWorkerAsync();
+        }
+
+        private static string ListaEmPortugues(List<string> itens)
+        {
+            if (itens.Count == 1) return itens[0];
+            if (itens.Count == 2) return itens[0] + " e " + itens[1];
+            return string.Join(", ", itens.ToArray(), 0, itens.Count - 1) + " e " + itens[itens.Count - 1];
         }
 
         private void Remover()
@@ -1157,7 +2112,7 @@ namespace IntegraGerenciador
             if (ocupado) return;
             DialogResult resposta = MessageBox.Show(
                 this,
-                "Remover a Integra deste computador?\r\n\r\nO atalho da área de trabalho e as configurações guardadas pela Integra serão apagados. O Microsoft Edge e os seus outros arquivos não são alterados.",
+                "Remover a Integra deste computador?\r\n\r\nOs atalhos, a extensão copiada e os perfis separados da Integra (Edge, Brave e Opera) serão apagados. Os seus navegadores normais e os seus outros arquivos não são alterados.",
                 "Remover a Integra",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question,
@@ -1166,7 +2121,7 @@ namespace IntegraGerenciador
             try
             {
                 Remocao.Remover();
-                MessageBox.Show(this, "A Integra foi removida deste computador. O Microsoft Edge e os seus outros arquivos continuam iguais.", "Integra", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "A Integra foi removida deste computador. Os seus navegadores e os seus outros arquivos continuam iguais.", "Integra", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 instalado = false;
                 Close();
             }
@@ -1198,7 +2153,21 @@ namespace IntegraGerenciador
             {
                 try
                 {
-                    new Fluxo(null).PrepararEIniciar();
+                    Fluxo fluxo = new Fluxo(null);
+                    ResultadoFluxo resultado = fluxo.PrepararPeloAtalho();
+                    if (resultado.ParaAbrir.Count > 0)
+                    {
+                        fluxo.AbrirNavegadores(resultado.ParaAbrir);
+                    }
+                    else if (resultado.Guias.Count > 0)
+                    {
+                        NavegadorInfo nav = resultado.Guias[0];
+                        using (FormGuia guia = new FormGuia(nav, nav.Automatico))
+                        {
+                            guia.StartPosition = FormStartPosition.CenterScreen;
+                            guia.ShowDialog();
+                        }
+                    }
                     return 0;
                 }
                 catch (Exception ex)

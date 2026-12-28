@@ -28,6 +28,7 @@
     loginModo: "entrar",
     ocupado: false,
     restaurando: false,
+    excluindo: false,
     ultimoCursorAtivo: null,
     leitorMensagem: null // { texto, tipo } para erros do modo de leitura
   };
@@ -81,6 +82,12 @@
     el.confirmarReset = $("confirmar-restaurar");
     el.cancelarReset = $("cancelar-restaurar");
     el.statusRestauracao = $("status-restauracao");
+    el.excluirConta = $("excluir-conta");
+    el.confirmarExclusao = $("confirmar-exclusao");
+    el.exclusaoPalavra = $("exclusao-palavra");
+    el.confirmarExclusaoBtn = $("confirmar-exclusao-btn");
+    el.cancelarExclusao = $("cancelar-exclusao");
+    el.statusExclusao = $("status-exclusao");
   }
 
   // ---------------------------------------------------------------------
@@ -612,11 +619,100 @@
     }
   }
 
+  function exclusaoConfirmada() {
+    return el.exclusaoPalavra.value.trim().toUpperCase() === "EXCLUIR";
+  }
+
+  function abrirConfirmacaoExclusao() {
+    if (estado.excluindo) return;
+    el.statusExclusao.textContent = "";
+    el.statusExclusao.className = "status";
+    el.exclusaoPalavra.value = "";
+    el.exclusaoPalavra.disabled = false;
+    el.confirmarExclusaoBtn.disabled = true;
+    el.confirmarExclusaoBtn.textContent = "Sim, excluir";
+    el.cancelarExclusao.disabled = false;
+    el.confirmarExclusao.hidden = false;
+    try {
+      el.exclusaoPalavra.focus();
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  function fecharConfirmacaoExclusao(devolverFoco) {
+    el.confirmarExclusao.hidden = true;
+    el.exclusaoPalavra.value = "";
+    el.exclusaoPalavra.disabled = false;
+    el.confirmarExclusaoBtn.disabled = true;
+    el.cancelarExclusao.disabled = false;
+    if (devolverFoco) {
+      try {
+        el.excluirConta.focus();
+      } catch (_) {
+        /* ignore */
+      }
+    }
+  }
+
+  function limparEstadoApp() {
+    estado.sessao = null;
+    estado.pagina = null;
+    estado.tabId = null;
+    estado.paginaIndisponivel = false;
+    estado.leitorMensagem = null;
+    estado.restaurando = false;
+    estado.excluindo = false;
+    estado.ocupado = false;
+    fecharConfirmacao(false);
+    fecharConfirmacaoExclusao(false);
+    el.excluirConta.disabled = false;
+    el.sair.disabled = false;
+  }
+
+  function voltarParaLogin(mensagem, tipo) {
+    limparEstadoApp();
+    el.loginEmail.value = "";
+    el.loginSenha.value = "";
+    mostrarLogin("entrar", mensagem ? { texto: mensagem, tipo: tipo || "info" } : null);
+  }
+
+  async function executarExclusao() {
+    if (estado.excluindo || !exclusaoConfirmada()) return;
+    estado.excluindo = true;
+    el.excluirConta.disabled = true;
+    el.confirmarExclusaoBtn.disabled = true;
+    el.cancelarExclusao.disabled = true;
+    el.exclusaoPalavra.disabled = true;
+    el.confirmarExclusaoBtn.textContent = "Excluindo…";
+    el.statusExclusao.textContent = "";
+    el.statusExclusao.className = "status";
+    try {
+      await auth.deleteAccount();
+    } catch (e) {
+      estado.excluindo = false;
+      el.excluirConta.disabled = false;
+      el.confirmarExclusaoBtn.disabled = !exclusaoConfirmada();
+      el.confirmarExclusaoBtn.textContent = "Sim, excluir";
+      el.cancelarExclusao.disabled = false;
+      el.exclusaoPalavra.disabled = false;
+      if (e && e.codigo === "sessao_expirada") {
+        voltarParaLogin(auth.MENSAGENS.sessao_expirada, "erro");
+        return;
+      }
+      el.statusExclusao.textContent = auth.mensagemErro(e);
+      el.statusExclusao.className = "status erro";
+      return;
+    }
+    voltarParaLogin("Sua conta foi excluída. Você pode criar outra conta quando quiser.", "info");
+  }
+
   async function abrirApp(sessao) {
     estado.sessao = sessao;
     estado.pagina = null;
     estado.paginaIndisponivel = false;
     estado.leitorMensagem = null;
+    estado.excluindo = false;
     try {
       estado.config = Object.assign({}, settings.PADRAO, await settings.getSettings());
     } catch (_) {
@@ -628,7 +724,12 @@
     el.avisoPagina.hidden = true;
     el.statusRestauracao.textContent = "";
     el.statusRestauracao.className = "status";
+    el.statusExclusao.textContent = "";
+    el.statusExclusao.className = "status";
+    el.excluirConta.disabled = false;
+    el.sair.disabled = false;
     fecharConfirmacao(false);
+    fecharConfirmacaoExclusao(false);
     renderConfig();
     mostrarTela("app");
 
@@ -654,20 +755,8 @@
       await auth.signOut();
     } catch (_) {
       /* a sessão local já foi limpa em auth.signOut */
-    } finally {
-      estado.ocupado = false;
-      el.sair.disabled = false;
     }
-    estado.sessao = null;
-    estado.pagina = null;
-    estado.tabId = null;
-    estado.paginaIndisponivel = false;
-    estado.leitorMensagem = null;
-    estado.restaurando = false;
-    fecharConfirmacao(false);
-    el.loginEmail.value = "";
-    el.loginSenha.value = "";
-    mostrarLogin("entrar", { texto: "Você saiu da sua conta.", tipo: "info" });
+    voltarParaLogin("Você saiu da sua conta.", "info");
   }
 
   // ---------------------------------------------------------------------
@@ -756,6 +845,29 @@
       }
     });
 
+    // App — excluir conta
+    el.excluirConta.addEventListener("click", abrirConfirmacaoExclusao);
+    el.cancelarExclusao.addEventListener("click", () => {
+      if (!estado.excluindo) fecharConfirmacaoExclusao(true);
+    });
+    el.exclusaoPalavra.addEventListener("input", () => {
+      if (!estado.excluindo) el.confirmarExclusaoBtn.disabled = !exclusaoConfirmada();
+    });
+    el.exclusaoPalavra.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter") {
+        evento.preventDefault();
+        if (exclusaoConfirmada()) executarExclusao();
+      }
+    });
+    el.confirmarExclusaoBtn.addEventListener("click", executarExclusao);
+    el.confirmarExclusao.addEventListener("keydown", (evento) => {
+      if (evento.key === "Escape" && !estado.excluindo) {
+        evento.preventDefault();
+        evento.stopPropagation();
+        fecharConfirmacaoExclusao(true);
+      }
+    });
+
     // Mensagens vindas dos scripts de conteúdo (somente da aba ativa).
     compat.onMessage((mensagem, remetente) => {
       if (!mensagem || mensagem.type !== "INTEGRA_PAGE_STATE") return undefined;
@@ -783,10 +895,7 @@
     auth.onAuthChanged((sessao) => {
       if (estado.tela !== "app") return;
       if (!auth.isSessionActive(sessao)) {
-        estado.sessao = null;
-        estado.pagina = null;
-        estado.restaurando = false;
-        fecharConfirmacao(false);
+        limparEstadoApp();
         mostrarLogin("entrar", { texto: "Sua sessão terminou. Entre novamente.", tipo: "info" });
       }
     });

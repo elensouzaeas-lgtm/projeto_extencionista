@@ -49,7 +49,8 @@ def criar_estado(semear: bool = True) -> dict:
         "requisicoes": [],
         "expires_in": 3600,
         "taxa_limite": False,
-        "contador": {"signup": 0, "login": 0, "refresh": 0, "logout": 0, "recover": 0, "user": 0},
+        "rpc_delete_ausente": False,
+        "contador": {"signup": 0, "login": 0, "refresh": 0, "logout": 0, "recover": 0, "user": 0, "delete": 0},
     }
     if semear:
         semear_usuario(estado, *USUARIO_TESTE_PADRAO)
@@ -227,6 +228,8 @@ class MockSupabaseHandler(BaseHTTPRequestHandler):
             self._logout()
         elif caminho == "/auth/v1/recover":
             self._recover(corpo)
+        elif caminho == "/rest/v1/rpc/delete_own_account":
+            self._delete_own_account()
         else:
             self._enviar(404, {"error": "not_found", "msg": "Rota simulada inexistente: " + caminho})
 
@@ -354,6 +357,34 @@ class MockSupabaseHandler(BaseHTTPRequestHandler):
         if "data" in corpo and isinstance(corpo["data"], dict) and "nome" in corpo["data"]:
             usuario["nome"] = str(corpo["data"]["nome"])[:120]
         self._enviar(200, usuario_publico(usuario))
+
+    def _delete_own_account(self) -> None:
+        if not self._exigir_apikey():
+            return
+        if self.estado.get("rpc_delete_ausente"):
+            self._enviar(
+                404,
+                {
+                    "code": "PGRST202",
+                    "details": None,
+                    "hint": None,
+                    "message": "Could not find the function public.delete_own_account without parameters in the schema cache",
+                },
+            )
+            return
+        token = self._token_bearer()
+        sessao = self.estado["sessoes"].get(token)
+        if not sessao:
+            self._enviar(401, {"code": "PGRST301", "message": "JWT expired"})
+            return
+        email = sessao["email"]
+        self.estado["contador"]["delete"] += 1
+        self.estado["usuarios"].pop(email, None)
+        for tok in [t for t, s in self.estado["sessoes"].items() if s.get("email") == email]:
+            self.estado["sessoes"].pop(tok, None)
+        for ref in [r for r, em in self.estado["refresh_tokens"].items() if em == email]:
+            self.estado["refresh_tokens"].pop(ref, None)
+        self._enviar(204)
 
 
 class MockSupabaseServer(ThreadingHTTPServer):

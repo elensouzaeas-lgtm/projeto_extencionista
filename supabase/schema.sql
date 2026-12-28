@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Integra — estrutura de usuários no Supabase
--- Versão 2.0.0
+-- Versão 2.1.0
 -- ============================================================================
 -- Como usar:
 --   1. Crie um projeto em https://supabase.com
@@ -12,6 +12,7 @@
 --   • Row Level Security (RLS): cada usuário só enxerga e altera o próprio perfil
 --   • Trigger em auth.users que cria o perfil automaticamente no cadastro
 --   • Trigger que atualiza "updated_at" a cada alteração
+--   • Função public.delete_own_account() para o usuário excluir a própria conta
 --
 -- O script pode ser executado mais de uma vez sem erro.
 --
@@ -138,8 +139,36 @@ from auth.users as u
 on conflict (id) do nothing;
 
 -- ----------------------------------------------------------------------------
--- 6. Verificação rápida (opcional — descomente e rode para conferir)
+-- 6. Exclusão da própria conta pelo usuário autenticado
+-- ----------------------------------------------------------------------------
+create or replace function public.delete_own_account()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'not_authenticated' using errcode = '42501';
+  end if;
+
+  delete from auth.users where id = uid;
+end;
+$$;
+
+comment on function public.delete_own_account() is
+  'Permite que o usuário autenticado exclua a própria conta em auth.users (e public.profiles em cascata).';
+
+revoke all on function public.delete_own_account() from public, anon;
+grant execute on function public.delete_own_account() to authenticated;
+
+-- ----------------------------------------------------------------------------
+-- 7. Verificação rápida (opcional — descomente e rode para conferir)
 -- ----------------------------------------------------------------------------
 -- select tablename, rowsecurity, forcerowsecurity
 --   from pg_tables where schemaname = 'public' and tablename = 'profiles';
 -- select policyname, cmd, roles from pg_policies where tablename = 'profiles';
+-- select routine_name from information_schema.routines
+--   where routine_schema = 'public' and routine_name = 'delete_own_account';
