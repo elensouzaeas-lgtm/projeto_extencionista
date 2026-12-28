@@ -10,24 +10,25 @@ Os pacotes em `dist/packages/` já estão gerados e configurados para o Supabase
 Eles também ficam disponíveis na página de
 [Releases](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases).
 
-## Usar sem complicação no Windows
+## Usar no Windows (gerenciador passo a passo)
 
-Para quem só quer usar a Integra, sem instalar nada à mão, baixe o gerenciador:
-[**IntegraGerenciador.exe**](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.1/IntegraGerenciador.exe)
+> **Atenção — Somente Windows:** O executável `IntegraGerenciador.exe` funciona **apenas no Windows**. Ele **não tem suporte para macOS (MacBook) nem Linux**. Se você usa Mac ou Linux, clique aqui para ir direto ao [**passo a passo de instalação manual**](#instalar-manualmente-windows-macos-e-linux).
 
-1. Baixe o arquivo e dê dois cliques.
+No Windows, o gerenciador facilita a extração da extensão e mostra o passo a passo manual na tela para cada navegador ([`gerenciador/IntegraGerenciador.exe`](gerenciador/IntegraGerenciador.exe)):
+
+1. Baixe `IntegraGerenciador.exe` e dê dois cliques.
 2. Se o Windows mostrar o aviso azul "O Windows protegeu o computador", clique em
    **Mais informações** e depois em **Executar assim mesmo**. O programa ainda não tem
    assinatura digital paga; por isso o aviso aparece.
-3. Na janela da Integra aparecem os navegadores instalados, com caixas de marcar. O Edge já
-   vem marcado; marque outros que você usa ou clique em **Marcar todos**.
-4. Clique em **Instalar e abrir a Integra** e siga o que aparecer na tela.
+3. Na janela da Integra aparecem os navegadores suportados (Edge, Chrome, Brave, Opera,
+   Firefox e Safari), com caixas de marcar.
+4. Marque os navegadores desejados e clique em **Instalar e ver passo a passo**. O
+   gerenciador extrai a extensão para `%LOCALAPPDATA%\Integra\Extensao`, cria o atalho
+   **Integra** na área de trabalho e exibe as instruções manuais de cada navegador (com botão
+   **Voltar** para retornar à lista).
 
-O gerenciador usa um perfil separado para cada navegador que aceita instalação automática e
-cria o atalho **Integra** na área de trabalho. Nos navegadores que não aceitam esse tipo de
-instalação, mostra um passo a passo na tela. Para instalar em outro navegador depois, abra
-**Integra - instalar em outro navegador** no menu Iniciar. Detalhes em
-[`gerenciador/README.md`](gerenciador/README.md).
+Ao clicar no atalho **Integra** da área de trabalho depois, o gerenciador abre na mesma tela
+inicial. Detalhes em [`gerenciador/README.md`](gerenciador/README.md).
 
 ## Recursos
 
@@ -44,22 +45,62 @@ instalação, mostra um passo a passo na tela. Para instalar em outro navegador 
 - Excluir a própria conta pelo popup, com confirmação em duas etapas: é preciso digitar
   `EXCLUIR`.
 
-## Instalar manualmente
+## Instalar manualmente (Windows, macOS e Linux)
 
-Os pacotes para Chrome, Edge, Brave e Opera são carregados como extensão sem compactação.
-Baixe o `.zip` do navegador em `dist/packages/` ou na Release, descompacte em uma pasta fixa
-e não mova nem apague essa pasta depois.
+Se você usa **macOS (MacBook)**, **Linux**, ou prefere instalar direto pelo navegador no **Windows**, siga os passos abaixo.
 
-1. Abra `chrome://extensions`, `edge://extensions`, `brave://extensions` ou
-   `opera://extensions`.
-2. Ative o **Modo do desenvolvedor**.
-3. Clique em **Carregar sem compactação** e escolha a pasta descompactada (aquela que tem o
-   `manifest.json`).
-4. Fixe o ícone **Integra** na barra do navegador e clique nele para entrar ou criar uma conta.
+Primeiro, baixe e descompacte o pacote `.zip` do seu navegador em [`dist/packages/`](dist/packages/) (ou na página de [Releases](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases)) em uma pasta fixa — **não mova nem apague essa pasta depois**:
 
-O Firefox 140+ usa `about:debugging#/runtime/this-firefox` → **Carregar add-on temporário**.
-O Safari precisa ser convertido em app no macOS com Xcode. Mais detalhes em
-[`docs/instalacao.md`](docs/instalacao.md).
+| Navegador | Pacote para baixar | Onde abrir no navegador |
+| --- | --- | --- |
+| **Google Chrome** | [`integra-2.1.0-chrome.zip`](dist/packages/integra-2.1.0-chrome.zip) | `chrome://extensions` |
+| **Microsoft Edge** | [`integra-2.1.0-edge.zip`](dist/packages/integra-2.1.0-edge.zip) | `edge://extensions` |
+| **Brave** | [`integra-2.1.0-brave.zip`](dist/packages/integra-2.1.0-brave.zip) | `brave://extensions` |
+| **Opera** | [`integra-2.1.0-opera.zip`](dist/packages/integra-2.1.0-opera.zip) | `opera://extensions` |
+| **Mozilla Firefox** | [`integra-2.1.0-firefox.zip`](dist/packages/integra-2.1.0-firefox.zip) | `about:debugging#/runtime/this-firefox` |
+| **Safari (macOS)** | [`integra-2.1.0-safari.zip`](dist/packages/integra-2.1.0-safari.zip) | Xcode + `Safari → Ajustes → Extensões` |
+
+### Google Chrome
+1. Abra `chrome://extensions` na barra de endereços.
+2. Ative o **Modo do desenvolvedor** (canto superior direito).
+3. Clique em **Carregar sem compactação** e selecione a pasta descompactada (a que contém o `manifest.json`).
+4. Clique no ícone de quebra-cabeça na barra do Chrome e fixe a **Integra** no alfinete.
+
+### Microsoft Edge
+1. Abra `edge://extensions` na barra de endereços.
+2. Ative o **Modo de desenvolvedor** (menu lateral esquerdo ou canto superior).
+3. Clique em **Carregar sem compactação** e selecione a pasta descompactada (`manifest.json`).
+4. Clique no ícone de quebra-cabeça na barra do Edge e fixe a **Integra**.
+
+### Brave
+1. Abra `brave://extensions` na barra de endereços.
+2. Ative o **Modo do desenvolvedor** (canto superior direito).
+3. Clique em **Carregar sem compactação** e selecione a pasta descompactada (`manifest.json`).
+4. Clique no ícone de quebra-cabeça na barra do Brave e fixe a **Integra**.
+
+### Opera
+1. Abra `opera://extensions` na barra de endereços.
+2. Ative o **Modo do desenvolvedor** (canto superior direito).
+3. Clique em **Carregar extensão sem compactação** e selecione a pasta descompactada (`manifest.json`).
+4. Fixe o ícone da **Integra** na barra do Opera pelo menu de extensões.
+
+### Mozilla Firefox (140+)
+1. Abra `about:debugging#/runtime/this-firefox` na barra de endereços.
+2. Clique em **Carregar add-on temporário…** (ou **Carregar complemento temporário…**).
+3. Entre na pasta descompactada e selecione o arquivo `manifest.json`.
+4. Como é um complemento temporário, o Firefox o remove ao fechar; basta repetir esses passos ao reabrir o navegador.
+
+### Safari (somente macOS / MacBook)
+1. Com o Xcode instalado no Mac, gere o projeto a partir do código:
+   ```bash
+   python3 scripts/build.py --apenas safari --sem-zip
+   chmod +x scripts/build-safari.sh
+   ./scripts/build-safari.sh
+   ```
+2. Abra o `.xcodeproj` gerado em `dist/safari-xcode`, selecione seu time em **Signing & Capabilities** e execute com `⌘R`.
+3. Ative a extensão em **Safari → Ajustes → Extensões** marcando **Integra**.
+
+Mais detalhes em [`docs/instalacao.md`](docs/instalacao.md).
 
 ## Login, confirmação de e-mail e recuperação de senha
 
