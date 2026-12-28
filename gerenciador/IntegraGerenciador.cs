@@ -322,9 +322,8 @@ namespace IntegraGerenciador
             {
                 n.Nome = "Microsoft Edge";
                 n.NomeCaixa = "Microsoft Edge";
-                n.Automatico = true;
-                n.Validado = true;
-                n.ModoTexto = "instalação automática (recomendado)";
+                n.Automatico = false;
+                n.ModoTexto = "passo a passo manual";
                 n.UrlExtensoes = "edge://extensions/";
                 n.UrlDownload = "https://www.microsoft.com/edge";
             }
@@ -341,9 +340,8 @@ namespace IntegraGerenciador
             {
                 n.Nome = "Brave";
                 n.NomeCaixa = "Brave";
-                n.Automatico = true;
-                n.Validado = false;
-                n.ModoTexto = "instalação automática (em teste)";
+                n.Automatico = false;
+                n.ModoTexto = "passo a passo manual";
                 n.UrlExtensoes = "brave://extensions/";
                 n.UrlDownload = "https://brave.com/download/";
             }
@@ -351,9 +349,8 @@ namespace IntegraGerenciador
             {
                 n.Nome = "Opera";
                 n.NomeCaixa = "Opera";
-                n.Automatico = true;
-                n.Validado = false;
-                n.ModoTexto = "instalação automática (em teste)";
+                n.Automatico = false;
+                n.ModoTexto = "passo a passo manual";
                 n.UrlExtensoes = "opera://extensions/";
                 n.UrlDownload = "https://www.opera.com/download";
             }
@@ -609,114 +606,14 @@ namespace IntegraGerenciador
             CriarAtalhos();
 
             ResultadoFluxo resultado = new ResultadoFluxo();
-            List<NavegadorInfo> automaticos = new List<NavegadorInfo>();
-            List<NavegadorInfo> guiados = new List<NavegadorInfo>();
             for (int i = 0; i < selecionados.Count; i++)
             {
                 NavegadorInfo nav = selecionados[i];
-                if (nav == null) continue;
-                if (nav.Automatico)
-                {
-                    Avisar("Preparando o " + nav.Nome + "...");
-                    bool pronto = PrepararNavegador(nav);
-                    if (pronto) automaticos.Add(nav);
-                    else
-                    {
-                        // Brave e Opera usam o mesmo esquema do Edge, mas não foram
-                        // validados em execução. Se o registro não aparecer, cai no
-                        // passo a passo em vez de fingir que deu certo.
-                        guiados.Add(nav);
-                        resultado.Guias.Add(nav);
-                    }
-                }
-                else
-                {
-                    guiados.Add(nav);
-                    if (!anteriores.Contains(nav.Id)) resultado.Guias.Add(nav);
-                }
+                if (nav != null) resultado.Guias.Add(nav);
             }
 
             SalvarSelecao(selecionados);
-
-            // Navegadores automáticos marcados agora pela primeira vez abrem em seguida.
-            for (int i = 0; i < automaticos.Count; i++)
-            {
-                if (!anteriores.Contains(automaticos[i].Id)) resultado.ParaAbrir.Add(automaticos[i]);
-            }
-
-            // Nada novo para instalar: é só abrir. O navegador automático principal
-            // é reaberto no perfil da Integra. Sem automático, os manuais já
-            // instalados abrem no navegador normal (o Firefox precisa do passo a
-            // passo para recarregar o complemento temporário).
-            // Quando há um navegador novo para instalar, o navegador antigo não é
-            // reaberto por cima do passo a passo novo.
-            if (resultado.ParaAbrir.Count == 0 && resultado.Guias.Count == 0)
-            {
-                if (automaticos.Count > 0)
-                {
-                    resultado.ParaAbrir.Add(automaticos[0]);
-                }
-                else
-                {
-                    NavegadorInfo manualDireto = null;
-                    for (int i = 0; i < guiados.Count; i++)
-                    {
-                        if (guiados[i].Id != "firefox") { manualDireto = guiados[i]; break; }
-                    }
-                    if (manualDireto != null) resultado.ParaAbrir.Add(manualDireto);
-                    else if (guiados.Count > 0) resultado.Guias.Add(guiados[0]);
-                }
-            }
             return resultado;
-        }
-
-        /// <summary>
-        /// Fluxo do atalho Integra (--abrir): usa a última seleção salva, ou o Edge
-        /// quando ainda não existe seleção (quem vem da versão 1.0.0).
-        /// </summary>
-        public ResultadoFluxo PrepararPeloAtalho()
-        {
-            List<NavegadorInfo> detectados = Navegadores.Detectar();
-            if (detectados.Count == 0)
-            {
-                throw new ErroAmigavel("Não encontrei Edge, Chrome, Brave, Opera nem Firefox neste computador. Abra o gerenciador Integra para ver as opções.");
-            }
-            List<string> salvas = LerSelecao();
-            List<NavegadorInfo> selecionados = new List<NavegadorInfo>();
-            for (int i = 0; i < detectados.Count; i++)
-            {
-                if (salvas.Contains(detectados[i].Id)) selecionados.Add(detectados[i]);
-            }
-            if (selecionados.Count == 0)
-            {
-                return PrepararPrimeiraVez(SelecaoPadrao(detectados));
-            }
-            // Só reabre: a seleção já é conhecida, então não reaparece passo a passo
-            // de navegador manual já instalado. Automáticos abrem no perfil da Integra;
-            // manuais abrem no navegador normal; Firefox mostra o passo a passo.
-            return Preparar(selecionados, salvas);
-        }
-
-        private ResultadoFluxo PrepararPrimeiraVez(List<NavegadorInfo> selecionados)
-        {
-            ResultadoFluxo resultado = Preparar(selecionados, new List<string>());
-            // Numa instalação nova (ou vinda da 1.0.0), o atalho só abre sozinho
-            // navegadores automáticos. Se só houver manual, mostra o passo a passo.
-            if (resultado.ParaAbrir.Count > 0)
-            {
-                resultado.Guias.Clear();
-            }
-            else if (resultado.Guias.Count > 1)
-            {
-                resultado.Guias.RemoveRange(1, resultado.Guias.Count - 1);
-            }
-            return resultado;
-        }
-
-        public void AbrirNavegadores(List<NavegadorInfo> lista)
-        {
-            if (lista == null) return;
-            for (int i = 0; i < lista.Count; i++) AbrirNavegador(lista[i]);
         }
 
         public static void AbrirPaginaExtensoes(NavegadorInfo nav)
@@ -879,7 +776,7 @@ namespace IntegraGerenciador
             if (!File.Exists(exe)) throw new ErroAmigavel("O gerenciador não foi copiado para a pasta da Integra. Abra o arquivo IntegraGerenciador.exe de novo.");
             try
             {
-                CriarAtalho(Config.CaminhoAtalhoDesktop, exe, "--abrir", Config.PastaLocal, Config.CaminhoIcone, "Abrir a Integra");
+                CriarAtalho(Config.CaminhoAtalhoDesktop, exe, "", Config.PastaLocal, Config.CaminhoIcone, "Abrir o gerenciador Integra");
             }
             catch (Exception ex)
             {
@@ -887,16 +784,7 @@ namespace IntegraGerenciador
             }
             try
             {
-                CriarAtalho(Config.CaminhoAtalhoMenuIniciar, exe, "--abrir", Config.PastaLocal, Config.CaminhoIcone, "Abrir a Integra");
-            }
-            catch
-            {
-                // O atalho do menu Iniciar é opcional.
-            }
-            try
-            {
-                // Sem argumentos: abre a janela do gerenciador para marcar outro navegador.
-                CriarAtalho(Config.CaminhoAtalhoOutroNavegador, exe, "", Config.PastaLocal, Config.CaminhoIcone, "Instalar a Integra em outro navegador");
+                CriarAtalho(Config.CaminhoAtalhoMenuIniciar, exe, "", Config.PastaLocal, Config.CaminhoIcone, "Abrir o gerenciador Integra");
             }
             catch
             {
@@ -927,283 +815,6 @@ namespace IntegraGerenciador
             finally
             {
                 Marshal.FinalReleaseComObject(shell);
-            }
-        }
-
-        private bool PrepararNavegador(NavegadorInfo nav)
-        {
-            if (nav == null || string.IsNullOrEmpty(nav.CaminhoExe) || !File.Exists(nav.CaminhoExe)) return false;
-            string pasta = Config.PastaNavegadorDe(nav.Id);
-            Directory.CreateDirectory(pasta);
-            string id = Recursos.CalcularIdExtensao(Config.PastaExtensao);
-            bool registrada = ArquivoContem(Config.CaminhoPreferenciasSegurasDe(nav.Id), id);
-            if (!registrada)
-            {
-                InicializarPerfil(nav, pasta);
-                registrada = ArquivoContem(Config.CaminhoPreferenciasSegurasDe(nav.Id), id);
-            }
-            if (!registrada) return false;
-            Fixar(nav.Id, id);
-            AjustarNomeNoLocalState(pasta);
-            return true;
-        }
-
-        private static void AjustarNomeNoLocalState(string pasta)
-        {
-            string caminho = Path.Combine(pasta, "Local State");
-            if (!File.Exists(caminho)) return;
-            try
-            {
-                JavaScriptSerializer serializador = new JavaScriptSerializer();
-                serializador.MaxJsonLength = int.MaxValue;
-                Dictionary<string, object> raiz = serializador.DeserializeObject(File.ReadAllText(caminho, Encoding.UTF8)) as Dictionary<string, object>;
-                if (raiz == null) return;
-                Dictionary<string, object> perfil = ObterDicionario(raiz, "profile");
-                Dictionary<string, object> cache = ObterDicionario(perfil, "info_cache");
-                Dictionary<string, object> padrao = ObterDicionario(cache, "Default");
-                if (padrao.Count == 0) return;
-                object nome;
-                object marca;
-                if (padrao.TryGetValue("name", out nome) && nome != null && nome.ToString() == "Integra"
-                    && padrao.TryGetValue("is_using_default_name", out marca) && marca is bool && !(bool)marca)
-                {
-                    return;
-                }
-                padrao["name"] = "Integra";
-                padrao["is_using_default_name"] = false;
-                cache["Default"] = padrao;
-                perfil["info_cache"] = cache;
-                raiz["profile"] = perfil;
-                File.WriteAllText(caminho, serializador.Serialize(raiz), new UTF8Encoding(false));
-            }
-            catch
-            {
-                // O nome do perfil é só cosmético; se não der para mudar, o navegador abre do mesmo jeito.
-            }
-        }
-
-        private static bool ArquivoContem(string caminho, string texto)
-        {
-            try
-            {
-                if (!File.Exists(caminho)) return false;
-                return File.ReadAllText(caminho, Encoding.UTF8).IndexOf(texto, StringComparison.OrdinalIgnoreCase) >= 0;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private void InicializarPerfil(NavegadorInfo nav, string pasta)
-        {
-            Avisar("Preparando o " + nav.Nome + ". Na primeira vez, isso leva alguns segundos...");
-            string id = Recursos.CalcularIdExtensao(Config.PastaExtensao);
-            string args = "--headless=new --disable-gpu --no-first-run --no-default-browser-check --disable-sync --dump-dom "
-                + "--user-data-dir=" + Recursos.Aspas(pasta)
-                + " --load-extension=" + Recursos.Aspas(Config.PastaExtensao)
-                + " about:blank";
-
-            for (int tentativa = 0; tentativa < 2; tentativa++)
-            {
-                try
-                {
-                    ProcessStartInfo psi = new ProcessStartInfo(nav.CaminhoExe, args);
-                    psi.UseShellExecute = false;
-                    psi.CreateNoWindow = true;
-                    psi.RedirectStandardOutput = true;
-                    psi.RedirectStandardError = true;
-                    psi.WorkingDirectory = Config.PastaLocal;
-                    using (Process processo = Process.Start(psi))
-                    {
-                        if (processo != null)
-                        {
-                            processo.OutputDataReceived += delegate { };
-                            processo.ErrorDataReceived += delegate { };
-                            processo.BeginOutputReadLine();
-                            processo.BeginErrorReadLine();
-                            if (!processo.WaitForExit(45000))
-                            {
-                                try { processo.Kill(); } catch { }
-                            }
-                            else
-                            {
-                                processo.WaitForExit();
-                            }
-                        }
-                    }
-                }
-                catch
-                {
-                    // Se o Edge não conseguir iniciar escondido, a janela normal ainda carrega a extensão.
-                }
-                Thread.Sleep(1200);
-                if (ArquivoContem(Config.CaminhoPreferenciasSegurasDe(nav.Id), id)) break;
-            }
-        }
-
-        private static void Fixar(string idNavegador, string id)
-        {
-            string pref = Config.CaminhoPreferenciasDe(idNavegador);
-            string pasta = Path.GetDirectoryName(pref);
-            if (!string.IsNullOrEmpty(pasta)) Directory.CreateDirectory(pasta);
-
-            JavaScriptSerializer serializador = new JavaScriptSerializer();
-            serializador.MaxJsonLength = int.MaxValue;
-
-            Dictionary<string, object> raiz;
-            bool existia = File.Exists(pref);
-            if (existia)
-            {
-                try
-                {
-                    string bruto = File.ReadAllText(pref, Encoding.UTF8);
-                    raiz = serializador.DeserializeObject(bruto) as Dictionary<string, object>;
-                    if (raiz == null) raiz = new Dictionary<string, object>();
-                }
-                catch (Exception ex)
-                {
-                    throw new ErroAmigavel("Não consegui ajustar as preferências do navegador da Integra. (" + ex.Message + ")");
-                }
-            }
-            else
-            {
-                raiz = new Dictionary<string, object>();
-            }
-
-            bool pinoMudou = GarantirPino(raiz, id);
-            bool nomeMudou = GarantirNomePerfil(raiz);
-            if (existia && !pinoMudou && !nomeMudou) return;
-
-            try
-            {
-                if (existia && !File.Exists(Config.CaminhoBackupPreferenciasDe(idNavegador)))
-                {
-                    File.Copy(pref, Config.CaminhoBackupPreferenciasDe(idNavegador), false);
-                }
-                File.WriteAllText(pref, serializador.Serialize(raiz), new UTF8Encoding(false));
-            }
-            catch (Exception ex)
-            {
-                throw new ErroAmigavel("Não consegui salvar as preferências do navegador da Integra. (" + ex.Message + ")");
-            }
-        }
-
-        private static bool GarantirPino(Dictionary<string, object> raiz, string id)
-        {
-            Dictionary<string, object> extensoes = ObterDicionario(raiz, "extensions");
-            List<object> pinos = new List<object>();
-            object atual;
-            if (extensoes.TryGetValue("pinned_extensions", out atual) && atual != null)
-            {
-                object[] vetor = atual as object[];
-                if (vetor != null)
-                {
-                    for (int i = 0; i < vetor.Length; i++) pinos.Add(vetor[i]);
-                }
-                else
-                {
-                    System.Collections.IEnumerable lista = atual as System.Collections.IEnumerable;
-                    if (lista != null && !(atual is string))
-                    {
-                        foreach (object item in lista) pinos.Add(item);
-                    }
-                }
-            }
-            for (int i = 0; i < pinos.Count; i++)
-            {
-                if (pinos[i] != null && string.Equals(pinos[i].ToString(), id, StringComparison.Ordinal)) return false;
-            }
-            pinos.Add(id);
-            extensoes["pinned_extensions"] = pinos.ToArray();
-            raiz["extensions"] = extensoes;
-            return true;
-        }
-
-        private static bool GarantirNomePerfil(Dictionary<string, object> raiz)
-        {
-            Dictionary<string, object> perfil = ObterDicionario(raiz, "profile");
-            object nome;
-            if (perfil.TryGetValue("name", out nome) && nome != null && nome.ToString() == "Integra") return false;
-            perfil["name"] = "Integra";
-            raiz["profile"] = perfil;
-            return true;
-        }
-
-        private static Dictionary<string, object> ObterDicionario(Dictionary<string, object> pai, string chave)
-        {
-            object valor;
-            if (!pai.TryGetValue(chave, out valor) || valor == null) return new Dictionary<string, object>();
-            Dictionary<string, object> direto = valor as Dictionary<string, object>;
-            if (direto != null) return direto;
-            System.Collections.IDictionary antigo = valor as System.Collections.IDictionary;
-            if (antigo != null)
-            {
-                Dictionary<string, object> novo = new Dictionary<string, object>();
-                foreach (System.Collections.DictionaryEntry entrada in antigo)
-                {
-                    if (entrada.Key != null) novo[entrada.Key.ToString()] = entrada.Value;
-                }
-                return novo;
-            }
-            return new Dictionary<string, object>();
-        }
-
-        private void AbrirNavegador(NavegadorInfo nav)
-        {
-            if (nav == null) return;
-            if (NaoAbrirExterno()) return;
-            if (!nav.Automatico)
-            {
-                // Navegador com instalação manual (Chrome, Firefox ou Brave/Opera com
-                // passo a passo): a extensão fica no perfil normal da pessoa, então
-                // basta abrir o navegador. O Firefox nunca chega aqui: ele precisa do
-                // passo a passo para recarregar o complemento temporário.
-                try
-                {
-                    ProcessStartInfo normal = new ProcessStartInfo(nav.CaminhoExe);
-                    normal.UseShellExecute = true;
-                    Process processo = Process.Start(normal);
-                    if (processo == null)
-                    {
-                        throw new ErroAmigavel("Não consegui abrir o " + nav.Nome + ". Abra pelo atalho normal do navegador.");
-                    }
-                }
-                catch (ErroAmigavel)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    throw new ErroAmigavel("Não consegui abrir o " + nav.Nome + ". Abra pelo atalho normal do navegador. (" + ex.Message + ")");
-                }
-                return;
-            }
-            string pasta = Config.PastaNavegadorDe(nav.Id);
-            Directory.CreateDirectory(pasta);
-            string args = "--user-data-dir=" + Recursos.Aspas(pasta)
-                + " --load-extension=" + Recursos.Aspas(Config.PastaExtensao)
-                + " --no-first-run --no-default-browser-check --disable-sync --new-window "
-                + Recursos.Aspas(Config.UrlBoasVindas);
-            try
-            {
-                ProcessStartInfo psi = new ProcessStartInfo(nav.CaminhoExe, args);
-                psi.UseShellExecute = true;
-                psi.WindowStyle = ProcessWindowStyle.Maximized;
-                psi.WorkingDirectory = Config.PastaLocal;
-                Process processo = Process.Start(psi);
-                if (processo == null)
-                {
-                    throw new ErroAmigavel("Não consegui abrir o " + nav.Nome + ". Tente pelo atalho Integra da área de trabalho.");
-                }
-            }
-            catch (ErroAmigavel)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                throw new ErroAmigavel("Não consegui abrir o " + nav.Nome + ". Tente pelo atalho Integra da área de trabalho. (" + ex.Message + ")");
             }
         }
     }
@@ -1350,27 +961,21 @@ namespace IntegraGerenciador
             texto.Font = new Font("Segoe UI", 15F, FontStyle.Regular, GraphicsUnit.Point);
             texto.Margin = new Padding(32, 22, 32, 10);
             texto.Text =
-                "1. Abra o navegador pelo atalho Integra\r\n" +
-                "Na área de trabalho, dê dois cliques no ícone azul com a letra I amarela. O navegador escolhido abre já com a Integra pronta.\r\n\r\n" +
-                "2. Clique no botão da Integra\r\n" +
+                "1. Escolha o navegador no gerenciador\r\n" +
+                "Marque o navegador que você usa e clique no botão principal. O gerenciador prepara os arquivos da extensão e abre o passo a passo manual para aquele navegador.\r\n\r\n" +
+                "2. Instale a extensão no navegador\r\n" +
+                "No Edge, Chrome, Brave e Opera: abra a página de extensões, ligue o “Modo do desenvolvedor”, clique em “Carregar sem compactação” e escolha a pasta Extensao (%LOCALAPPDATA%\\Integra\\Extensao). No Firefox: abra about:debugging#/runtime/this-firefox, clique em “Carregar complemento temporário...” e escolha o arquivo manifest.json dentro da pasta Extensao.\r\n\r\n" +
+                "3. Clique no botão da Integra\r\n" +
                 "No canto de cima do navegador, procure o quadradinho azul com a letra I amarela e clique nele. Se ele não aparecer, clique no ícone de peça de quebra-cabeça (Extensões), procure “Integra — Tecnologia que inclui.” e clique no alfinete.\r\n\r\n" +
-                "3. Entre na sua conta\r\n" +
-                "Digite seu e-mail e sua senha e clique em Entrar. Se ainda não tem conta, clique em Criar conta e siga as instruções; o primeiro acesso pede para confirmar o e-mail. Se esquecer a senha, clique em “Esqueci minha senha”.\r\n\r\n" +
-                "4. Use os botões da Integra\r\n" +
-                "Com a conta aberta, use Tamanho da página, Alto contraste, Ler em voz alta, Cursor, Modo de leitura e Restaurar configurações. As mudanças valem para a página que está aberta na aba.\r\n\r\n" +
-                "Se você usa Chrome, Brave, Opera ou Firefox\r\n" +
-                "No Chrome e no Firefox a instalação é manual: ao marcar um deles no gerenciador, aparece um passo a passo na tela. No Brave e no Opera, o gerenciador tenta instalar sozinho; se não conseguir, também mostra o passo a passo. No Firefox, o passo a passo precisa ser repetido quando o navegador é fechado.\r\n\r\n" +
-                "Para usar em outro navegador\r\n" +
-                "Abra o menu Iniciar do Windows, procure “Integra - instalar em outro navegador” e marque o navegador que você também usa. O atalho Integra da área de trabalho só abre o navegador que já está pronto.\r\n\r\n" +
-                "Para usar em outro site\r\n" +
-                "Abra o site normalmente neste mesmo navegador e clique de novo no botão da Integra. Para abrir o navegador da Integra outra vez, use sempre o atalho Integra da área de trabalho.";
-            Destacar(texto, "1. Abra o navegador pelo atalho Integra");
-            Destacar(texto, "2. Clique no botão da Integra");
-            Destacar(texto, "3. Entre na sua conta");
-            Destacar(texto, "4. Use os botões da Integra");
-            Destacar(texto, "Se você usa Chrome, Brave, Opera ou Firefox");
-            Destacar(texto, "Para usar em outro navegador");
-            Destacar(texto, "Para usar em outro site");
+                "4. Entre na sua conta e use os botões\r\n" +
+                "Digite seu e-mail e sua senha e clique em Entrar (ou crie uma conta). Com a conta aberta, use Tamanho da página, Alto contraste, Ler em voz alta, Cursor, Modo de leitura e Restaurar configurações.\r\n\r\n" +
+                "Atalho na área de trabalho\r\n" +
+                "O atalho Integra na área de trabalho abre este mesmo gerenciador sempre que você precisar ver o passo a passo de novo ou instalar em outro navegador.";
+            Destacar(texto, "1. Escolha o navegador no gerenciador");
+            Destacar(texto, "2. Instale a extensão no navegador");
+            Destacar(texto, "3. Clique no botão da Integra");
+            Destacar(texto, "4. Entre na sua conta e use os botões");
+            Destacar(texto, "Atalho na área de trabalho");
             texto.Select(0, 0);
 
             FlowLayoutPanel rodape = new FlowLayoutPanel();
@@ -1381,7 +986,7 @@ namespace IntegraGerenciador
             rodape.Padding = new Padding(24, 4, 24, 18);
 
             Button fechar = new Button();
-            fechar.Text = "Fechar";
+            fechar.Text = "Voltar";
             fechar.Size = new Size(190, 54);
             fechar.Margin = new Padding(0);
             fechar.FlatStyle = FlatStyle.Flat;
@@ -1487,7 +1092,7 @@ namespace IntegraGerenciador
             rodape.Padding = new Padding(24, 6, 24, 16);
 
             Button fechar = new Button();
-            fechar.Text = "Fechar";
+            fechar.Text = "Voltar";
             fechar.Size = new Size(130, 54);
             fechar.Margin = new Padding(10, 0, 0, 0);
             fechar.FlatStyle = FlatStyle.Flat;
@@ -1543,19 +1148,10 @@ namespace IntegraGerenciador
         private static string MontarTexto(NavegadorInfo nav, bool falhouAutomatico)
         {
             StringBuilder sb = new StringBuilder();
-            if (nav.Automatico)
-            {
-                sb.Append("A instalação automática no " + nav.Nome + " não funcionou nesta versão.\r\n");
-                sb.Append("Por isso, siga estes passos manuais uma vez. Eles valem só para este navegador.\r\n\r\n");
-            }
-            else
-            {
-                sb.Append("O " + nav.Nome + " não aceita que a Integra seja instalada sozinha.\r\n");
-                sb.Append("Por isso, estes passos são feitos à mão uma vez só.\r\n\r\n");
-            }
+            sb.Append("Siga estes passos manuais no " + nav.Nome + " para instalar a extensão Integra.\r\n\r\n");
 
             sb.Append("1. Abra o " + nav.Nome + " nas extensões\r\n");
-            sb.Append("Clique no botão azul abaixo. Se a página não abrir, digite " + nav.UrlExtensoes + " na barra de endereços e aperte Enter.\r\n\r\n");
+            sb.Append("Clique no botão “Abrir o " + nav.Nome + "” abaixo. Se a página não abrir, abra o " + nav.Nome + " normalmente, digite " + nav.UrlExtensoes + " na barra de endereços e aperte Enter.\r\n\r\n");
 
             if (nav.Id == "firefox")
             {
@@ -1566,14 +1162,14 @@ namespace IntegraGerenciador
                 sb.Append("4. Confira se a Integra apareceu\r\n");
                 sb.Append("A Integra aparece na lista de complementos temporários. Clique no ícone de peça de quebra-cabeça no alto do Firefox para ver o botão dela.\r\n\r\n");
                 sb.Append("Importante\r\n");
-                sb.Append("O Firefox apaga complementos temporários quando é fechado. Ao abrir o Firefox de novo, repita estes passos ou abra o gerenciador Integra.\r\n");
+                sb.Append("O Firefox apaga complementos temporários quando é fechado. Ao abrir o Firefox de novo, repita estes passos usando o atalho Integra na área de trabalho.\r\n");
             }
             else
             {
                 sb.Append("2. Ligue o Modo do desenvolvedor\r\n");
-                sb.Append("No canto de cima à direita da página, clique em “Modo do desenvolvedor” para o botão ficar azul.\r\n\r\n");
+                sb.Append("Na página de extensões do " + nav.Nome + ", ative a chave “Modo do desenvolvedor” (no canto superior direito ou no menu lateral, dependendo do navegador).\r\n\r\n");
                 sb.Append("3. Clique em “Carregar sem compactação”\r\n");
-                sb.Append("Também pode aparecer como “Carregar descompactada”. Na janela que abrir, escolha a pasta Extensao. O botão “Abrir a pasta da extensão” abaixo mostra onde ela fica (%LOCALAPPDATA%\\Integra\\Extensao).\r\n\r\n");
+                sb.Append("Também pode aparecer como “Carregar descompactada”. Na janela que abrir, escolha a pasta Extensao. O botão “Abrir a pasta da extensão” abaixo abre ela para você (%LOCALAPPDATA%\\Integra\\Extensao).\r\n\r\n");
                 sb.Append("4. Fixe o botão da Integra\r\n");
                 sb.Append("Clique no ícone de peça de quebra-cabeça (Extensões) no alto do " + nav.Nome + ", procure “Integra — Tecnologia que inclui.” e clique no alfinete. O botão azul com a letra I amarela fica fixo no alto do navegador.\r\n");
             }
@@ -2006,41 +1602,22 @@ namespace IntegraGerenciador
             EstilizarBotoesPrincipais(!ocupado);
             if (instalado)
             {
-                lblStatus.Text = "A Integra já está instalada neste computador.";
-                lblDetalhe.Text = "Para usar em outro navegador, marque-o na lista abaixo e clique no botão. Para só abrir a Integra, deixe os navegadores como estão e clique em Abrir a Integra.";
+                lblStatus.Text = "A Integra já está preparada neste computador.";
+                lblDetalhe.Text = "Marque abaixo os navegadores em que deseja ver o passo a passo de instalação manual e clique no botão.";
             }
             else
             {
                 lblStatus.Text = "A Integra ainda não está instalada neste computador.";
-                lblDetalhe.Text = "Marque abaixo em quais navegadores você quer usar a Integra e clique no botão. O Edge instala sozinho; Chrome e Firefox mostram um passo a passo.";
+                lblDetalhe.Text = "Marque abaixo em quais navegadores você quer instalar a Integra e clique no botão para ver o passo a passo manual.";
             }
             btnRemover.Visible = instalado;
             AtualizarTextoBotaoPrincipal();
         }
 
-        private bool HaNavegadorNovo()
-        {
-            for (int i = 0; i < navegadores.Count; i++)
-            {
-                CheckBox caixa;
-                if (caixas.TryGetValue(navegadores[i].Id, out caixa) && caixa.Checked
-                    && !selecaoAnterior.Contains(navegadores[i].Id))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
         private void AtualizarTextoBotaoPrincipal()
         {
             if (navegadores.Count == 0) return;
-            if (instalado && !HaNavegadorNovo())
-            {
-                btnPrincipal.Text = "Abrir a Integra";
-                return;
-            }
-            btnPrincipal.Text = "Instalar e abrir a Integra";
+            btnPrincipal.Text = "Instalar e ver passo a passo";
         }
 
         private void EstilizarBotoesPrincipais(bool livre)
@@ -2130,25 +1707,13 @@ namespace IntegraGerenciador
                     return;
                 }
 
-                // Primeiro o passo a passo dos navegadores manuais; depois os
-                // navegadores automáticos abrem, para as janelas não competirem.
                 for (int i = 0; i < resultado.Guias.Count; i++)
                 {
                     NavegadorInfo nav = resultado.Guias[i];
-                    using (FormGuia guia = new FormGuia(nav, nav.Automatico))
+                    using (FormGuia guia = new FormGuia(nav, false))
                     {
                         guia.ShowDialog(this);
                     }
-                }
-
-                try
-                {
-                    new Fluxo(null).AbrirNavegadores(resultado.ParaAbrir);
-                }
-                catch (Exception ex)
-                {
-                    MostrarErro(Mensagens.Explicar(ex));
-                    return;
                 }
 
                 selecaoAnterior.Clear();
@@ -2157,26 +1722,8 @@ namespace IntegraGerenciador
                 AtualizarTela();
                 DefinirOcupado(false);
 
-                if (resultado.ParaAbrir.Count == 1)
-                {
-                    lblStatus.Text = "Pronto! A Integra abriu no " + resultado.ParaAbrir[0].Nome + ".";
-                    lblDetalhe.Text = "Da próxima vez, use o atalho Integra que ficou na área de trabalho.";
-                }
-                else if (resultado.ParaAbrir.Count > 1)
-                {
-                    List<string> nomes = new List<string>();
-                    for (int i = 0; i < resultado.ParaAbrir.Count; i++) nomes.Add(resultado.ParaAbrir[i].Nome);
-                    lblStatus.Text = "Pronto! A Integra abriu em " + ListaEmPortugues(nomes) + ".";
-                    lblDetalhe.Text = "Da próxima vez, use o atalho Integra que ficou na área de trabalho.";
-                }
-                else
-                {
-                    lblStatus.Text = "Pronto! Siga o passo a passo para instalar a Integra.";
-                    lblDetalhe.Text = "Termine os passos na tela do navegador. Da próxima vez, use o atalho Integra que ficou na área de trabalho.";
-                }
-                EstilizarBotoesPrincipais(false);
-                foreach (CheckBox caixa in caixas.Values) caixa.Enabled = false;
-                timerFechar.Start();
+                lblStatus.Text = "Pronto! Arquivos preparados e atalho criado na área de trabalho.";
+                lblDetalhe.Text = "Você pode escolher outro navegador acima para ver o passo a passo ou fechar esta janela.";
             };
             worker.RunWorkerAsync();
         }
@@ -2193,7 +1740,7 @@ namespace IntegraGerenciador
             if (ocupado) return;
             DialogResult resposta = MessageBox.Show(
                 this,
-                "Remover a Integra deste computador?\r\n\r\nOs atalhos, a extensão copiada e os perfis separados da Integra (Edge, Brave e Opera) serão apagados. Os seus navegadores normais e os seus outros arquivos não são alterados.",
+                "Remover a Integra deste computador?\r\n\r\nOs atalhos e a extensão copiada serão apagados. Se você carregou a extensão manualmente em algum navegador, remova-a também pela página de extensões dele.",
                 "Remover a Integra",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question,
@@ -2220,44 +1767,6 @@ namespace IntegraGerenciador
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-
-            bool abrirDireto = false;
-            if (args != null)
-            {
-                for (int i = 0; i < args.Length; i++)
-                {
-                    if (string.Equals(args[i], "--abrir", StringComparison.OrdinalIgnoreCase)) abrirDireto = true;
-                }
-            }
-
-            if (abrirDireto)
-            {
-                try
-                {
-                    Fluxo fluxo = new Fluxo(null);
-                    ResultadoFluxo resultado = fluxo.PrepararPeloAtalho();
-                    if (resultado.ParaAbrir.Count > 0)
-                    {
-                        fluxo.AbrirNavegadores(resultado.ParaAbrir);
-                    }
-                    else if (resultado.Guias.Count > 0)
-                    {
-                        NavegadorInfo nav = resultado.Guias[0];
-                        using (FormGuia guia = new FormGuia(nav, nav.Automatico))
-                        {
-                            guia.StartPosition = FormStartPosition.CenterScreen;
-                            guia.ShowDialog();
-                        }
-                    }
-                    return 0;
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(Mensagens.Explicar(ex), "Integra", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return 1;
-                }
-            }
-
             Application.Run(new FormPrincipal());
             return 0;
         }
