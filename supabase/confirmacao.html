@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Confirmação de e-mail — Integra</title>
+  <meta name="description" content="Confirme o e-mail da sua conta na Integra — Tecnologia que inclui.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src https://nelyowcijjiiequezkdx.supabase.co; form-action 'self'; base-uri 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='23' fill='%231b2a4a'/%3E%3Crect x='32' y='18.5' width='64' height='18' rx='8' fill='%23c99a2e'/%3E%3Crect x='50.5' y='30.5' width='27' height='67' rx='6' fill='%23c99a2e'/%3E%3Crect x='32' y='91.5' width='64' height='18' rx='8' fill='%23c99a2e'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --fundo: #fbf7ee;
+      --navy: #1b2a4a;
+      --navy-escuro: #12203b;
+      --verde: #2e7d6b;
+      --verde-escuro: #1c5a4c;
+      --ambar: #c99a2e;
+      --ambar-escuro: #8a6416;
+      --texto-suave: #3d4e6e;
+      --linha: #ece4d2;
+      --vermelho: #a4262c;
+      --vermelho-escuro: #861e23;
+      --branco: #ffffff;
+      --sombra: 0 28px 60px -28px rgba(27, 42, 74, 0.32), 0 10px 24px -18px rgba(27, 42, 74, 0.18);
+    }
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      padding: 28px 18px;
+      background-color: var(--fundo);
+      background-image:
+        radial-gradient(circle at 8% 6%, rgba(201, 154, 46, 0.18), transparent 38%),
+        radial-gradient(circle at 94% 92%, rgba(46, 125, 107, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 10%, rgba(27, 42, 74, 0.07), transparent 34%);
+      background-attachment: fixed;
+      color: var(--navy);
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(27, 42, 74, 0.11) 1px, transparent 1.3px);
+      background-size: 24px 24px;
+      opacity: 0.45;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 58%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 58%);
+    }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .palco {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      margin: auto;
+    }
+
+    .cartao {
+      position: relative;
+      overflow: hidden;
+      padding: 38px 40px 26px;
+      background: var(--branco);
+      border: 1px solid rgba(27, 42, 74, 0.08);
+      border-radius: 28px;
+      box-shadow: var(--sombra);
+    }
+    .faixa-topo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--navy) 0%, #2f4a7a 58%, var(--ambar) 100%);
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+    .marca-simbolo {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: 11px;
+      box-shadow: 0 6px 14px -8px rgba(27, 42, 74, 0.55);
+    }
+    .marca-texto { display: flex; flex-direction: column; line-height: 1.2; }
+    .marca-nome {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--navy);
+    }
+    .marca-frase {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--texto-suave);
+    }
+
+    .estado {
+      max-width: 400px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .estado:not([hidden]) {
+      animation: aparecer 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .estado h1 {
+      margin: 16px 0 10px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      color: var(--navy);
+      text-wrap: balance;
+    }
+    .estado h1:focus { outline: none; }
+    .texto {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--texto-suave);
+      text-wrap: pretty;
+    }
+
+    .selo {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 18px 0 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+    .selo::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .estado-verificando .selo { background: #eef1f6; color: #2f4368; }
+    .estado-confirmado .selo { background: #e5f1ee; color: var(--verde-escuro); }
+    .estado-ja-confirmado .selo { background: #eef1f6; color: var(--navy); }
+    .estado-invalido .selo { background: #fbf1dc; color: #74540f; }
+    .estado-erro .selo { background: #fdecea; color: var(--vermelho-escuro); }
+
+    /* Medalha e ícones de cada estado */
+    .medalha {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      margin: 4px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .medalha svg { display: block; }
+    .icone-estado { width: 108px; height: 108px; overflow: visible; }
+    .fundo-medalha { stroke: none; }
+    .glifo {
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .estado-confirmado .fundo-medalha { fill: #e5f1ee; }
+    .estado-confirmado .anel,
+    .estado-confirmado .marca-check { stroke: var(--verde); }
+    .estado-ja-confirmado .fundo-medalha { fill: #e9eef6; }
+    .estado-ja-confirmado .glifo { stroke: var(--navy); }
+    .estado-invalido .fundo-medalha { fill: #fbf1dc; }
+    .estado-invalido .glifo { stroke: var(--ambar-escuro); }
+    .estado-erro .fundo-medalha { fill: #fdecea; }
+    .estado-erro .glifo { stroke: var(--vermelho); }
+
+    .anel {
+      fill: none;
+      stroke-width: 4.6;
+      stroke-linecap: round;
+      stroke-dasharray: 214;
+      stroke-dashoffset: 214;
+    }
+    .marca-check {
+      fill: none;
+      stroke-width: 6.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+    }
+    .estado-confirmado:not([hidden]) .anel { animation: desenhar 0.7s ease-out 0.05s both; }
+    .estado-confirmado:not([hidden]) .marca-check { animation: desenhar 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
+    .pulso {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(46, 125, 107, 0.42);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .estado-confirmado:not([hidden]) .pulso { animation: pulsar 2.6s ease-out 0.9s 2; }
+    .estado-ja-confirmado:not([hidden]) .icone-estado,
+    .estado-invalido:not([hidden]) .icone-estado,
+    .estado-erro:not([hidden]) .icone-estado { animation: surgir-icone 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    /* Estado: verificando */
+    .medalha-verificando .aro { width: 108px; height: 108px; animation: girar 1.15s linear infinite; transform-origin: 52px 52px; }
+    .aro-trilha { fill: #f1eadb; }
+    .aro-arco {
+      fill: none;
+      stroke: var(--navy);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 68 218;
+    }
+    .aro-ponto { fill: var(--ambar); }
+    .marca-centro {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      box-shadow: 0 6px 14px -8px rgba(27, 42, 74, 0.6);
+    }
+    .estado-verificando .selo::before { animation: piscar 1.2s ease-in-out infinite; }
+
+    /* E-mail confirmado */
+    .chip-email {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      margin: 16px 0 0;
+      padding: 8px 14px;
+      border: 1px solid #e4dbc6;
+      border-radius: 999px;
+      background: #f9f5ea;
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+    .chip-email svg { flex: none; width: 17px; height: 17px; color: var(--texto-suave); }
+
+    .acoes {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 26px;
+    }
+    .botao {
+      -webkit-appearance: none;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 320px;
+      min-height: 52px;
+      padding: 13px 22px;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .botao svg { flex: none; width: 19px; height: 19px; }
+    .botao.primario {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--branco);
+      box-shadow: 0 12px 22px -14px rgba(27, 42, 74, 0.8);
+    }
+    .botao.primario:hover {
+      background: var(--verde);
+      border-color: var(--verde);
+      box-shadow: 0 14px 24px -14px rgba(46, 125, 107, 0.8);
+      transform: translateY(-1px);
+    }
+    .botao.primario:active { transform: translateY(0); }
+    .botao.secundario {
+      background: var(--branco);
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+    .botao.secundario:hover:not(:disabled) { background: #f5f0e4; }
+    .botao:disabled { opacity: 0.55; cursor: not-allowed; }
+    .botao:focus-visible,
+    .botao-ficar:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--navy);
+      outline-offset: 3px;
+    }
+    .botao.secundario:focus-visible { outline-color: var(--navy); }
+
+    .redirecionar {
+      margin: 16px 0 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--texto-suave);
+    }
+    .botao-ficar {
+      -webkit-appearance: none;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      margin: 10px auto 0;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+    .botao-ficar:hover { background: #f5f0e4; }
+    .botao-ficar:focus-visible {
+      outline: 3px solid var(--navy);
+      outline-offset: 2px;
+    }
+    .barra-redirecionar {
+      width: 100%;
+      max-width: 220px;
+      height: 4px;
+      margin: 0 auto;
+      border-radius: 999px;
+      background: #ece5d4;
+      overflow: hidden;
+    }
+    .barra-redirecionar span {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--verde), #4ba892);
+      transform-origin: left center;
+      animation: encolher 15s linear forwards;
+    }
+
+    /* Reenvio de link */
+    .reenvio {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--linha);
+      text-align: left;
+    }
+    .reenvio h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      line-height: 1.3;
+      color: var(--navy);
+    }
+    .reenvio .texto-reenvio {
+      margin: 0 0 16px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--texto-suave);
+    }
+    .reenvio label {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .reenvio input {
+      display: block;
+      width: 100%;
+      min-height: 52px;
+      margin: 0 0 12px;
+      padding: 12px 14px;
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      background: var(--branco);
+      color: var(--navy);
+      font-family: inherit;
+      font-size: 17px;
+      line-height: 1.3;
+    }
+    .reenvio input::placeholder { color: #7a869c; opacity: 1; }
+    .reenvio .botao { max-width: none; }
+    .status-reenvio {
+      margin: 12px 0 0;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .status-reenvio:empty { display: none; }
+    .status-reenvio.sucesso { background: #e5f1ee; border-color: #b9dbd2; color: var(--verde-escuro); }
+    .status-reenvio.erro { background: #fdecea; border-color: #f0c4c1; color: var(--vermelho-escuro); }
+
+    .rodape {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid #f1ebdd;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #51617f;
+      text-align: center;
+    }
+    .rodape svg { flex: none; width: 14px; height: 14px; }
+
+    .aviso-noscript {
+      margin: 16px auto 0;
+      max-width: 460px;
+      padding: 14px 16px;
+      border: 2px solid var(--vermelho);
+      border-radius: 12px;
+      background: #fdecea;
+      color: var(--vermelho-escuro);
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes surgir-icone {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    @keyframes desenhar { to { stroke-dashoffset: 0; } }
+    @keyframes pulsar {
+      0% { transform: scale(1); opacity: 0.55; }
+      70% { transform: scale(1.2); opacity: 0; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+    @keyframes piscar { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes encolher { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+    @media (max-width: 560px) {
+      body { padding: 18px 12px; font-size: 16px; }
+      .cartao { padding: 30px 22px 22px; border-radius: 24px; }
+      .marca { margin-bottom: 24px; }
+      .marca-simbolo { width: 40px; height: 40px; border-radius: 10px; }
+      .marca-nome { font-size: 19px; }
+      .estado h1 { font-size: 25px; }
+      .texto { font-size: 16px; }
+      .medalha, .icone-estado, .medalha-verificando .aro { width: 96px; height: 96px; }
+      .medalha-verificando .aro { transform-origin: 52px 52px; }
+      .marca-centro { width: 42px; height: 42px; border-radius: 11px; }
+      .botao { max-width: none; }
+      .rodape { font-size: 12.5px; }
+    }
+    @media (max-width: 360px) {
+      .cartao { padding: 28px 16px 20px; }
+      .estado h1 { font-size: 23px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .medalha-verificando .aro { animation: none !important; }
+      .barra-redirecionar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="palco">
+    <article class="cartao" id="cartao" data-estado="verificando" aria-busy="true">
+      <div class="faixa-topo" aria-hidden="true"></div>
+
+      <header class="marca">
+        <svg class="marca-simbolo" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
+          <rect width="128" height="128" rx="23" fill="#1b2a4a"/>
+          <rect x="32" y="18.5" width="64" height="18" rx="8" fill="#c99a2e"/>
+          <rect x="50.5" y="30.5" width="27" height="67" rx="6" fill="#c99a2e"/>
+          <rect x="32" y="91.5" width="64" height="18" rx="8" fill="#c99a2e"/>
+        </svg>
+        <div class="marca-texto">
+          <span class="marca-nome">Integra</span>
+          <span class="marca-frase">Tecnologia que inclui.</span>
+        </div>
+      </header>
+
+      <!-- Verificando -->
+      <section class="estado estado-verificando" id="estado-verificando" aria-labelledby="titulo-verificando">
+        <div class="medalha medalha-verificando" aria-hidden="true">
+          <svg class="aro" viewBox="0 0 104 104">
+            <circle class="aro-trilha" cx="52" cy="52" r="40"/>
+            <circle class="aro-arco" cx="52" cy="52" r="40"/>
+            <circle class="aro-ponto" cx="92" cy="52" r="3.4"/>
+          </svg>
+          <svg class="marca-centro" viewBox="0 0 128 128">
+            <rect width="128" height="128" rx="23" fill="#1b2a4a"/>
+            <rect x="32" y="18.5" width="64" height="18" rx="8" fill="#c99a2e"/>
+            <rect x="50.5" y="30.5" width="27" height="67" rx="6" fill="#c99a2e"/>
+            <rect x="32" y="91.5" width="64" height="18" rx="8" fill="#c99a2e"/>
+          </svg>
+        </div>
+        <p class="selo">Confirmação de e-mail</p>
+        <h1 id="titulo-verificando">Estamos verificando seu e-mail...</h1>
+        <p class="texto">Só um instante. Estamos confirmando o link com segurança.</p>
+      </section>
+
+      <!-- Confirmado agora -->
+      <section class="estado estado-confirmado" id="estado-confirmado" hidden aria-labelledby="titulo-confirmado">
+        <div class="medalha medalha-confirmado" aria-hidden="true">
+          <svg class="icone-estado" viewBox="0 0 104 104">
+            <circle class="fundo-medalha" cx="52" cy="52" r="52"/>
+            <circle class="anel" cx="52" cy="52" r="34"/>
+            <path class="marca-check" d="M37.5 53.5 L47.5 63.5 L67.5 42.5"/>
+          </svg>
+          <span class="pulso"></span>
+        </div>
+        <p class="selo">Tudo certo</p>
+        <h1 id="titulo-confirmado" tabindex="-1">E-mail confirmado com sucesso!</h1>
+        <p class="texto">Sua conta está pronta. Agora é só entrar na Integra e usar os recursos de acessibilidade em qualquer página.</p>
+        <p class="chip-email" id="chip-email-confirmado" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+            <path d="M3.8 7 L12 13 L20.2 7"/>
+          </svg>
+          <span id="email-confirmado"></span>
+        </p>
+        <div class="acoes">
+          <a class="botao primario" id="continuar-confirmado" href="../gerenciador/boas-vindas.html">
+            Continuar para a Integra
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12 H19"/>
+              <path d="M13 6 L19 12 L13 18"/>
+            </svg>
+          </a>
+        </div>
+        <p class="redirecionar" id="redirecionar-aviso">
+          Você será levado para a página de boas-vindas em <span id="redirecionar-segundos">15</span> segundos.
+        </p>
+        <div class="barra-redirecionar" id="barra-redirecionar" aria-hidden="true"><span></span></div>
+        <button type="button" class="botao-ficar" id="ficar-pagina">Ficar nesta página</button>
+      </section>
+
+      <!-- Já confirmado -->
+      <section class="estado estado-ja-confirmado" id="estado-ja-confirmado" hidden aria-labelledby="titulo-ja-confirmado">
+        <div class="medalha" aria-hidden="true">
+          <svg class="icone-estado" viewBox="0 0 104 104">
+            <circle class="fundo-medalha" cx="52" cy="52" r="52"/>
+            <g class="glifo" transform="translate(28 28) scale(2)">
+              <path d="M12 3 L19 5.8 V11 C19 15.4 16.1 19 12 21 C7.9 19 5 15.4 5 11 V5.8 Z"/>
+              <path d="M9 12 L11.2 14.2 L15.2 9.8"/>
+            </g>
+          </svg>
+        </div>
+        <p class="selo">Conta já ativa</p>
+        <h1 id="titulo-ja-confirmado" tabindex="-1">Seu e-mail já está confirmado</h1>
+        <p class="texto">Este link já foi usado e sua conta já está ativa. Não é preciso confirmar de novo: é só entrar na Integra.</p>
+        <p class="chip-email" id="chip-email-ja" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+            <path d="M3.8 7 L12 13 L20.2 7"/>
+          </svg>
+          <span id="email-ja-confirmado"></span>
+        </p>
+        <div class="acoes">
+          <a class="botao primario" href="../gerenciador/boas-vindas.html">
+            Continuar para a Integra
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12 H19"/>
+              <path d="M13 6 L19 12 L13 18"/>
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- Link inválido ou expirado -->
+      <section class="estado estado-invalido" id="estado-invalido" hidden aria-labelledby="titulo-invalido">
+        <div class="medalha" aria-hidden="true">
+          <svg class="icone-estado" viewBox="0 0 104 104">
+            <circle class="fundo-medalha" cx="52" cy="52" r="52"/>
+            <g class="glifo" transform="translate(28 28) scale(2)">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              <path d="M4 4 L20 20"/>
+            </g>
+          </svg>
+        </div>
+        <p class="selo">Link não válido</p>
+        <h1 id="titulo-invalido" tabindex="-1">Link inválido ou expirado</h1>
+        <p class="texto" id="texto-invalido">Este link de confirmação expirou ou já foi usado. Para ativar sua conta, peça um novo link abaixo. Se você já confirmou seu e-mail, é só entrar na Integra.</p>
+      </section>
+
+      <!-- Erro na confirmação -->
+      <section class="estado estado-erro" id="estado-erro" hidden aria-labelledby="titulo-erro">
+        <div class="medalha" aria-hidden="true">
+          <svg class="icone-estado" viewBox="0 0 104 104">
+            <circle class="fundo-medalha" cx="52" cy="52" r="52"/>
+            <g class="glifo" transform="translate(28 28) scale(2)">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7.5 V12.8"/>
+              <circle cx="12" cy="16.4" r="0.6" fill="currentColor" stroke="none"/>
+            </g>
+          </svg>
+        </div>
+        <p class="selo">Algo deu errado</p>
+        <h1 id="titulo-erro" tabindex="-1">Não foi possível confirmar agora</h1>
+        <p class="texto" id="texto-erro">Algo inesperado aconteceu ao confirmar seu e-mail. Tente novamente em alguns instantes.</p>
+        <div class="acoes">
+          <button type="button" class="botao primario" id="btn-tentar" hidden>Tentar novamente</button>
+        </div>
+      </section>
+
+      <!-- Reenvio de link -->
+      <section class="reenvio" id="bloco-reenvio" hidden aria-labelledby="titulo-reenvio">
+        <h2 id="titulo-reenvio">Receber um novo link</h2>
+        <p class="texto-reenvio">Digite o e-mail que você usou no cadastro. Se a conta ainda não estiver confirmada, o novo link chega em alguns instantes. Confira também a caixa de spam.</p>
+        <form id="form-reenvio" novalidate>
+          <label for="email-reenvio">Seu e-mail</label>
+          <input type="email" id="email-reenvio" name="email" inputmode="email" autocomplete="email"
+            placeholder="voce@exemplo.com" spellcheck="false" autocapitalize="off" required>
+          <button type="submit" class="botao secundario" id="btn-reenvio">Enviar novo link</button>
+        </form>
+        <p class="status-reenvio" id="status-reenvio" role="status" aria-live="polite"></p>
+      </section>
+
+      <footer class="rodape">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>
+          <path d="M8 10.5 V7.8 a4 4 0 0 1 8 0 V10.5"/>
+        </svg>
+        Página segura de confirmação de e-mail da Integra.
+      </footer>
+    </article>
+
+    <noscript>
+      <p class="aviso-noscript">Ative o JavaScript do navegador para confirmar seu e-mail nesta página.</p>
+    </noscript>
+  </main>
+
+  <script>
+    /*
+     * Confirmação de e-mail da Integra.
+     *
+     * Funciona com dois fluxos do Supabase Auth:
+     * 1. Link direto do modelo de e-mail com {{ .TokenHash }}:
+     *    confirmacao.html?token_hash=...&type=email (ou type=signup). A página
+     *    chama POST /auth/v1/verify e só mostra sucesso depois que o Supabase
+     *    devolve o usuário com o e-mail confirmado.
+     * 2. Redirecionamento padrão do Supabase (/auth/v1/verify) com os tokens no
+     *    # da URL (fluxo implícito). A página confere a sessão em GET /auth/v1/user
+     *    e exige email_confirmed_at (ou confirmed_at) preenchido.
+     *
+     * Só a chave pública (publishable) fica nesta página; nenhuma chave secreta
+     * é usada. Os tokens não são gravados no navegador e o endereço é limpo
+     * antes de qualquer requisição.
+     */
+    var SUPABASE_URL = "https://nelyowcijjiiequezkdx.supabase.co";
+    var SUPABASE_ANON_KEY = "sb_publishable_f9buShKaCzQQvnQesGjJ5g_RuzmJ0N0";
+    var URL_BOAS_VINDAS = "../gerenciador/boas-vindas.html";
+    var SEGUNDOS_REDIRECAO = 15;
+    var LIMITE_ESPERA_MS = 15000;
+    var CHAVE_MARCA = "integraEmailConfirmado";
+    var CHAVE_ABA = "integraConfirmacaoAba";
+    var VALIDADE_MARCA_MS = 30 * 24 * 60 * 60 * 1000;
+
+    (function () {
+      "use strict";
+
+      var CONFIG = {
+        url: String(SUPABASE_URL || "").replace(/\/+$/, ""),
+        chave: String(SUPABASE_ANON_KEY || "")
+      };
+      var urlDaPagina = window.location.href.split("#")[0].split("?")[0];
+
+      var cartao = document.getElementById("cartao");
+      var estados = {
+        verificando: document.getElementById("estado-verificando"),
+        confirmado: document.getElementById("estado-confirmado"),
+        jaConfirmado: document.getElementById("estado-ja-confirmado"),
+        invalido: document.getElementById("estado-invalido"),
+        erro: document.getElementById("estado-erro")
+      };
+      var titulos = {
+        confirmado: document.getElementById("titulo-confirmado"),
+        jaConfirmado: document.getElementById("titulo-ja-confirmado"),
+        invalido: document.getElementById("titulo-invalido"),
+        erro: document.getElementById("titulo-erro")
+      };
+      var textoInvalido = document.getElementById("texto-invalido");
+      var textoErro = document.getElementById("texto-erro");
+      var chipConfirmado = document.getElementById("chip-email-confirmado");
+      var emailConfirmado = document.getElementById("email-confirmado");
+      var chipJa = document.getElementById("chip-email-ja");
+      var emailJa = document.getElementById("email-ja-confirmado");
+      var btnTentar = document.getElementById("btn-tentar");
+      var blocoReenvio = document.getElementById("bloco-reenvio");
+      var formReenvio = document.getElementById("form-reenvio");
+      var campoEmail = document.getElementById("email-reenvio");
+      var btnReenvio = document.getElementById("btn-reenvio");
+      var statusReenvio = document.getElementById("status-reenvio");
+      var redirecionarAviso = document.getElementById("redirecionar-aviso");
+      var redirecionarSegundos = document.getElementById("redirecionar-segundos");
+      var btnFicar = document.getElementById("ficar-pagina");
+      var barraRedirecionar = document.querySelector("#barra-redirecionar span");
+      var caixaBarraRedirecionar = document.getElementById("barra-redirecionar");
+
+      var temporizadorRedirecao = null;
+      var intervaloRedirecao = null;
+      var acaoTentarNovamente = null;
+      var enviandoReenvio = false;
+      var jaFoiConfirmadoNestaAba = false;
+
+      /* ------------------------------------------------------------------
+         Utilidades
+         ------------------------------------------------------------------ */
+      function limparEndereco() {
+        try {
+          window.history.replaceState(null, "", window.location.pathname);
+        } catch (_) { /* navegador antigo: ignora */ }
+      }
+
+      function lerParametros(texto) {
+        var saida = {};
+        if (!texto) return saida;
+        var limpo = String(texto).replace(/^[?#]/, "");
+        if (!limpo) return saida;
+        try {
+          var busca = new URLSearchParams(limpo);
+          busca.forEach(function (valor, chave) { saida[chave] = valor; });
+        } catch (_) {
+          limpo.split("&").forEach(function (par) {
+            if (!par) return;
+            var partes = par.split("=");
+            try {
+              saida[decodeURIComponent(partes[0].replace(/\+/g, " "))] =
+                decodeURIComponent(partes.slice(1).join("=").replace(/\+/g, " "));
+            } catch (_) { /* par inválido: ignora */ }
+          });
+        }
+        return saida;
+      }
+
+      function usuarioConfirmado(usuario) {
+        return Boolean(
+          usuario && typeof usuario === "object" &&
+          (usuario.email_confirmed_at || usuario.confirmed_at)
+        );
+      }
+
+      function emailValido(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+      }
+
+      function lerJson(texto) {
+        if (!texto) return {};
+        try {
+          var dados = JSON.parse(texto);
+          return dados && typeof dados === "object" ? dados : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function requisitar(caminho, opcoes) {
+        var opts = opcoes || {};
+        var cabecalhos = { apikey: CONFIG.chave, Accept: "application/json" };
+        if (opts.corpo !== undefined) cabecalhos["Content-Type"] = "application/json";
+        if (opts.token) cabecalhos.Authorization = "Bearer " + opts.token;
+
+        var controlador = typeof AbortController === "function" ? new AbortController() : null;
+        var temporizador = null;
+        if (controlador) {
+          temporizador = setTimeout(function () {
+            try { controlador.abort(); } catch (_) { /* ignora */ }
+          }, opts.timeout || LIMITE_ESPERA_MS);
+        }
+        return fetch(CONFIG.url + caminho, {
+          method: opts.metodo || "GET",
+          headers: cabecalhos,
+          body: opts.corpo !== undefined ? JSON.stringify(opts.corpo) : undefined,
+          cache: "no-store",
+          credentials: "omit",
+          keepalive: Boolean(opts.keepalive),
+          signal: controlador ? controlador.signal : undefined
+        }).then(function (resposta) {
+          return resposta.text().then(function (texto) {
+            return { ok: resposta.ok, status: resposta.status, dados: lerJson(texto) };
+          });
+        }).finally(function () {
+          if (temporizador) clearTimeout(temporizador);
+        });
+      }
+
+      function codigoDoErro(dados) {
+        if (!dados || typeof dados !== "object") return "";
+        return String(dados.error_code || dados.code || dados.error || "").toLowerCase();
+      }
+
+      function erroDeLink(status, dados) {
+        var codigo = codigoDoErro(dados);
+        if (
+          status === 400 || status === 401 || status === 403 || status === 404 || status === 410 ||
+          /otp_expired|access_denied|invalid|expired|not_found/.test(codigo)
+        ) {
+          return true;
+        }
+        return false;
+      }
+
+      /* ------------------------------------------------------------------
+         Marca local: só guarda que ESTE navegador já confirmou a conta.
+         Nunca guarda tokens, senha ou o e-mail.
+         ------------------------------------------------------------------ */
+      function lerMarca() {
+        try {
+          var bruto = window.localStorage.getItem(CHAVE_MARCA);
+          if (!bruto) return null;
+          var dados = JSON.parse(bruto);
+          if (!dados || typeof dados !== "object") return null;
+          if (typeof dados.quando !== "number" || Date.now() - dados.quando > VALIDADE_MARCA_MS) return null;
+          return dados;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function salvarMarca(chave, usuarioId) {
+        try {
+          window.localStorage.setItem(CHAVE_MARCA, JSON.stringify({
+            chave: chave || "",
+            usuarioId: usuarioId || "",
+            quando: Date.now()
+          }));
+        } catch (_) { /* armazenamento indisponível: segue sem a marca */ }
+      }
+
+      function marcarAbaConfirmada() {
+        jaFoiConfirmadoNestaAba = true;
+        try { window.sessionStorage.setItem(CHAVE_ABA, "1"); } catch (_) { /* ignora */ }
+      }
+
+      function abaJaConfirmou() {
+        if (jaFoiConfirmadoNestaAba) return true;
+        try { return window.sessionStorage.getItem(CHAVE_ABA) === "1"; } catch (_) { return false; }
+      }
+
+      function hashToken(token) {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder === "function") {
+          var dados = new TextEncoder().encode(String(token));
+          return window.crypto.subtle.digest("SHA-256", dados).then(function (resumo) {
+            return Array.prototype.map.call(new Uint8Array(resumo), function (b) {
+              return ("0" + b.toString(16)).slice(-2);
+            }).join("");
+          }).catch(function () { return hashSimples(token); });
+        }
+        return Promise.resolve(hashSimples(token));
+      }
+
+      function hashSimples(texto) {
+        var h1 = 0x811c9dc5;
+        var h2 = 0x01000193;
+        var s = String(texto);
+        for (var i = 0; i < s.length; i++) {
+          var c = s.charCodeAt(i);
+          h1 = ((h1 ^ c) * 16777619) >>> 0;
+          h2 = ((h2 + c) * 2654435761) >>> 0;
+        }
+        return "f" + ("00000000" + h1.toString(16)).slice(-8) + ("00000000" + h2.toString(16)).slice(-8);
+      }
+
+      /* ------------------------------------------------------------------
+         Troca de estados
+         ------------------------------------------------------------------ */
+      function pararRedirecao() {
+        if (temporizadorRedirecao) { clearTimeout(temporizadorRedirecao); temporizadorRedirecao = null; }
+        if (intervaloRedirecao) { clearInterval(intervaloRedirecao); intervaloRedirecao = null; }
+      }
+
+      function mostrarEstado(nome, foco) {
+        Object.keys(estados).forEach(function (chave) {
+          estados[chave].hidden = chave !== nome;
+        });
+        cartao.setAttribute("data-estado", nome === "jaConfirmado" ? "ja-confirmado" : nome);
+        cartao.setAttribute("aria-busy", nome === "verificando" ? "true" : "false");
+        if (nome !== "confirmado") pararRedirecao();
+        blocoReenvio.hidden = !(nome === "invalido" || nome === "erro");
+        if (foco && titulos[nome]) {
+          try { titulos[nome].focus({ preventScroll: true }); } catch (_) {
+            try { titulos[nome].focus(); } catch (_) { /* ignora */ }
+          }
+        }
+      }
+
+      function mostrarVerificando() {
+        btnTentar.hidden = true;
+        mostrarEstado("verificando", false);
+      }
+
+      function mostrarEmail(alvoChip, alvoTexto, email) {
+        var limpo = String(email || "").trim();
+        if (!limpo) {
+          alvoChip.hidden = true;
+          alvoTexto.textContent = "";
+          return;
+        }
+        alvoTexto.textContent = limpo;
+        alvoChip.hidden = false;
+      }
+
+      function iniciarRedirecionamento() {
+        pararRedirecao();
+        var restantes = SEGUNDOS_REDIRECAO;
+        redirecionarSegundos.textContent = String(restantes);
+        redirecionarAviso.hidden = false;
+        caixaBarraRedirecionar.hidden = false;
+        btnFicar.hidden = false;
+        btnFicar.disabled = false;
+        if (barraRedirecionar) {
+          barraRedirecionar.style.animation = "none";
+          /* força o navegador a reiniciar a animação da barra */
+          void barraRedirecionar.offsetWidth;
+          barraRedirecionar.style.animation = "encolher " + SEGUNDOS_REDIRECAO + "s linear forwards";
+        }
+        intervaloRedirecao = setInterval(function () {
+          restantes -= 1;
+          if (restantes > 0) redirecionarSegundos.textContent = String(restantes);
+        }, 1000);
+        temporizadorRedirecao = setTimeout(function () {
+          pararRedirecao();
+          window.location.assign(URL_BOAS_VINDAS);
+        }, SEGUNDOS_REDIRECAO * 1000);
+      }
+
+      function mostrarConfirmado(usuario, redirecionar) {
+        mostrarEmail(chipConfirmado, emailConfirmado, usuario && usuario.email);
+        redirecionarAviso.hidden = !redirecionar;
+        caixaBarraRedirecionar.hidden = !redirecionar;
+        btnFicar.hidden = !redirecionar;
+        mostrarEstado("confirmado", true);
+        if (redirecionar) iniciarRedirecionamento();
+      }
+
+      function mostrarJaConfirmado(usuario) {
+        mostrarEmail(chipJa, emailJa, usuario && usuario.email);
+        mostrarEstado("jaConfirmado", true);
+      }
+
+      var TEXTOS_INVALIDO = {
+        expirado: {
+          titulo: "Link inválido ou expirado",
+          texto: "Este link de confirmação expirou ou já foi usado. Para ativar sua conta, peça um novo link abaixo. Se você já confirmou seu e-mail, é só entrar na Integra."
+        },
+        ausente: {
+          titulo: "Link de confirmação não encontrado",
+          texto: "Esta página precisa do link que chegou no seu e-mail. Abra o botão de confirmação da mensagem ou peça um novo link abaixo."
+        },
+        tipo: {
+          titulo: "Este link não é de confirmação",
+          texto: "O link aberto serve para outra finalidade. Use o botão do e-mail de confirmação do cadastro ou peça um novo link abaixo."
+        },
+        formato: {
+          titulo: "Link inválido ou expirado",
+          texto: "Não foi possível ler este link de confirmação. Ele pode ter sido copiado pela metade ou ter expirado. Peça um novo link abaixo."
+        }
+      };
+
+      function mostrarInvalido(motivo) {
+        var item = TEXTOS_INVALIDO[motivo] || TEXTOS_INVALIDO.expirado;
+        titulos.invalido.textContent = item.titulo;
+        textoInvalido.textContent = item.texto;
+        mostrarEstado("invalido", true);
+      }
+
+      var TEXTOS_ERRO = {
+        rede: {
+          titulo: "Não foi possível confirmar agora",
+          texto: "Parece que a internet oscilou. Confira sua conexão e tente novamente. Sua conta continua como estava."
+        },
+        servidor: {
+          titulo: "Não foi possível confirmar agora",
+          texto: "O servidor de confirmação não respondeu como esperado. Tente novamente em alguns instantes. Sua conta continua como estava."
+        },
+        taxa: {
+          titulo: "Aguarde um pouco para tentar de novo",
+          texto: "Muitas tentativas seguidas em pouco tempo. Aguarde alguns minutos e tente novamente."
+        },
+        naoConfirmado: {
+          titulo: "A confirmação ainda não foi concluída",
+          texto: "O link foi aberto, mas o Supabase ainda não marcou seu e-mail como confirmado. Abra o link do e-mail novamente. Se não der certo, peça um novo abaixo."
+        },
+        generico: {
+          titulo: "Não foi possível confirmar agora",
+          texto: "Algo inesperado aconteceu ao confirmar seu e-mail. Tente novamente em alguns instantes. Sua conta continua como estava."
+        }
+      };
+
+      function mostrarErro(tipo, tentarNovamente) {
+        var item = TEXTOS_ERRO[tipo] || TEXTOS_ERRO.generico;
+        titulos.erro.textContent = item.titulo;
+        textoErro.textContent = item.texto;
+        acaoTentarNovamente = typeof tentarNovamente === "function" ? tentarNovamente : null;
+        btnTentar.hidden = !acaoTentarNovamente;
+        btnTentar.disabled = false;
+        btnTentar.textContent = "Tentar novamente";
+        mostrarEstado("erro", true);
+      }
+
+      /* ------------------------------------------------------------------
+         Confirmação
+         ------------------------------------------------------------------ */
+      function revogarSessaoTemporaria(tokenAcesso) {
+        if (!tokenAcesso) return;
+        // A sessão criada só para confirmar não é guardada: é encerrada logo em seguida.
+        requisitar("/auth/v1/logout", {
+          metodo: "POST",
+          token: tokenAcesso,
+          timeout: 5000,
+          keepalive: true
+        }).catch(function () { /* se falhar, a sessão temporária expira sozinha */ });
+      }
+
+      function finalizarConfirmacao(usuario, tokenAcesso, tokenHash) {
+        var promessaChave = tokenHash ? hashToken(tokenHash) : Promise.resolve("");
+        return promessaChave.then(function (chave) {
+          var marca = lerMarca();
+          var jaConfirmado = !tokenHash && marca && usuario && usuario.id && marca.usuarioId === usuario.id;
+          salvarMarca(tokenHash ? chave : "", usuario && usuario.id);
+          marcarAbaConfirmada();
+          revogarSessaoTemporaria(tokenAcesso);
+          if (jaConfirmado) {
+            mostrarJaConfirmado(usuario);
+          } else {
+            mostrarConfirmado(usuario, true);
+          }
+        });
+      }
+
+      function confirmarComTokenHash(tokenHash, tipo) {
+        mostrarVerificando();
+        return requisitar("/auth/v1/verify", {
+          metodo: "POST",
+          corpo: { type: tipo, token_hash: tokenHash }
+        }).then(function (resposta) {
+          if (resposta.ok) {
+            var dados = resposta.dados || {};
+            var usuario = dados.user && typeof dados.user === "object" ? dados.user : null;
+            var tokenAcesso = dados.access_token ? String(dados.access_token) : "";
+            if (usuario && usuarioConfirmado(usuario)) {
+              return finalizarConfirmacao(usuario, tokenAcesso, tokenHash);
+            }
+            // A resposta não trouxe o usuário confirmado: confere a sessão em /auth/v1/user.
+            if (!tokenAcesso) {
+              mostrarErro("naoConfirmado", function () { confirmarComTokenHash(tokenHash, tipo); });
+              return;
+            }
+            return requisitar("/auth/v1/user", { token: tokenAcesso }).then(function (conferido) {
+              if (conferido.ok && usuarioConfirmado(conferido.dados)) {
+                return finalizarConfirmacao(conferido.dados, tokenAcesso, tokenHash);
+              }
+              if (!conferido.ok && conferido.status === 429) {
+                mostrarErro("taxa", function () { confirmarComTokenHash(tokenHash, tipo); });
+                return;
+              }
+              if (!conferido.ok && conferido.status >= 500) {
+                mostrarErro("servidor", function () { confirmarComTokenHash(tokenHash, tipo); });
+                return;
+              }
+              mostrarErro("naoConfirmado", function () { confirmarComTokenHash(tokenHash, tipo); });
+            });
+          }
+
+          if (resposta.status === 429) {
+            mostrarErro("taxa", function () { confirmarComTokenHash(tokenHash, tipo); });
+            return;
+          }
+          if (resposta.status >= 500) {
+            mostrarErro("servidor", function () { confirmarComTokenHash(tokenHash, tipo); });
+            return;
+          }
+          if (erroDeLink(resposta.status, resposta.dados)) {
+            // O Supabase devolve o mesmo erro para link expirado e para link já usado.
+            // Se este navegador guardou a confirmação deste mesmo link, é "já confirmado".
+            return hashToken(tokenHash).then(function (chave) {
+              var marca = lerMarca();
+              if (marca && marca.chave && marca.chave === chave) {
+                mostrarJaConfirmado(null);
+              } else {
+                mostrarInvalido("expirado");
+              }
+            });
+          }
+          mostrarErro("generico", function () { confirmarComTokenHash(tokenHash, tipo); });
+        }).catch(function () {
+          mostrarErro("rede", function () { confirmarComTokenHash(tokenHash, tipo); });
+        });
+      }
+
+      function confirmarComSessao(accessToken) {
+        mostrarVerificando();
+        return requisitar("/auth/v1/user", { token: accessToken }).then(function (resposta) {
+          if (resposta.ok) {
+            var usuario = resposta.dados;
+            if (!usuarioConfirmado(usuario)) {
+              mostrarErro("naoConfirmado", function () { confirmarComSessao(accessToken); });
+              return;
+            }
+            return finalizarConfirmacao(usuario, accessToken, "");
+          }
+          if (resposta.status === 429) {
+            mostrarErro("taxa", function () { confirmarComSessao(accessToken); });
+            return;
+          }
+          if (resposta.status >= 500) {
+            mostrarErro("servidor", function () { confirmarComSessao(accessToken); });
+            return;
+          }
+          if (erroDeLink(resposta.status, resposta.dados)) {
+            mostrarInvalido("expirado");
+            return;
+          }
+          mostrarErro("generico", function () { confirmarComSessao(accessToken); });
+        }).catch(function () {
+          mostrarErro("rede", function () { confirmarComSessao(accessToken); });
+        });
+      }
+
+      /* ------------------------------------------------------------------
+         Reenvio do link de confirmação
+         ------------------------------------------------------------------ */
+      function definirStatusReenvio(texto, tipo) {
+        statusReenvio.textContent = texto || "";
+        statusReenvio.className = "status-reenvio" + (tipo ? " " + tipo : "");
+      }
+
+      function enviarNovoLink(evento) {
+        if (evento) evento.preventDefault();
+        if (enviandoReenvio) return;
+        var email = String(campoEmail.value || "").trim();
+        definirStatusReenvio("", "");
+        if (!emailValido(email)) {
+          definirStatusReenvio("Digite um e-mail válido, como voce@exemplo.com.", "erro");
+          try { campoEmail.focus(); } catch (_) { /* ignora */ }
+          return;
+        }
+        enviandoReenvio = true;
+        btnReenvio.disabled = true;
+        btnReenvio.textContent = "Enviando...";
+
+        var controlador = typeof AbortController === "function" ? new AbortController() : null;
+        var temporizador = null;
+        if (controlador) {
+          temporizador = setTimeout(function () {
+            try { controlador.abort(); } catch (_) { /* ignora */ }
+          }, LIMITE_ESPERA_MS);
+        }
+        var endereco = CONFIG.url + "/auth/v1/resend?redirect_to=" + encodeURIComponent(urlDaPagina);
+        fetch(endereco, {
+          method: "POST",
+          headers: {
+            apikey: CONFIG.chave,
+            "Content-Type": "application/json",
+            Accept: "application/json"
+          },
+          body: JSON.stringify({ type: "signup", email: email }),
+          cache: "no-store",
+          credentials: "omit",
+          signal: controlador ? controlador.signal : undefined
+        }).then(function (resposta) {
+          return resposta.text().then(function (texto) {
+            return { ok: resposta.ok, status: resposta.status, dados: lerJson(texto) };
+          });
+        }).then(function (resposta) {
+          if (resposta.ok) {
+            definirStatusReenvio(
+              "Se este e-mail estiver cadastrado e ainda não tiver sido confirmado, o novo link chegará em alguns instantes. Confira também a caixa de spam.",
+              "sucesso"
+            );
+            formReenvio.reset();
+            return;
+          }
+          var dadosErro = resposta.dados || {};
+          var codigo = codigoDoErro(dadosErro);
+          var mensagem = String(dadosErro.msg || dadosErro.message || dadosErro.error_description || "");
+          if (resposta.status === 429) {
+            definirStatusReenvio("Muitos pedidos seguidos. Aguarde alguns minutos e tente novamente.", "erro");
+            return;
+          }
+          if (/email_address_invalid|validation_failed|invalid_email/.test(codigo) || /email address is invalid/i.test(mensagem)) {
+            definirStatusReenvio("Digite um e-mail válido, como voce@exemplo.com.", "erro");
+            return;
+          }
+          if (/already_confirmed|already_exists|email_exists/.test(codigo)) {
+            // Não confirma nem desmente a existência da conta: orienta a entrar.
+            definirStatusReenvio(
+              "Se este e-mail estiver cadastrado e ainda não tiver sido confirmado, o novo link chegará em alguns instantes. Se a conta já estiver confirmada, é só entrar na Integra.",
+              "sucesso"
+            );
+            return;
+          }
+          // Qualquer outra recusa (validação, recurso desligado, erro do servidor):
+          // mensagem neutra, sem detalhes técnicos.
+          definirStatusReenvio("Não foi possível pedir um novo link agora. Tente novamente em alguns minutos.", "erro");
+        }).catch(function () {
+          definirStatusReenvio("Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.", "erro");
+        }).finally(function () {
+          if (temporizador) clearTimeout(temporizador);
+          enviandoReenvio = false;
+          btnReenvio.disabled = false;
+          btnReenvio.textContent = "Enviar novo link";
+        });
+      }
+
+      /* ------------------------------------------------------------------
+         Início
+         ------------------------------------------------------------------ */
+      function iniciar() {
+        var naQuery = lerParametros(window.location.search);
+        var noHash = lerParametros(window.location.hash);
+
+        var tokenHash = String(naQuery.token_hash || noHash.token_hash || "").trim();
+        var accessToken = String(noHash.access_token || naQuery.access_token || "").trim();
+        var tipoBruto = String(noHash.type || naQuery.type || "").trim().toLowerCase();
+        var erroCodigo = String(noHash.error_code || naQuery.error_code || noHash.error || naQuery.error || "").trim().toLowerCase();
+
+        // Confirmação pelo link direto com token_hash (modelo de e-mail personalizado).
+        if (tokenHash) {
+          limparEndereco();
+          var tipo = tipoBruto || "email";
+          if (tipo !== "email" && tipo !== "signup") {
+            mostrarInvalido("tipo");
+            return;
+          }
+          if (!/^[A-Za-z0-9._~-]{16,1024}$/.test(tokenHash)) {
+            mostrarInvalido("formato");
+            return;
+          }
+          confirmarComTokenHash(tokenHash, tipo);
+          return;
+        }
+
+        // Redirecionamento padrão do Supabase (/auth/v1/verify) com tokens no #.
+        if (accessToken) {
+          limparEndereco();
+          if (tipoBruto !== "signup" && tipoBruto !== "email") {
+            mostrarInvalido("tipo");
+            return;
+          }
+          confirmarComSessao(accessToken);
+          return;
+        }
+
+        // Erros devolvidos pelo Supabase no redirecionamento.
+        if (erroCodigo) {
+          limparEndereco();
+          if (erroCodigo === "otp_expired" || erroCodigo === "access_denied") {
+            mostrarInvalido("expirado");
+          } else {
+            btnTentar.hidden = true;
+            acaoTentarNovamente = null;
+            mostrarErro("generico", null);
+          }
+          return;
+        }
+
+        // Página aberta sem link (ou recarregada depois de já ter confirmado nesta aba).
+        if (naQuery.code && !naQuery.token_hash) {
+          limparEndereco();
+          mostrarInvalido("formato");
+          return;
+        }
+        if (abaJaConfirmou()) {
+          limparEndereco();
+          mostrarJaConfirmado(null);
+          return;
+        }
+        mostrarInvalido("ausente");
+      }
+
+      btnTentar.addEventListener("click", function () {
+        if (typeof acaoTentarNovamente !== "function") return;
+        var acao = acaoTentarNovamente;
+        acaoTentarNovamente = null;
+        acao();
+      });
+
+      btnFicar.addEventListener("click", function () {
+        pararRedirecao();
+        if (barraRedirecionar) barraRedirecionar.style.animation = "none";
+        caixaBarraRedirecionar.hidden = true;
+        btnFicar.hidden = true;
+        redirecionarAviso.textContent = "Tudo bem. Você pode continuar para a Integra quando quiser.";
+      });
+
+      formReenvio.addEventListener("submit", enviarNovoLink);
+
+      iniciar();
+    })();
+  </script>
+</body>
+</html>

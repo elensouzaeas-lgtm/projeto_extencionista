@@ -21,6 +21,25 @@ login continua sendo feito pela extensão, direto no Supabase.
 - Estado da leitura em voz alta e do modo de leitura: fica na memória da aba enquanto a página
   está aberta.
 
+## Páginas de confirmação de e-mail e de nova senha
+
+As páginas `supabase/confirmacao.html` e `supabase/recovery.html` são estáticas e ficam no
+GitHub Pages. O GitHub registra os acessos como qualquer hospedagem estática.
+
+- **Confirmação de e-mail:** o link do e-mail pode trazer o token no `#` ou em `token_hash`.
+  A página lê o token, apaga o endereço da barra do navegador antes de qualquer requisição e
+  conversa somente com o Supabase (`/auth/v1/verify`, `/auth/v1/user`, `/auth/v1/logout` e
+  `/auth/v1/resend`). Ela não guarda tokens nem e-mail no navegador. Para lembrar que um link
+  já foi usado naquele navegador, guarda em `localStorage` o registro `integraEmailConfirmado`
+  com o hash SHA-256 do token, o id do usuário e a data, por até 30 dias, e uma marca de sessão
+  em `sessionStorage` (`integraConfirmacaoAba`). A sessão temporária criada pela confirmação é
+  encerrada em seguida e não é reaproveitada pela extensão.
+- **Nova senha:** a página também apaga os tokens da barra de endereço antes de enviar a nova
+  senha ao Supabase e não guarda os tokens no navegador.
+- Nenhuma das duas páginas usa cookies, rastreamento, fontes externas, imagens de terceiros ou
+  bibliotecas; todo o CSS e o JavaScript estão no próprio arquivo. O e-mail digitado no
+  formulário de reenvio é enviado apenas ao Supabase, para pedir um novo link.
+
 O conteúdo da página só é lido no computador, quando a pessoa pede para ouvir ou abrir o modo
 de leitura. As únicas requisições da extensão vão para o domínio do Supabase configurado, em
 `/auth/v1/...`.
@@ -41,8 +60,9 @@ de leitura. As únicas requisições da extensão vão para o domínio do Supaba
 - A chave usada é a publishable/anon, que é pública por definição. O acesso aos dados é
   controlado por Row Level Security em `supabase/schema.sql`: cada usuário autenticado vê
   apenas o próprio perfil em `public.profiles` e o papel `anon` não tem acesso à tabela.
-- A chave `service_role` não aparece na extensão, no `config/supabase.json` nem no
-  `recovery.html`.
+- A chave `service_role` não aparece na extensão, no `config/supabase.json`, no
+  `recovery.html` nem no `confirmacao.html`; as páginas usam somente a chave publishable e
+  restringem as conexões ao domínio do Supabase na política de segurança de conteúdo (CSP).
 - A extensão não guarda senhas. O e-mail e a senha são enviados por HTTPS diretamente ao
   endpoint de autenticação do Supabase.
 - Ao sair da conta, a sessão local é apagada na hora e o Supabase é avisado em segundo plano.

@@ -1,5 +1,43 @@
 # Histórico de alterações
 
+## Página de confirmação de e-mail — 27/12/2026
+
+Página estática nova para receber o link de confirmação do cadastro. A extensão continua na
+versão 2.1.0; não foi preciso gerar pacotes novos.
+
+- `supabase/confirmacao.html` publicada pelo GitHub Pages em
+  `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html`, com a
+  mesma marca e paleta da Integra, layout responsivo para computador e celular, foco visível,
+  alvos de toque grandes e respeito a "reduzir movimento".
+- Estados: "Estamos verificando seu e-mail...", "E-mail confirmado com sucesso!" (com botão
+  **Continuar para a Integra** e redirecionamento automático em 15 segundos, que pode ser
+  cancelado), "Seu e-mail já está confirmado", "Link inválido ou expirado" e "Não foi possível
+  confirmar agora". Os erros aparecem sem códigos, mensagens do servidor ou termos técnicos.
+- Valida o link no Supabase antes de mostrar sucesso, nos dois formatos: `token_hash` em
+  `POST /auth/v1/verify` ou sessão no `#` conferida em `GET /auth/v1/user`. Usa somente a chave
+  publishable, limpa os tokens da barra de endereço e encerra a sessão temporária em seguida.
+- Formulário **Receber um novo link** nos estados de link inválido e de erro, chamando
+  `POST /auth/v1/resend` com resposta neutra e mensagens próprias para limite de envios, falha
+  de rede e falha do servidor.
+- Para reconhecer um link já usado no mesmo navegador, guarda apenas o hash SHA-256 do token, o
+  id do usuário e a data em `localStorage` (30 dias); nunca guarda tokens nem e-mail.
+- `supabase/README.md`, `README.md`, `docs/instalacao.md`, `docs/privacidade.md` e
+  `docs/testes.md` atualizados com a **Site URL**, as **Redirect URLs**, o modelo de e-mail
+  recomendado com `token_hash`, a alternativa com o modelo padrão e o passo a passo de teste.
+- Testes novos em `tests/e2e_confirmacao.py` com `tests/confirmacao_apoio.py`: 17/17 no Chromium
+  e 17/17 no Edge em 27/12/2026 (16 casos de navegador e 1 verificação estática), contra um
+  Supabase Auth simulado em memória. A página publicada também foi aberta contra o Supabase real
+  com um token inválido e mostrou "Link inválido ou expirado".
+
+### Limitações conhecidas
+
+- O ciclo completo com um e-mail de verdade (cadastro na extensão, chegada da mensagem e clique
+  no link) ainda não foi executado: depende de configurar **Site URL**, **Redirect URLs**,
+  modelo de e-mail e SMTP no painel do Supabase, o que a chave publishable não altera.
+- Em projetos do plano gratuito criados a partir de 03/06/2026, o editor de modelos de e-mail
+  pode ficar bloqueado sem um SMTP próprio. Nesse caso, a página funciona com o modelo padrão
+  desde que a **Site URL** aponte para `confirmacao.html`.
+
 ## 2.1.0 — 27/12/2026
 
 Versão com a marca nova e exclusão de conta pelo próprio popup.

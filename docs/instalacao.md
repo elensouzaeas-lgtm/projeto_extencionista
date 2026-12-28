@@ -136,6 +136,39 @@ execução neste projeto, porque não havia macOS nem Xcode no ambiente de desen
   `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html`. Ela
   precisa estar cadastrada em **Authentication → URL Configuration → Redirect URLs** no
   Supabase.
+- A confirmação de e-mail usa a página
+  `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html`. Ela
+  precisa ser a **Site URL** e estar também em **Redirect URLs**; a página de recuperação
+  continua em **Redirect URLs**. Veja a seção abaixo.
+
+## Confirmar o e-mail
+
+Com a confirmação de e-mail ligada no Supabase, quem cria uma conta pela extensão recebe um
+e-mail com um botão de confirmação. Ao clicar:
+
+1. O navegador abre a página `confirmacao.html` publicada no GitHub Pages, primeiro com
+   "Estamos verificando seu e-mail...".
+2. Se o link for válido, a página mostra "E-mail confirmado com sucesso!", o e-mail cadastrado
+   e o botão **Continuar para a Integra**, que abre a página de boas-vindas.
+3. A página também oferece **Ficar nesta página** para cancelar o redirecionamento automático,
+   que acontece depois de 15 segundos.
+4. Se o link estiver expirado, já tiver sido usado ou for inválido, a página mostra "Link
+   inválido ou expirado" e um formulário para receber um novo link no e-mail cadastrado. Se a
+   falha for de rede ou do servidor, mostra "Não foi possível confirmar agora", sem detalhes
+   técnicos, com **Tentar novamente** e o mesmo formulário.
+
+Depois de confirmar, entre na extensão com o e-mail e a senha. Para a página funcionar no
+projeto real, o painel do Supabase precisa estar assim:
+
+- **Authentication → URL Configuration → Site URL:**
+  `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html`
+- **Authentication → URL Configuration → Redirect URLs:** a URL de `confirmacao.html` e a URL
+  de `recovery.html`.
+
+O modelo de e-mail pode usar o link direto
+`...confirmacao.html?token_hash={{ .TokenHash }}&type=email` (recomendado) ou o
+`ConfirmationURL` padrão, que redireciona para a Site URL. O passo a passo e o modelo pronto
+estão em [`supabase/README.md`](../supabase/README.md).
 
 ## Excluir a conta
 

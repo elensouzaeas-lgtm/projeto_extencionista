@@ -1,4 +1,4 @@
-# Testes e validação — Integra 2.1.0
+# Testes e validação — Integra 2.1.0 e página de confirmação
 
 Este documento registra o que foi testado de verdade, como repetir os testes e o que
 **não** foi validado. Nenhuma compatibilidade é declarada para navegador que não tenha
@@ -14,7 +14,8 @@ sido executado.
 | Leitura em voz alta | Lógica validada com `speechSynthesis` simulado (fila, voz pt-BR, eventos, destaque, pausa/retomada, velocidade, erros). **Áudio real e vozes do sistema operacional não foram testados.** |
 | Login | Validado contra um Supabase Auth simulado local (`tests/mock_supabase.py`), não contra um projeto Supabase real. |
 | Exclusão de conta | Validada contra o Supabase simulado (confirmar e cancelar, sucesso com volta ao login, servidor ainda sem a função). **Não validada contra o projeto real**, porque isso depende de rodar o `schema.sql` atualizado no painel do Supabase. |
-| Resultado | **45/45** casos no Chromium e **45/45** no Edge (27/12/2026) |
+| Página de confirmação de e-mail | Validada contra um Supabase Auth simulado em memória (17/17 no Chromium e 17/17 no Edge, sendo 16 casos de navegador e 1 verificação estática do arquivo). A página publicada no GitHub Pages foi aberta contra o Supabase real com um token inválido e mostrou "Link inválido ou expirado". **O ciclo com e-mail real não foi validado.** |
+| Resultado | Extensão: **45/45** no Chromium e **45/45** no Edge. Página de confirmação: **17/17** no Chromium e **17/17** no Edge (27/12/2026) |
 | Gerenciador (Windows) | Versão 1.1.0: lista de navegadores, passo a passo de Chrome/Firefox/Brave, nenhum navegador encontrado, instalação e abertura no Edge real e remoção validados no Edge 159 e com Chrome 159 na máquina (veja abaixo) |
 
 ## O que os testes cobrem
@@ -63,6 +64,54 @@ Além disso, cada caso falha se aparecer erro de JavaScript não esperado na pá
 popup. Respostas HTTP 4xx do Supabase simulado nos casos de erro esperado (credenciais
 inválidas, sessão expirada, refresh inválido e servidor sem a função de exclusão) não contam
 como erro de JavaScript.
+
+## Página de confirmação de e-mail
+
+Os testes da página ficam em `tests/e2e_confirmacao.py`, com apoio em
+`tests/confirmacao_apoio.py`. Eles servem o arquivo real `supabase/confirmacao.html` e a
+página `gerenciador/boas-vindas.html` por um servidor estático local e interceptam as chamadas
+ao domínio de produção do Supabase com `context.route`, respondendo com um Supabase Auth
+simulado em memória (incluindo os `OPTIONS` de CORS). Não usam internet nem alteram o projeto
+real.
+
+São 17 verificações por navegador: 1 verificação estática do arquivo publicado e 16 casos de
+navegador:
+
+- **Link direto com `token_hash`:** sucesso com redirecionamento automático em 15 segundos
+  para `boas-vindas.html`, cancelamento em **Ficar nesta página**, link reutilizado no mesmo
+  navegador reconhecido como já confirmado, link reutilizado sem marca local tratado como
+  inválido ou expirado, `type=signup` e `type` omitido.
+- **Fluxo padrão do Supabase com tokens no `#`:** sucesso conferido em `GET /auth/v1/user`,
+  reabertura no mesmo navegador com "Seu e-mail já está confirmado" e o e-mail identificado,
+  usuário ainda não confirmado (erro amigável e **Tentar novamente** até confirmar), token
+  inválido, erro 500 ao conferir a sessão com recuperação pelo botão.
+- **Link inválido ou aberto sem link:** token curto ou com espaço, tipos que não são de
+  confirmação (`recovery`, `invite`, `magiclink`, `email_change`), `code` do PKCE, página sem
+  parâmetros, `#error=access_denied` com `otp_expired`, `error_code=otp_expired` sozinho e erro
+  desconhecido devolvido pelo Supabase no redirecionamento.
+- **Erros e novo link:** 500, 429 e resposta inesperada (418), falha de rede e nova tentativa
+  bem-sucedida sem recarregar a página; formulário **Receber um novo link** com validação
+  local, sucesso (200), limite de envios (429), erro de servidor, falha de rede, e-mail
+  inválido (400 e 422), conta já confirmada e recurso desligado, conferindo o corpo, o
+  `redirect_to` e a chave publishable de cada requisição.
+- **Segurança e privacidade:** a URL fica limpa antes de chamar o Supabase; a chave usada é
+  sempre a publishable; o texto visível não mostra códigos HTTP, códigos de erro do Supabase,
+  JWT nem termos técnicos; nenhum token ou e-mail fica guardado no navegador (só a marca local
+  com hash SHA-256, id do usuário e data, além da marca de sessão); a sessão temporária é
+  encerrada em `POST /auth/v1/logout`; nenhum cookie é gravado; a verificação estática confere
+  CSP, ausência de scripts/estilos externos, ausência de `innerHTML`, `eval`, `document.write`,
+  `service_role`, chave secreta ou JWT embutido.
+- **Acessibilidade e responsividade:** um único `h1` visível por estado, foco levado ao título
+  de cada estado, contraste mínimo WCAG AA conferido nos textos e botões, alvos de toque com
+  pelo menos 44 px de altura, foco visível ao navegar com Tab, ícones decorativos ocultos de
+  leitores de tela, movimento reduzido (`prefers-reduced-motion`) sem animações, layout em
+  390 px e 320 px sem rolagem horizontal, e e-mail longo contido dentro do cartão.
+
+Limitações desses testes: o Supabase é simulado; as formas das respostas foram copiadas das
+documentações e de chamadas reais ao projeto (`403 otp_expired` em `/verify` e `403 bad_jwt`
+em `/user`). O envio real de e-mail, a chegada da mensagem, o clique no link do e-mail e a
+configuração do painel não foram executados. O teste na página publicada usou um token
+inválido, que só cobre o estado "Link inválido ou expirado" contra o servidor real.
 
 ## Gerenciador para Windows
 
@@ -123,11 +172,19 @@ python -u tests/e2e_playwright.py --ext-dir "$env:TEMP\integra-build-teste" --na
 
 # Opcional: um navegador só ou alguns casos
 python -u tests/e2e_playwright.py --ext-dir "$env:TEMP\integra-build-teste" --navegadores chromium --caso cursor_personalizado,leitor
+
+# Página de confirmação de e-mail (não precisa de build nem do servidor 8787)
+python -u tests/e2e_confirmacao.py --navegadores chromium,msedge
+
+# Opcional: um navegador só ou alguns casos
+python -u tests/e2e_confirmacao.py --navegadores chromium --caso token_hash,reenvio
 ```
 
 Screenshots e o `relatorio.json` da execução ficam em `%TEMP%\integra-e2e-artefatos`
 (ou na pasta indicada em `--artefatos`). O executor sobe o site de teste em
-`127.0.0.1:8765` e o Supabase simulado em `127.0.0.1:8787`.
+`127.0.0.1:8765` e o Supabase simulado em `127.0.0.1:8787`. Os testes da página de confirmação
+usam outra pasta de artefatos, `%TEMP%\integra-confirmacao-artefatos`, e um servidor estático
+local em porta livre; as chamadas ao Supabase são interceptadas pelo próprio Playwright.
 
 ## Resultado da execução
 
@@ -160,6 +217,29 @@ A execução acima usa o Supabase simulado. A build final em `dist/` foi gerada 
 Supabase real (`https://nelyowcijjiiequezkdx.supabase.co`). O caso `build_nao_configurada`
 continua validando o comportamento de uma build sem configuração.
 
+### Página de confirmação de e-mail
+
+Execução em 27/12/2026 com `python -u tests/e2e_confirmacao.py --navegadores chromium,msedge`:
+
+| Navegador | Versão usada | Verificações | Resultado |
+| --- | --- | --- | --- |
+| Chromium (Playwright 1.66.1, `channel="chromium"`) | Chromium empacotado com o Playwright | 1 estática + 16 casos | **17/17** |
+| Microsoft Edge (`channel="msedge"`) | Edge 159.0.4402.78 (Windows) | 1 estática + 16 casos | **17/17** |
+
+- Nenhum caso produziu erro de JavaScript inesperado. Falhas de rede provocadas de propósito
+  nos casos de erro não contam como erro de JavaScript.
+- As capturas de tela (desktop 1280×900, celular 390×844 com escala 2 e tela de 320 px) foram
+  conferidas: tela de verificação, sucesso com contador e barra, já confirmado, link inválido
+  com formulário, sem link, erro de servidor, erro de rede, fluxo com tokens no `#`,
+  fragmento inválido, celular e 320 px.
+- A página publicada em
+  `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html` foi
+  aberta no Edge e no Chromium com o link `?token_hash=...&type=email` contendo um token falso:
+  o Supabase real respondeu `403 otp_expired` e a página mostrou "Link inválido ou expirado",
+  com o formulário de novo link, sem erros no console. A URL ficou limpa. Esse teste cobre
+  CORS, CSP e o estado de link inválido contra o servidor real; os demais estados só foram
+  testados contra o Supabase simulado.
+
 ## Limitações e o que não foi validado
 
 - **Exclusão de conta no projeto real:** a função `public.delete_own_account()` e o fluxo do
@@ -168,7 +248,11 @@ continua validando o comportamento de uma build sem configuração.
   não foi ativada. A exclusão real de uma conta de teste, com o token real, não foi feita.
 - **Confirmação de e-mail e recuperação de senha reais:** o envio de e-mail pelo Supabase
   (SMTP), a página `recovery.html` publicada e as URLs de redirecionamento no painel precisam
-  ser conferidos no projeto real. Não foram validados.
+  ser conferidos no projeto real. Não foram validados. Na página de confirmação, o ciclo
+  completo (cadastro na extensão, e-mail recebido, clique no link e retorno do Supabase) só foi
+  validado contra o Supabase simulado; contra o projeto real foi testado apenas o estado de
+  link inválido com um token falso. A **Site URL**, as **Redirect URLs** e o modelo de e-mail
+  precisam ser configurados no painel (veja `supabase/README.md`).
 - **Firefox, Brave, Opera e Safari:** as builds foram geradas e os manifestos conferidos
   pelo script de build, mas nenhum deles foi executado. Brave e Opera são Chromium e usam
   a mesma build-base do Chrome, porém não foram abertos; Firefox tem manifesto próprio

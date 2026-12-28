@@ -72,25 +72,40 @@ O Safari precisa ser convertido em app no macOS com Xcode (`scripts/build-safari
 
 Mais detalhes em [`docs/instalacao.md`](docs/instalacao.md).
 
-## Login e recuperação de senha
+## Login, confirmação de e-mail e recuperação de senha
 
 O projeto Supabase usado é `https://nelyowcijjiiequezkdx.supabase.co`. A chave
-`sb_publishable_...` é pública e já está em `config/supabase.json` e em
-`supabase/recovery.html`; a chave `service_role` não é usada em nenhum lugar.
+`sb_publishable_...` é pública e já está em `config/supabase.json`, em
+`supabase/recovery.html` e em `supabase/confirmacao.html`; a chave `service_role` não é usada
+em nenhum lugar.
 
 O cadastro está aberto e a confirmação de e-mail está ligada. Quem criar uma conta precisa
 abrir o link enviado pelo Supabase antes de entrar.
 
-A página de nova senha está no repositório em `supabase/recovery.html` e é publicada pelo
-GitHub Pages em:
+As duas páginas de autenticação ficam em `supabase/` e são publicadas pelo GitHub Pages:
 
-<https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html>
+- nova senha: <https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html>
+- confirmação de e-mail: <https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html>
 
-Essa URL completa está em `recoveryRedirectUrl` no `config/supabase.json`, porque o Supabase
-não aceita caminho relativo no `redirect_to`. Para a recuperação funcionar, ela também precisa
-estar cadastrada em **Authentication → URL Configuration → Redirect URLs** no painel do
-Supabase, junto com a URL do site. O caminho relativo no repositório continua sendo
-`supabase/recovery.html`.
+A página de recuperação usa a URL completa em `recoveryRedirectUrl` no `config/supabase.json`,
+porque o Supabase não aceita caminho relativo no `redirect_to`. A página de confirmação é o
+destino do link de confirmação do cadastro: ela valida o token no Supabase, só mostra
+"E-mail confirmado com sucesso!" depois que o usuário está realmente confirmado e oferece o
+botão **Continuar para a Integra**, que abre a página de boas-vindas. Se o link estiver
+expirado, já tiver sido usado ou a confirmação falhar, a página explica o que fazer e permite
+pedir um novo link por e-mail.
+
+Para as duas funcionarem no projeto real, o painel do Supabase precisa estar configurado em
+**Authentication → URL Configuration**:
+
+- **Site URL:** `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html`
+- **Redirect URLs:** a URL de `confirmacao.html` e a URL de `recovery.html`.
+
+O modelo de e-mail de confirmação pode usar o link direto recomendado
+`https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html?token_hash={{ .TokenHash }}&type=email`
+ou continuar com o `ConfirmationURL` padrão do Supabase, que redireciona para a **Site URL**.
+O passo a passo completo, incluindo o que fazer se o editor de modelos estiver bloqueado no
+plano gratuito, está em [`supabase/README.md`](supabase/README.md).
 
 O script `supabase/schema.sql` cria a tabela `public.profiles` com Row Level Security e a
 função `public.delete_own_account()`, que só o usuário autenticado pode chamar para apagar a
@@ -132,7 +147,8 @@ pastas `dist/<navegador>` e os zips em `dist/packages/`. As variáveis `INTEGRA_
 quando definidas.
 
 Para trocar de projeto Supabase, edite `config/supabase.json` e as duas variáveis no início do
-`<script>` de `supabase/recovery.html`, rode o build e atualize a página de recuperação.
+`<script>` de `supabase/recovery.html` e de `supabase/confirmacao.html`, rode o build e
+atualize as páginas publicadas.
 
 ## Estrutura
 
@@ -141,7 +157,7 @@ config/          configuração do Supabase e exemplo
 manifests/       manifestos de Chromium, Firefox e Safari
 scripts/         build, conversão do Safari e geração dos cursores
 src/             código da extensão
-supabase/        schema.sql, recovery.html e instruções do Supabase
+supabase/        schema.sql, recovery.html, confirmacao.html e instruções do Supabase
 docs/            instalação, privacidade e relatório de testes
 tests/           testes ponta a ponta com Playwright
 gerenciador/     código, página de boas-vindas e executável do gerenciador para Windows
@@ -157,8 +173,9 @@ powershell -ExecutionPolicy Bypass -File gerenciador\compilar.ps1
 ## Testes
 
 Os testes ficam em `tests/` e usam Playwright com um site local e um Supabase Auth simulado.
-Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge. O relatório completo,
-incluindo o que não foi validado, está em [`docs/testes.md`](docs/testes.md).
+Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge na extensão, e 17/17 no
+Chromium e 17/17 no Edge na página de confirmação de e-mail. O relatório completo, incluindo o
+que não foi validado, está em [`docs/testes.md`](docs/testes.md).
 
 ```powershell
 $env:INTEGRA_SUPABASE_URL="http://127.0.0.1:8787"
@@ -166,6 +183,7 @@ $env:INTEGRA_SUPABASE_ANON_KEY="test-anon-key-0123456789abcdefghijklmnop"
 $env:INTEGRA_RECOVERY_REDIRECT_URL="http://127.0.0.1:8787/recovery.html"
 python scripts/build.py --out "$env:TEMP\integra-build-teste"
 python -u tests/e2e_playwright.py --ext-dir "$env:TEMP\integra-build-teste" --navegadores chromium,msedge
+python -u tests/e2e_confirmacao.py --navegadores chromium,msedge
 ```
 
 ## Limitações
@@ -180,6 +198,14 @@ o `supabase/schema.sql` atualizado precisa ser executado no SQL Editor do Supaba
 publishable não tem permissão para criar a função). O envio real de e-mail de confirmação e
 recuperação também depende da configuração de SMTP do projeto no painel do Supabase.
 
+A página de confirmação de e-mail foi validada nos dois fluxos (link com `token_hash` e
+redirecionamento padrão com tokens no `#`) contra o Supabase simulado, e a página publicada no
+GitHub Pages foi aberta contra o Supabase real com um token inválido, mostrando "Link inválido
+ou expirado". O ciclo completo com um e-mail de verdade (cadastro na extensão, chegada da
+mensagem e clique no link) ainda não foi executado: depende de configurar a **Site URL**, as
+**Redirect URLs**, o modelo de e-mail e o SMTP no painel do Supabase, o que a chave publishable
+não altera.
+
 O gerenciador para Windows 1.1.0 foi testado no Edge 159 (instalação nova, abertura pelo atalho
 e remoção) e com Chrome 159 presente na máquina; o passo a passo de Chrome, Firefox e Brave e
 a lista de navegadores foram conferidos na tela. A instalação automática em Brave e Opera e a
@@ -191,9 +217,11 @@ Veja [`gerenciador/README.md`](gerenciador/README.md).
 
 A extensão guarda apenas preferências no navegador e a sessão em `storage.local`. Páginas
 visitadas, histórico e texto lido não são enviados ao Supabase nem a terceiros. O Supabase
-recebe somente os dados necessários para login, cadastro, recuperação de senha e exclusão da
-conta. Ao excluir a conta, o e-mail, o perfil, o hash da senha e as sessões são apagados do
-Supabase; as preferências locais continuam apenas no navegador. Veja
+recebe somente os dados necessários para login, cadastro, confirmação de e-mail, recuperação de
+senha e exclusão da conta. Ao excluir a conta, o e-mail, o perfil, o hash da senha e as sessões
+são apagados do Supabase; as preferências locais continuam apenas no navegador. A página de
+confirmação não guarda tokens nem e-mail: para lembrar que o link já foi usado naquele
+navegador, guarda apenas o hash do token, o id do usuário e a data, por até 30 dias. Veja
 [`docs/privacidade.md`](docs/privacidade.md).
 
 ## Créditos
