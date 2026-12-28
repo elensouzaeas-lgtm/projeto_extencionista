@@ -10,9 +10,10 @@ Nenhuma compatibilidade é declarada para navegador que não tenha sido executad
 | Builds geradas | chrome, edge, brave, opera, firefox e safari; só Chromium e Edge foram executados |
 | Extensão 2.1.0 | **45/45** casos no Chromium e **45/45** no Edge (27/12/2026), contra um Supabase Auth simulado |
 | Página de confirmação de e-mail | **17/17** no Chromium e **17/17** no Edge (27/12/2026): 1 verificação estática e 16 casos de navegador contra um Supabase Auth simulado em memória |
-| Página publicada | Aberta no Chromium e no Edge contra o Supabase real: sem link mostrou "Link de confirmação não encontrado"; com token inválido mostrou "Link inválido ou expirado" |
+| Página de recuperação de senha | **25/25** no total (28/12/2026): 1 verificação estática e 12 casos em cada navegador (Chromium e Edge) contra um Supabase Auth simulado em memória |
+| Páginas publicadas | Abertas no Chromium e no Edge contra o Supabase real: sem link, a confirmação mostrou "Link de confirmação não encontrado" e a recuperação, "Link de recuperação não encontrado"; com token inválido, as duas mostraram "Link inválido ou expirado" |
 | Gerenciador para Windows 1.1.0 | Validado no Windows com Edge 159 e Chrome 159: telas, instalação nova no Edge em pasta isolada, abertura pelo atalho e remoção |
-| Não validado | Firefox, Brave, Opera e Safari em execução; envio real de e-mail (SMTP); ciclo completo de confirmação com e-mail real; exclusão de conta no projeto real |
+| Não validado | Firefox, Brave, Opera e Safari em execução; envio real de e-mail (SMTP); ciclo completo de confirmação e de recuperação de senha com e-mail real; exclusão de conta no projeto real |
 
 ## O que foi testado
 
@@ -28,10 +29,20 @@ Nenhuma compatibilidade é declarada para navegador que não tenha sido executad
   nova tentativa, formulário de novo link, limpeza da URL, armazenamento local sem tokens ou
   e-mail, acessibilidade (foco, contraste, alvos de toque, movimento reduzido) e telas de
   390 px e 320 px sem rolagem horizontal.
-- **Página publicada:** a URL do GitHub Pages foi aberta no Chromium e no Edge. Sem link,
-  mostrou "Link de confirmação não encontrado". Com um token falso, o Supabase real respondeu
-  recusando o token e a página mostrou "Link inválido ou expirado" com o formulário de novo
-  link, a URL limpa e sem erro de JavaScript.
+- **Página de recuperação de senha (12 casos de navegador):** os dois formatos de retorno do
+  Supabase (link direto com `token_hash` e redirecionamento padrão com tokens no `#`), criação
+  da nova senha, senha curta ou diferente, erros de senha fraca ou igual à antiga, erros de
+  rede, servidor e excesso de tentativas, nova tentativa, sessão expirada, links inválidos,
+  expirados, usados, de outro tipo ou ausentes, pedido de novo link, limpeza da URL,
+  armazenamento local sem tokens ou cookies, encerramento da sessão temporária,
+  encaminhamento de links de recuperação que caem na página de confirmação, acessibilidade
+  (foco, contraste, alvos de toque, movimento reduzido) e telas de 390 px e 320 px sem rolagem
+  horizontal.
+- **Páginas publicadas:** as URLs do GitHub Pages foram abertas no Chromium e no Edge. Sem
+  link, a confirmação mostrou "Link de confirmação não encontrado" e a recuperação, "Link de
+  recuperação não encontrado". Com um token falso, o Supabase real respondeu recusando o token
+  e as páginas mostraram "Link inválido ou expirado" com o formulário de novo link, a URL limpa
+  e sem erro de JavaScript.
 - **Gerenciador 1.1.0:** janela com a lista de navegadores, passo a passo de Chrome, Firefox e
   Brave simulado, nenhum navegador encontrado, instalação nova no Edge real (arquivos,
   atalhos, perfil separado e abertura da página de boas-vindas publicada), abertura pelo
@@ -50,24 +61,27 @@ $env:INTEGRA_RECOVERY_REDIRECT_URL="http://127.0.0.1:8787/recovery.html"
 python scripts/build.py --out "$env:TEMP\integra-build-teste"
 python -u tests/e2e_playwright.py --ext-dir "$env:TEMP\integra-build-teste" --navegadores chromium,msedge
 
-# Página de confirmação de e-mail (não precisa de build)
+# Páginas de confirmação de e-mail e de recuperação de senha (não precisam de build)
 python -u tests/e2e_confirmacao.py --navegadores chromium,msedge
+python -u tests/e2e_recuperacao.py --navegadores chromium,msedge
 ```
 
 Os testes da extensão usam `tests/mock_supabase.py` e gravam capturas e `relatorio.json` em
-`%TEMP%\integra-e2e-artefatos`. Os da página de confirmação usam
-`tests/confirmacao_apoio.py` e gravam em `%TEMP%\integra-confirmacao-artefatos`; as chamadas
-ao domínio do Supabase são interceptadas pelo próprio Playwright. As duas execuções podem
-receber `--navegadores chromium` ou `--navegadores msedge` para rodar um navegador só.
+`%TEMP%\integra-e2e-artefatos`. Os das páginas de confirmação e de recuperação usam
+`tests/confirmacao_apoio.py` e gravam em `%TEMP%\integra-confirmacao-artefatos` e
+`%TEMP%\integra-recuperacao-artefatos`; as chamadas ao domínio do Supabase são interceptadas
+pelo próprio Playwright. As execuções podem receber `--navegadores chromium` ou
+`--navegadores msedge` para rodar um navegador só.
 
 ## Limitações
 
-- **Supabase simulado:** login, exclusão de conta e página de confirmação foram validados
-  contra servidores simulados. O projeto real precisa das configurações descritas em
-  `supabase/README.md` (Site URL, Redirect URLs, `schema.sql` e SMTP).
-- **E-mail real:** o envio de e-mail pelo Supabase e o ciclo completo de confirmação com um
-  e-mail de verdade não foram executados. O teste na página publicada cobriu apenas o estado
-  de link inválido contra o servidor real.
+- **Supabase simulado:** login, exclusão de conta e as páginas de confirmação e de recuperação
+  de senha foram validados contra servidores simulados. O projeto real precisa das
+  configurações descritas em `supabase/README.md` (Site URL, Redirect URLs, `schema.sql` e
+  SMTP).
+- **E-mail real:** o envio de e-mail pelo Supabase e os ciclos completos de confirmação e de
+  recuperação de senha com um e-mail de verdade não foram executados. Os testes nas páginas
+  publicadas cobriram apenas os estados sem link e de link inválido contra o servidor real.
 - **Navegadores:** somente Chromium e Edge foram executados. Firefox, Brave, Opera e Safari
   foram gerados e revisados, mas não testados em execução.
 - **Voz e acessibilidade:** a leitura em voz alta foi testada com fala simulada, não com áudio

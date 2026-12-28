@@ -3,255 +3,1240 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Redefinir senha — Integra</title>
+  <title>Recuperação de senha — Integra</title>
+  <meta name="description" content="Crie uma nova senha para a sua conta na Integra — Tecnologia que inclui.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src https://nelyowcijjiiequezkdx.supabase.co; form-action 'self'; base-uri 'none'">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='23' fill='%231b2a4a'/%3E%3Crect x='32' y='18.5' width='64' height='18' rx='8' fill='%23c99a2e'/%3E%3Crect x='50.5' y='30.5' width='27' height='67' rx='6' fill='%23c99a2e'/%3E%3Crect x='32' y='91.5' width='64' height='18' rx='8' fill='%23c99a2e'/%3E%3C/svg%3E">
   <style>
     :root {
       --fundo: #fbf7ee;
       --navy: #1b2a4a;
+      --navy-escuro: #12203b;
       --verde: #2e7d6b;
+      --verde-escuro: #1c5a4c;
       --ambar: #c99a2e;
+      --ambar-escuro: #8a6416;
       --texto-suave: #3d4e6e;
+      --linha: #ece4d2;
       --vermelho: #a4262c;
       --vermelho-escuro: #861e23;
+      --branco: #ffffff;
+      --sombra: 0 28px 60px -28px rgba(27, 42, 74, 0.32), 0 10px 24px -18px rgba(27, 42, 74, 0.18);
     }
-    * { box-sizing: border-box; }
+    *,
+    *::before,
+    *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
-      background: var(--fundo);
+      padding: 28px 18px;
+      background-color: var(--fundo);
+      background-image:
+        radial-gradient(circle at 8% 6%, rgba(201, 154, 46, 0.18), transparent 38%),
+        radial-gradient(circle at 94% 92%, rgba(46, 125, 107, 0.14), transparent 40%),
+        radial-gradient(circle at 88% 10%, rgba(27, 42, 74, 0.07), transparent 34%);
+      background-attachment: fixed;
       color: var(--navy);
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       font-size: 17px;
       line-height: 1.5;
     }
-    main {
-      width: 100%;
-      max-width: 460px;
-      padding: 28px 24px 26px;
-      background: #ffffff;
-      border: 3px solid var(--navy);
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(27, 42, 74, 0.14);
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(27, 42, 74, 0.11) 1px, transparent 1.3px);
+      background-size: 24px 24px;
+      opacity: 0.45;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 58%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9), transparent 58%);
     }
-    header { text-align: center; margin-bottom: 18px; }
-    header .icone {
+    [hidden] { display: none !important; }
+
+    .palco {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      margin: auto;
+    }
+
+    .cartao {
+      position: relative;
+      overflow: hidden;
+      padding: 38px 40px 26px;
+      background: var(--branco);
+      border: 1px solid rgba(27, 42, 74, 0.08);
+      border-radius: 28px;
+      box-shadow: var(--sombra);
+    }
+    .faixa-topo {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--navy) 0%, #2f4a7a 58%, var(--ambar) 100%);
+    }
+
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+    .marca-simbolo {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: 11px;
+      box-shadow: 0 6px 14px -8px rgba(27, 42, 74, 0.55);
+    }
+    .marca-texto { display: flex; flex-direction: column; line-height: 1.2; }
+    .marca-nome {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--navy);
+    }
+    .marca-frase {
+      margin-top: 3px;
+      font-size: 13px;
+      color: var(--texto-suave);
+    }
+
+    .estado {
+      max-width: 400px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .estado:not([hidden]) {
+      animation: aparecer 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .estado h1 {
+      margin: 16px 0 10px;
+      font-size: 30px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      color: var(--navy);
+      text-wrap: balance;
+    }
+    .estado h1:focus { outline: none; }
+    .texto {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--texto-suave);
+      text-wrap: pretty;
+    }
+
+    .selo {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      width: 64px;
-      height: 64px;
-      margin-bottom: 8px;
-      border-radius: 14px;
-      background: var(--navy);
-      color: var(--ambar);
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: 38px;
-      font-weight: bold;
+      gap: 6px;
+      margin: 18px 0 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.3;
     }
-    h1 { margin: 0 0 6px; font-size: 23px; line-height: 1.25; }
-    .sub { margin: 0; color: var(--texto-suave); font-size: 15px; }
-    label { display: block; margin: 0 0 6px; font-weight: bold; font-size: 16px; }
-    input {
-      display: block;
-      width: 100%;
-      min-height: 50px;
-      margin: 0 0 14px;
-      padding: 10px 12px;
-      border: 2px solid var(--navy);
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 17px;
-      color: var(--navy);
-      background: #ffffff;
+    .selo::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
     }
-    input:focus-visible, button:focus-visible, a:focus-visible {
-      outline: 3px solid var(--navy);
-      outline-offset: 2px;
-    }
-    button {
+    .estado-verificando .selo { background: #eef1f6; color: #2f4368; }
+    .estado-formulario .selo { background: #e9eef6; color: var(--navy); }
+    .estado-sucesso .selo { background: #e5f1ee; color: var(--verde-escuro); }
+    .estado-invalido .selo { background: #fbf1dc; color: #74540f; }
+    .estado-erro .selo { background: #fdecea; color: var(--vermelho-escuro); }
+
+    /* Medalha e ícones de cada estado */
+    .medalha {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      margin: 4px auto 0;
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+    .medalha svg { display: block; }
+    .icone-estado { width: 108px; height: 108px; overflow: visible; }
+    .fundo-medalha { stroke: none; }
+    .glifo {
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .estado-formulario .fundo-medalha { fill: #e9eef6; }
+    .estado-formulario .glifo { stroke: var(--navy); }
+    .estado-sucesso .fundo-medalha { fill: #e5f1ee; }
+    .estado-sucesso .anel,
+    .estado-sucesso .marca-check { stroke: var(--verde); }
+    .estado-invalido .fundo-medalha { fill: #fbf1dc; }
+    .estado-invalido .glifo { stroke: var(--ambar-escuro); }
+    .estado-erro .fundo-medalha { fill: #fdecea; }
+    .estado-erro .glifo { stroke: var(--vermelho); }
+
+    .anel {
+      fill: none;
+      stroke-width: 4.6;
+      stroke-linecap: round;
+      stroke-dasharray: 214;
+      stroke-dashoffset: 214;
+    }
+    .marca-check {
+      fill: none;
+      stroke-width: 6.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+    }
+    .estado-sucesso:not([hidden]) .anel { animation: desenhar 0.7s ease-out 0.05s both; }
+    .estado-sucesso:not([hidden]) .marca-check { animation: desenhar 0.42s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both; }
+    .pulso {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(46, 125, 107, 0.42);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .estado-sucesso:not([hidden]) .pulso { animation: pulsar 2.6s ease-out 0.9s 2; }
+    .estado-formulario:not([hidden]) .icone-estado,
+    .estado-invalido:not([hidden]) .icone-estado,
+    .estado-erro:not([hidden]) .icone-estado { animation: surgir-icone 0.5s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    /* Estado: verificando */
+    .medalha-verificando .aro { width: 108px; height: 108px; animation: girar 1.15s linear infinite; transform-origin: 52px 52px; }
+    .aro-trilha { fill: #f1eadb; }
+    .aro-arco {
+      fill: none;
+      stroke: var(--navy);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 68 218;
+    }
+    .aro-ponto { fill: var(--ambar); }
+    .marca-centro {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      box-shadow: 0 6px 14px -8px rgba(27, 42, 74, 0.6);
+    }
+    .estado-verificando .selo::before { animation: piscar 1.2s ease-in-out infinite; }
+
+    /* E-mail da conta */
+    .chip-email {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+      margin: 16px 0 0;
+      padding: 8px 14px;
+      border: 1px solid #e4dbc6;
+      border-radius: 999px;
+      background: #f9f5ea;
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+    .chip-email svg { flex: none; width: 17px; height: 17px; color: var(--texto-suave); }
+
+    /* Formulário de nova senha */
+    .form-senha {
+      max-width: 390px;
+      margin: 22px auto 0;
+      text-align: left;
+    }
+    .campo { margin-bottom: 16px; }
+    .campo label,
+    .reenvio label {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .campo input,
+    .reenvio input[type="email"] {
+      display: block;
       width: 100%;
-      min-height: 52px;
+      min-height: 54px;
+      margin: 0;
       padding: 12px 14px;
-      border: 3px solid var(--navy);
-      border-radius: 10px;
-      background: var(--navy);
-      color: #ffffff;
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      background: var(--branco);
+      color: var(--navy);
       font-family: inherit;
-      font-size: 18px;
-      font-weight: bold;
+      font-size: 17px;
+      line-height: 1.3;
+    }
+    .campo input::placeholder,
+    .reenvio input::placeholder { color: #7a869c; opacity: 1; }
+    .campo input:focus-visible,
+    .reenvio input:focus-visible,
+    .mostrar-senhas input:focus-visible {
+      outline: 3px solid var(--navy);
+      outline-offset: 3px;
+    }
+    .mostrar-senhas {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      margin: -4px 0 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--texto-suave);
       cursor: pointer;
     }
-    button:hover:not(:disabled) { background: var(--verde); border-color: var(--verde); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .mensagem {
-      margin: 0 0 16px;
-      padding: 12px 14px;
-      border: 2px solid var(--verde);
-      border-radius: 10px;
-      background: #e8f1ef;
-      color: #1c4d42;
-      font-weight: bold;
-      font-size: 15px;
+    .mostrar-senhas input {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      margin: 0;
+      accent-color: var(--navy);
+      cursor: pointer;
     }
-    .mensagem.erro { border-color: var(--vermelho); background: #fdecea; color: #7d1c21; }
-    .dica { margin: -8px 0 14px; font-size: 14px; color: var(--texto-suave); }
-    a { color: #14507a; font-weight: bold; }
-    .rodape { margin: 18px 0 0; text-align: center; font-size: 14px; color: var(--texto-suave); }
-    [hidden] { display: none !important; }
+    .dica {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--texto-suave);
+    }
+    .status-form {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: left;
+    }
+    .status-form:empty { display: none; }
+    .status-form.erro { background: #fdecea; border-color: #f0c4c1; color: var(--vermelho-escuro); }
+    .status-form.sucesso { background: #e5f1ee; border-color: #b9dbd2; color: var(--verde-escuro); }
+    .form-senha .botao { max-width: none; }
+
+    .acoes {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 26px;
+    }
+    .botao {
+      -webkit-appearance: none;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 320px;
+      min-height: 52px;
+      padding: 13px 22px;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+    .botao svg { flex: none; width: 19px; height: 19px; }
+    .botao.primario {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--branco);
+      box-shadow: 0 12px 22px -14px rgba(27, 42, 74, 0.8);
+    }
+    .botao.primario:hover:not(:disabled) {
+      background: var(--verde);
+      border-color: var(--verde);
+      box-shadow: 0 14px 24px -14px rgba(46, 125, 107, 0.8);
+      transform: translateY(-1px);
+    }
+    .botao.primario:active:not(:disabled) { transform: translateY(0); }
+    .botao.secundario {
+      background: var(--branco);
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+    .botao.secundario:hover:not(:disabled) { background: #f5f0e4; }
+    .botao:disabled { opacity: 0.55; cursor: not-allowed; }
+    .botao:focus-visible {
+      outline: 3px solid var(--navy);
+      outline-offset: 3px;
+    }
+
+    /* Reenvio de link */
+    .reenvio {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--linha);
+      text-align: left;
+    }
+    .reenvio h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      line-height: 1.3;
+      color: var(--navy);
+    }
+    .reenvio .texto-reenvio {
+      margin: 0 0 16px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--texto-suave);
+    }
+    .reenvio input[type="email"] { margin-bottom: 12px; }
+    .reenvio .botao { max-width: none; }
+    .status-reenvio {
+      margin: 12px 0 0;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .status-reenvio:empty { display: none; }
+    .status-reenvio.sucesso { background: #e5f1ee; border-color: #b9dbd2; color: var(--verde-escuro); }
+    .status-reenvio.erro { background: #fdecea; border-color: #f0c4c1; color: var(--vermelho-escuro); }
+
+    .rodape {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 28px;
+      padding-top: 18px;
+      border-top: 1px solid #f1ebdd;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #51617f;
+      text-align: center;
+    }
+    .rodape svg { flex: none; width: 14px; height: 14px; }
+
+    .aviso-noscript {
+      margin: 16px auto 0;
+      max-width: 460px;
+      padding: 14px 16px;
+      border: 2px solid var(--vermelho);
+      border-radius: 12px;
+      background: #fdecea;
+      color: var(--vermelho-escuro);
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    @keyframes aparecer {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes surgir-icone {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    @keyframes desenhar { to { stroke-dashoffset: 0; } }
+    @keyframes pulsar {
+      0% { transform: scale(1); opacity: 0.55; }
+      70% { transform: scale(1.2); opacity: 0; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+    @keyframes piscar { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    @media (max-width: 560px) {
+      body { padding: 18px 12px; font-size: 16px; }
+      .cartao { padding: 30px 22px 22px; border-radius: 24px; }
+      .marca { margin-bottom: 24px; }
+      .marca-simbolo { width: 40px; height: 40px; border-radius: 10px; }
+      .marca-nome { font-size: 19px; }
+      .estado h1 { font-size: 25px; }
+      .texto { font-size: 16px; }
+      .medalha, .icone-estado, .medalha-verificando .aro { width: 96px; height: 96px; }
+      .medalha-verificando .aro { transform-origin: 52px 52px; }
+      .marca-centro { width: 42px; height: 42px; border-radius: 11px; }
+      .botao { max-width: none; }
+      .rodape { font-size: 12.5px; }
+    }
+    @media (max-width: 360px) {
+      .cartao { padding: 28px 16px 20px; }
+      .estado h1 { font-size: 23px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .medalha-verificando .aro { animation: none !important; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <div class="icone" aria-hidden="true">I</div>
-      <h1>Redefinir senha</h1>
-      <p class="sub">Integra — Tecnologia que inclui.</p>
-    </header>
+  <main class="palco">
+    <article class="cartao" id="cartao" data-estado="verificando" aria-busy="true">
+      <div class="faixa-topo" aria-hidden="true"></div>
 
-    <p id="mensagem" class="mensagem" role="status" aria-live="polite" hidden></p>
+      <header class="marca">
+        <svg class="marca-simbolo" viewBox="0 0 128 128" aria-hidden="true" focusable="false">
+          <rect width="128" height="128" rx="23" fill="#1b2a4a"/>
+          <rect x="32" y="18.5" width="64" height="18" rx="8" fill="#c99a2e"/>
+          <rect x="50.5" y="30.5" width="27" height="67" rx="6" fill="#c99a2e"/>
+          <rect x="32" y="91.5" width="64" height="18" rx="8" fill="#c99a2e"/>
+        </svg>
+        <div class="marca-texto">
+          <span class="marca-nome">Integra</span>
+          <span class="marca-frase">Tecnologia que inclui.</span>
+        </div>
+      </header>
 
-    <form id="form-senha" hidden novalidate>
-      <label for="nova-senha">Digite a nova senha</label>
-      <input type="password" id="nova-senha" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres" required>
-      <label for="confirmar-senha">Repita a nova senha</label>
-      <input type="password" id="confirmar-senha" autocomplete="new-password" minlength="6" placeholder="Digite de novo" required>
-      <p class="dica">Use pelo menos 6 caracteres. Uma boa senha tem letras e números.</p>
-      <button type="submit" id="btn-salvar">Salvar nova senha</button>
-    </form>
+      <!-- Verificando o link -->
+      <section class="estado estado-verificando" id="estado-verificando" aria-labelledby="titulo-verificando">
+        <div class="medalha medalha-verificando" aria-hidden="true">
+          <svg class="aro" viewBox="0 0 104 104">
+            <circle class="aro-trilha" cx="52" cy="52" r="40"/>
+            <circle class="aro-arco" cx="52" cy="52" r="40"/>
+            <circle class="aro-ponto" cx="92" cy="52" r="3.4"/>
+          </svg>
+          <svg class="marca-centro" viewBox="0 0 128 128">
+            <rect width="128" height="128" rx="23" fill="#1b2a4a"/>
+            <rect x="32" y="18.5" width="64" height="18" rx="8" fill="#c99a2e"/>
+            <rect x="50.5" y="30.5" width="27" height="67" rx="6" fill="#c99a2e"/>
+            <rect x="32" y="91.5" width="64" height="18" rx="8" fill="#c99a2e"/>
+          </svg>
+        </div>
+        <p class="selo">Recuperação de senha</p>
+        <h1 id="titulo-verificando">Verificando seu link...</h1>
+        <p class="texto">Só um instante. Estamos conferindo o link de recuperação com segurança.</p>
+      </section>
 
-    <p id="rodape" class="rodape" hidden>
-      Depois de salvar, volte para a extensão Integra — Tecnologia que inclui. e entre com a nova senha.
-    </p>
+      <!-- Formulário de nova senha -->
+      <section class="estado estado-formulario" id="estado-formulario" hidden aria-labelledby="titulo-formulario">
+        <div class="medalha" aria-hidden="true">
+          <svg class="icone-estado" viewBox="0 0 104 104">
+            <circle class="fundo-medalha" cx="52" cy="52" r="52"/>
+            <g class="glifo" transform="translate(28 28) scale(2)">
+              <circle cx="8.2" cy="15.8" r="3.4"/>
+              <path d="M10.8 13.6 L19.6 5.2"/>
+              <path d="M14.8 9.8 L17.4 12.4"/>
+              <path d="M17.4 7.3 L19.6 9.5"/>
+            </g>
+          </svg>
+        </div>
+        <p class="selo">Nova senha</p>
+        <h1 id="titulo-formulario" tabindex="-1">Crie uma nova senha</h1>
+        <p class="texto">Digite e confirme a nova senha da sua conta na Integra.</p>
+        <p class="chip-email" id="chip-email-formulario" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+            <path d="M3.8 7 L12 13 L20.2 7"/>
+          </svg>
+          <span id="email-formulario"></span>
+        </p>
+
+        <form class="form-senha" id="form-senha" novalidate>
+          <div class="campo">
+            <label for="nova-senha">Nova senha</label>
+            <input type="password" id="nova-senha" name="nova-senha" autocomplete="new-password" minlength="6" placeholder="Pelo menos 6 caracteres" required>
+          </div>
+          <div class="campo">
+            <label for="confirmar-senha">Repita a nova senha</label>
+            <input type="password" id="confirmar-senha" name="confirmar-senha" autocomplete="new-password" minlength="6" placeholder="Digite de novo" required>
+          </div>
+          <label class="mostrar-senhas" for="mostrar-senhas">
+            <input type="checkbox" id="mostrar-senhas">
+            Mostrar senhas
+          </label>
+          <p class="dica">Use pelo menos 6 caracteres. Uma boa senha mistura letras e números.</p>
+          <p class="status-form" id="status-senha" role="alert" aria-live="assertive"></p>
+          <button type="submit" class="botao primario" id="btn-salvar">Salvar nova senha</button>
+        </form>
+      </section>
+
+      <!-- Senha alterada -->
+      <section class="estado estado-sucesso" id="estado-sucesso" hidden aria-labelledby="titulo-sucesso">
+        <div class="medalha" aria-hidden="true">
+          <svg class="icone-estado" viewBox="0 0 104 104">
+            <circle class="fundo-medalha" cx="52" cy="52" r="52"/>
+            <circle class="anel" cx="52" cy="52" r="34"/>
+            <path class="marca-check" d="M37.5 53.5 L47.5 63.5 L67.5 42.5"/>
+          </svg>
+          <span class="pulso"></span>
+        </div>
+        <p class="selo">Tudo certo</p>
+        <h1 id="titulo-sucesso" tabindex="-1">Senha alterada com sucesso!</h1>
+        <p class="texto">Sua nova senha já está valendo. Volte para a extensão Integra e entre com ela.</p>
+        <p class="chip-email" id="chip-email-sucesso" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+            <path d="M3.8 7 L12 13 L20.2 7"/>
+          </svg>
+          <span id="email-sucesso"></span>
+        </p>
+        <div class="acoes">
+          <a class="botao primario" id="voltar-integra" href="../gerenciador/boas-vindas.html">
+            Voltar para a Integra
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12 H19"/>
+              <path d="M13 6 L19 12 L13 18"/>
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- Link inválido ou expirado -->
+      <section class="estado estado-invalido" id="estado-invalido" hidden aria-labelledby="titulo-invalido">
+        <div class="medalha" aria-hidden="true">
+          <svg class="icone-estado" viewBox="0 0 104 104">
+            <circle class="fundo-medalha" cx="52" cy="52" r="52"/>
+            <g class="glifo" transform="translate(28 28) scale(2)">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+              <path d="M4 4 L20 20"/>
+            </g>
+          </svg>
+        </div>
+        <p class="selo">Link não válido</p>
+        <h1 id="titulo-invalido" tabindex="-1">Link inválido ou expirado</h1>
+        <p class="texto" id="texto-invalido">Este link de recuperação expirou ou já foi usado. Para criar uma nova senha, peça um novo link abaixo.</p>
+      </section>
+
+      <!-- Erro ao verificar -->
+      <section class="estado estado-erro" id="estado-erro" hidden aria-labelledby="titulo-erro">
+        <div class="medalha" aria-hidden="true">
+          <svg class="icone-estado" viewBox="0 0 104 104">
+            <circle class="fundo-medalha" cx="52" cy="52" r="52"/>
+            <g class="glifo" transform="translate(28 28) scale(2)">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7.5 V12.8"/>
+              <circle cx="12" cy="16.4" r="0.6" fill="currentColor" stroke="none"/>
+            </g>
+          </svg>
+        </div>
+        <p class="selo">Algo deu errado</p>
+        <h1 id="titulo-erro" tabindex="-1">Não foi possível verificar agora</h1>
+        <p class="texto" id="texto-erro">Algo inesperado aconteceu ao verificar seu link. Tente novamente em alguns instantes.</p>
+        <div class="acoes">
+          <button type="button" class="botao primario" id="btn-tentar" hidden>Tentar novamente</button>
+        </div>
+      </section>
+
+      <!-- Reenvio de link -->
+      <section class="reenvio" id="bloco-reenvio" hidden aria-labelledby="titulo-reenvio">
+        <h2 id="titulo-reenvio">Receber um novo link</h2>
+        <p class="texto-reenvio">Digite o e-mail da sua conta. Se ele estiver cadastrado, o novo link de recuperação chega em alguns instantes. Confira também a caixa de spam.</p>
+        <form id="form-reenvio" novalidate>
+          <label for="email-reenvio">Seu e-mail</label>
+          <input type="email" id="email-reenvio" name="email" inputmode="email" autocomplete="email"
+            placeholder="voce@exemplo.com" spellcheck="false" autocapitalize="off" required>
+          <button type="submit" class="botao secundario" id="btn-reenvio">Enviar novo link</button>
+        </form>
+        <p class="status-reenvio" id="status-reenvio" role="status" aria-live="polite"></p>
+      </section>
+
+      <footer class="rodape">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/>
+          <path d="M8 10.5 V7.8 a4 4 0 0 1 8 0 V10.5"/>
+        </svg>
+        Página segura de recuperação de senha da Integra.
+      </footer>
+    </article>
+
+    <noscript>
+      <p class="aviso-noscript">Ative o JavaScript do navegador para criar uma nova senha nesta página.</p>
+    </noscript>
   </main>
 
   <script>
     /*
-     * Projeto Supabase usado pela extensão. A chave publishable é pública e pode
-     * ficar neste arquivo; nunca use a chave service_role aqui.
+     * Recuperação de senha da Integra.
+     *
+     * Funciona com os formatos de link do Supabase Auth:
+     * 1. Link direto do modelo de e-mail com {{ .TokenHash }}:
+     *    recovery.html?token_hash=...&type=recovery. A página chama
+     *    POST /auth/v1/verify e usa o access_token devolvido só na memória.
+     * 2. Redirecionamento padrão do Supabase (/auth/v1/verify) com os tokens no
+     *    # da URL: recovery.html#access_token=...&type=recovery. A página confere
+     *    a sessão em GET /auth/v1/user antes de mostrar o formulário.
+     *
+     * Só a chave pública (publishable) fica nesta página; nenhuma chave secreta
+     * é usada. Os tokens não são gravados no navegador e o endereço é limpo
+     * antes de qualquer requisição.
      */
     var SUPABASE_URL = "https://nelyowcijjiiequezkdx.supabase.co";
     var SUPABASE_ANON_KEY = "sb_publishable_f9buShKaCzQQvnQesGjJ5g_RuzmJ0N0";
+    var URL_BOAS_VINDAS = "../gerenciador/boas-vindas.html";
+    var LIMITE_ESPERA_MS = 15000;
 
     (function () {
       "use strict";
-      var mensagem = document.getElementById("mensagem");
-      var form = document.getElementById("form-senha");
+
+      var CONFIG = {
+        url: String(SUPABASE_URL || "").replace(/\/+$/, ""),
+        chave: String(SUPABASE_ANON_KEY || "")
+      };
+      var urlDaPagina = window.location.href.split("#")[0].split("?")[0];
+
+      var cartao = document.getElementById("cartao");
+      var estados = {
+        verificando: document.getElementById("estado-verificando"),
+        formulario: document.getElementById("estado-formulario"),
+        sucesso: document.getElementById("estado-sucesso"),
+        invalido: document.getElementById("estado-invalido"),
+        erro: document.getElementById("estado-erro")
+      };
+      var titulos = {
+        formulario: document.getElementById("titulo-formulario"),
+        sucesso: document.getElementById("titulo-sucesso"),
+        invalido: document.getElementById("titulo-invalido"),
+        erro: document.getElementById("titulo-erro")
+      };
+      var textoInvalido = document.getElementById("texto-invalido");
+      var textoErro = document.getElementById("texto-erro");
+      var chipFormulario = document.getElementById("chip-email-formulario");
+      var emailFormulario = document.getElementById("email-formulario");
+      var chipSucesso = document.getElementById("chip-email-sucesso");
+      var emailSucesso = document.getElementById("email-sucesso");
+      var formSenha = document.getElementById("form-senha");
       var campoNova = document.getElementById("nova-senha");
       var campoConfirma = document.getElementById("confirmar-senha");
-      var botao = document.getElementById("btn-salvar");
-      var rodape = document.getElementById("rodape");
+      var campoMostrar = document.getElementById("mostrar-senhas");
+      var statusSenha = document.getElementById("status-senha");
+      var btnSalvar = document.getElementById("btn-salvar");
+      var btnTentar = document.getElementById("btn-tentar");
+      var blocoReenvio = document.getElementById("bloco-reenvio");
+      var formReenvio = document.getElementById("form-reenvio");
+      var campoEmail = document.getElementById("email-reenvio");
+      var btnReenvio = document.getElementById("btn-reenvio");
+      var statusReenvio = document.getElementById("status-reenvio");
 
-      function mostrar(texto, tipo) {
-        mensagem.textContent = texto;
-        mensagem.className = "mensagem" + (tipo === "erro" ? " erro" : "");
-        mensagem.hidden = false;
+      var sessao = null;
+      var acaoTentarNovamente = null;
+      var enviandoReenvio = false;
+
+      /* ------------------------------------------------------------------
+         Utilidades
+         ------------------------------------------------------------------ */
+      function limparEndereco() {
+        try {
+          window.history.replaceState(null, "", window.location.pathname);
+        } catch (_) { /* navegador antigo: ignora */ }
       }
 
-      function parametrosDoHash() {
-        var bruto = (window.location.hash || "").replace(/^#/, "");
+      function lerParametros(texto) {
         var saida = {};
-        if (!bruto) return saida;
-        bruto.split("&").forEach(function (par) {
-          var partes = par.split("=");
-          if (partes.length < 2) return;
-          try {
-            saida[decodeURIComponent(partes[0])] = decodeURIComponent(partes.slice(1).join("=").replace(/\+/g, " "));
-          } catch (e) { /* ignora par inválido */ }
-        });
+        if (!texto) return saida;
+        var limpo = String(texto).replace(/^[?#]/, "");
+        if (!limpo) return saida;
+        try {
+          var busca = new URLSearchParams(limpo);
+          busca.forEach(function (valor, chave) { saida[chave] = valor; });
+        } catch (_) {
+          limpo.split("&").forEach(function (par) {
+            if (!par) return;
+            var partes = par.split("=");
+            try {
+              saida[decodeURIComponent(partes[0].replace(/\+/g, " "))] =
+                decodeURIComponent(partes.slice(1).join("=").replace(/\+/g, " "));
+            } catch (_) { /* par inválido: ignora */ }
+          });
+        }
         return saida;
       }
 
-      function configurado() {
-        return /^https?:\/\//i.test(SUPABASE_URL) && SUPABASE_URL.indexOf("SEU-PROJETO") === -1 &&
-          !!SUPABASE_ANON_KEY && SUPABASE_ANON_KEY.indexOf("SUA_CHAVE") === -1;
+      function emailValido(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
       }
 
-      var parametros = parametrosDoHash();
-      var token = parametros.access_token || "";
-      var erroDoLink = parametros.error_description || parametros.error || "";
-
-      if (erroDoLink) {
-        mostrar("Não foi possível usar este link: " + erroDoLink + " Solicite um novo link de recuperação na extensão.", "erro");
-        return;
-      }
-      if (!configurado()) {
-        mostrar("Esta página ainda não foi configurada. Peça para quem instalou a extensão preencher SUPABASE_URL e SUPABASE_ANON_KEY no arquivo recovery.html.", "erro");
-        return;
-      }
-      if (!token || (parametros.type && parametros.type !== "recovery")) {
-        mostrar("Link inválido ou incompleto. Abra a extensão, clique em \"Esqueci minha senha\" e use o link mais recente do seu e-mail.", "erro");
-        return;
+      function lerJson(texto) {
+        if (!texto) return {};
+        try {
+          var dados = JSON.parse(texto);
+          return dados && typeof dados === "object" ? dados : {};
+        } catch (_) {
+          return {};
+        }
       }
 
-      // O token não fica visível na barra de endereço depois de lido.
-      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) { /* ignora */ }
+      function requisitar(caminho, opcoes) {
+        var opts = opcoes || {};
+        var cabecalhos = { apikey: CONFIG.chave, Accept: "application/json" };
+        if (opts.corpo !== undefined) cabecalhos["Content-Type"] = "application/json";
+        if (opts.token) cabecalhos.Authorization = "Bearer " + opts.token;
 
-      form.hidden = false;
-      campoNova.focus();
+        var controlador = typeof AbortController === "function" ? new AbortController() : null;
+        var temporizador = null;
+        if (controlador) {
+          temporizador = setTimeout(function () {
+            try { controlador.abort(); } catch (_) { /* ignora */ }
+          }, opts.timeout || LIMITE_ESPERA_MS);
+        }
+        return fetch(CONFIG.url + caminho, {
+          method: opts.metodo || "GET",
+          headers: cabecalhos,
+          body: opts.corpo !== undefined ? JSON.stringify(opts.corpo) : undefined,
+          cache: "no-store",
+          credentials: "omit",
+          keepalive: Boolean(opts.keepalive),
+          signal: controlador ? controlador.signal : undefined
+        }).then(function (resposta) {
+          return resposta.text().then(function (texto) {
+            return { ok: resposta.ok, status: resposta.status, dados: lerJson(texto) };
+          });
+        }).finally(function () {
+          if (temporizador) clearTimeout(temporizador);
+        });
+      }
 
-      form.addEventListener("submit", function (evento) {
+      function codigoDoErro(dados) {
+        if (!dados || typeof dados !== "object") return "";
+        return String(dados.error_code || dados.code || dados.error || "").toLowerCase();
+      }
+
+      function mensagemDoErro(dados) {
+        if (!dados || typeof dados !== "object") return "";
+        return String(dados.msg || dados.message || dados.error_description || "");
+      }
+
+      function erroDeLink(status, dados) {
+        var codigo = codigoDoErro(dados);
+        return Boolean(
+          status === 400 || status === 401 || status === 403 || status === 404 || status === 410 ||
+          /otp_expired|access_denied|invalid|expired|not_found|bad_jwt/.test(codigo)
+        );
+      }
+
+      /* ------------------------------------------------------------------
+         Troca de estados
+         ------------------------------------------------------------------ */
+      function mostrarEstado(nome, foco) {
+        Object.keys(estados).forEach(function (chave) {
+          estados[chave].hidden = chave !== nome;
+        });
+        cartao.setAttribute("data-estado", nome);
+        cartao.setAttribute("aria-busy", nome === "verificando" ? "true" : "false");
+        blocoReenvio.hidden = !(nome === "invalido" || nome === "erro");
+        if (foco && titulos[nome]) {
+          try { titulos[nome].focus({ preventScroll: true }); } catch (_) {
+            try { titulos[nome].focus(); } catch (_) { /* ignora */ }
+          }
+        }
+      }
+
+      function mostrarVerificando() {
+        btnTentar.hidden = true;
+        acaoTentarNovamente = null;
+        mostrarEstado("verificando", false);
+      }
+
+      function mostrarEmail(alvoChip, alvoTexto, email) {
+        var limpo = String(email || "").trim();
+        if (!limpo) {
+          alvoChip.hidden = true;
+          alvoTexto.textContent = "";
+          return;
+        }
+        alvoTexto.textContent = limpo;
+        alvoChip.hidden = false;
+      }
+
+      var TEXTOS_INVALIDO = {
+        expirado: {
+          titulo: "Link inválido ou expirado",
+          texto: "Este link de recuperação expirou ou já foi usado. Para criar uma nova senha, peça um novo link abaixo. Se você já alterou a senha, é só entrar na Integra."
+        },
+        ausente: {
+          titulo: "Link de recuperação não encontrado",
+          texto: "Esta página precisa do link que chegou no seu e-mail. Abra o botão do e-mail de recuperação de senha ou peça um novo link abaixo."
+        },
+        tipo: {
+          titulo: "Este link não é de recuperação",
+          texto: "O link aberto serve para outra finalidade. Use o botão do e-mail de recuperação de senha ou peça um novo link abaixo."
+        },
+        formato: {
+          titulo: "Link inválido ou expirado",
+          texto: "Não foi possível ler este link de recuperação. Ele pode ter sido copiado pela metade ou ter expirado. Peça um novo link abaixo."
+        },
+        codigo: {
+          titulo: "Link inválido ou expirado",
+          texto: "Não foi possível usar este link de recuperação. Peça um novo link abaixo e abra-o no mesmo navegador."
+        }
+      };
+
+      function mostrarInvalido(motivo) {
+        var item = TEXTOS_INVALIDO[motivo] || TEXTOS_INVALIDO.expirado;
+        titulos.invalido.textContent = item.titulo;
+        textoInvalido.textContent = item.texto;
+        mostrarEstado("invalido", true);
+      }
+
+      var TEXTOS_ERRO = {
+        rede: {
+          titulo: "Não foi possível verificar agora",
+          texto: "Parece que a internet oscilou. Confira sua conexão e tente novamente. Sua senha continua como estava."
+        },
+        servidor: {
+          titulo: "Não foi possível verificar agora",
+          texto: "O servidor de recuperação não respondeu como esperado. Tente novamente em alguns instantes. Sua senha continua como estava."
+        },
+        taxa: {
+          titulo: "Aguarde um pouco para tentar de novo",
+          texto: "Muitas tentativas seguidas em pouco tempo. Aguarde alguns minutos e tente novamente."
+        },
+        generico: {
+          titulo: "Não foi possível verificar agora",
+          texto: "Algo inesperado aconteceu ao verificar seu link. Tente novamente em alguns instantes. Sua senha continua como estava."
+        }
+      };
+
+      function mostrarErro(tipo, tentarNovamente) {
+        var item = TEXTOS_ERRO[tipo] || TEXTOS_ERRO.generico;
+        titulos.erro.textContent = item.titulo;
+        textoErro.textContent = item.texto;
+        acaoTentarNovamente = typeof tentarNovamente === "function" ? tentarNovamente : null;
+        btnTentar.hidden = !acaoTentarNovamente;
+        btnTentar.disabled = false;
+        btnTentar.textContent = "Tentar novamente";
+        mostrarEstado("erro", true);
+      }
+
+      function limparStatusSenha() {
+        statusSenha.textContent = "";
+        statusSenha.className = "status-form";
+      }
+
+      function definirStatusSenha(texto, tipo) {
+        statusSenha.textContent = texto;
+        statusSenha.className = "status-form" + (tipo ? " " + tipo : "");
+      }
+
+      function abrirFormulario(token, usuario) {
+        sessao = {
+          accessToken: String(token || ""),
+          email: String((usuario && usuario.email) || "")
+        };
+        campoNova.value = "";
+        campoConfirma.value = "";
+        campoNova.type = "password";
+        campoConfirma.type = "password";
+        campoMostrar.checked = false;
+        limparStatusSenha();
+        btnSalvar.disabled = false;
+        btnSalvar.textContent = "Salvar nova senha";
+        mostrarEmail(chipFormulario, emailFormulario, sessao.email);
+        mostrarEstado("formulario", true);
+      }
+
+      /* ------------------------------------------------------------------
+         Verificação do link
+         ------------------------------------------------------------------ */
+      function verificarSessao(token) {
+        mostrarVerificando();
+        requisitar("/auth/v1/user", { token: token }).then(function (resposta) {
+          if (resposta.ok && resposta.dados && typeof resposta.dados === "object") {
+            abrirFormulario(token, resposta.dados);
+            return;
+          }
+          if (resposta.status === 429) {
+            mostrarErro("taxa", function () { verificarSessao(token); });
+            return;
+          }
+          if (resposta.status >= 500) {
+            mostrarErro("servidor", function () { verificarSessao(token); });
+            return;
+          }
+          if (erroDeLink(resposta.status, resposta.dados)) {
+            mostrarInvalido("expirado");
+            return;
+          }
+          mostrarErro("generico", function () { verificarSessao(token); });
+        }).catch(function () {
+          mostrarErro("rede", function () { verificarSessao(token); });
+        });
+      }
+
+      function verificarTokenHash(tokenHash) {
+        mostrarVerificando();
+        requisitar("/auth/v1/verify", {
+          metodo: "POST",
+          corpo: { type: "recovery", token_hash: tokenHash }
+        }).then(function (resposta) {
+          if (resposta.ok && resposta.dados && resposta.dados.access_token) {
+            abrirFormulario(resposta.dados.access_token, resposta.dados.user);
+            return;
+          }
+          if (resposta.status === 429) {
+            mostrarErro("taxa", function () { verificarTokenHash(tokenHash); });
+            return;
+          }
+          if (resposta.status >= 500) {
+            mostrarErro("servidor", function () { verificarTokenHash(tokenHash); });
+            return;
+          }
+          if (erroDeLink(resposta.status, resposta.dados)) {
+            mostrarInvalido("expirado");
+            return;
+          }
+          mostrarErro("generico", function () { verificarTokenHash(tokenHash); });
+        }).catch(function () {
+          mostrarErro("rede", function () { verificarTokenHash(tokenHash); });
+        });
+      }
+
+      /* ------------------------------------------------------------------
+         Salvar a nova senha
+         ------------------------------------------------------------------ */
+      function revogarSessaoTemporaria(token) {
+        if (!token) return;
+        try {
+          requisitar("/auth/v1/logout", {
+            metodo: "POST",
+            token: token,
+            keepalive: true,
+            timeout: 4000
+          }).catch(function () { /* a sessão temporária expira sozinha */ });
+        } catch (_) { /* ignora */ }
+      }
+
+      function concluirSucesso() {
+        var email = sessao && sessao.email;
+        var token = sessao && sessao.accessToken;
+        sessao = null;
+        campoNova.value = "";
+        campoConfirma.value = "";
+        campoNova.type = "password";
+        campoConfirma.type = "password";
+        campoMostrar.checked = false;
+        limparStatusSenha();
+        mostrarEmail(chipSucesso, emailSucesso, email);
+        mostrarEstado("sucesso", true);
+        revogarSessaoTemporaria(token);
+      }
+
+      formSenha.addEventListener("submit", function (evento) {
         evento.preventDefault();
+        if (!sessao || !sessao.accessToken) {
+          mostrarInvalido("expirado");
+          return;
+        }
         var nova = campoNova.value;
         var confirma = campoConfirma.value;
         if (!nova || nova.length < 6) {
-          mostrar("A nova senha precisa ter pelo menos 6 caracteres.", "erro");
+          definirStatusSenha("A nova senha precisa ter pelo menos 6 caracteres.", "erro");
           campoNova.focus();
           return;
         }
         if (nova !== confirma) {
-          mostrar("As duas senhas estão diferentes. Digite a mesma senha nos dois campos.", "erro");
+          definirStatusSenha("As duas senhas estão diferentes. Digite a mesma senha nos dois campos.", "erro");
           campoConfirma.focus();
           return;
         }
-        botao.disabled = true;
-        botao.textContent = "Salvando…";
-        mensagem.hidden = true;
+        limparStatusSenha();
+        btnSalvar.disabled = true;
+        btnSalvar.textContent = "Salvando...";
+        var token = sessao.accessToken;
 
-        fetch(SUPABASE_URL.replace(/\/+$/, "") + "/auth/v1/user", {
-          method: "PUT",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": "Bearer " + token,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ password: nova })
+        requisitar("/auth/v1/user", {
+          metodo: "PUT",
+          token: token,
+          corpo: { password: nova }
         }).then(function (resposta) {
-          return resposta.text().then(function (texto) {
-            var dados = {};
-            try { dados = texto ? JSON.parse(texto) : {}; } catch (e) { dados = {}; }
-            if (!resposta.ok) {
-              var codigo = (dados && (dados.error_code || dados.code)) || "";
-              var textoErro = String((dados && (dados.msg || dados.message || dados.error_description)) || "");
-              if (codigo === "same_password" || /different from the old password|should be different/i.test(textoErro)) {
-                throw new Error("A nova senha precisa ser diferente da senha antiga.");
-              }
-              if (codigo === "weak_password" || /at least 6|weak/i.test(textoErro)) {
-                throw new Error("A senha é muito fraca. Use pelo menos 6 caracteres.");
-              }
-              if (resposta.status === 401 || resposta.status === 403 || /expired|invalid/i.test(textoErro)) {
-                throw new Error("O link de recuperação expirou ou já foi usado. Solicite um novo link na extensão.");
-              }
-              throw new Error("Não foi possível salvar a nova senha agora. Tente novamente.");
-            }
-          });
-        }).then(function () {
-          form.hidden = true;
-          rodape.hidden = false;
-          mostrar("Senha salva com sucesso! Volte para a extensão e entre com a nova senha.");
+          if (resposta.ok) {
+            concluirSucesso();
+            return;
+          }
+          var codigo = codigoDoErro(resposta.dados);
+          var mensagem = mensagemDoErro(resposta.dados);
+          if (resposta.status === 429) {
+            definirStatusSenha("Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.", "erro");
+            return;
+          }
+          if (codigo === "same_password" || /different from the old password|should be different/i.test(mensagem)) {
+            definirStatusSenha("A nova senha precisa ser diferente da senha antiga.", "erro");
+            campoNova.focus();
+            return;
+          }
+          if (codigo === "weak_password" || /weak|at least 6|password.*characters/i.test(mensagem)) {
+            definirStatusSenha("A senha é muito fraca. Use pelo menos 6 caracteres, com letras e números.", "erro");
+            campoNova.focus();
+            return;
+          }
+          if (erroDeLink(resposta.status, resposta.dados)) {
+            sessao = null;
+            mostrarInvalido("expirado");
+            return;
+          }
+          if (resposta.status >= 500) {
+            definirStatusSenha("Não foi possível salvar a nova senha agora. Tente novamente em alguns instantes.", "erro");
+            return;
+          }
+          definirStatusSenha("Não foi possível salvar a nova senha. Confira os dados e tente novamente.", "erro");
         }).catch(function (erro) {
-          var semRede = erro && erro.name === "TypeError";
-          botao.disabled = false;
-          botao.textContent = "Salvar nova senha";
-          mostrar(semRede ? "Não foi possível conectar ao servidor. Verifique sua internet e tente novamente." : (erro && erro.message) || "Não foi possível salvar a nova senha.", "erro");
+          if (erro && erro.name === "AbortError") {
+            definirStatusSenha("O servidor demorou para responder. Tente novamente.", "erro");
+          } else {
+            definirStatusSenha("Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.", "erro");
+          }
+        }).finally(function () {
+          btnSalvar.disabled = false;
+          btnSalvar.textContent = "Salvar nova senha";
         });
       });
+
+      campoMostrar.addEventListener("change", function () {
+        var tipo = campoMostrar.checked ? "text" : "password";
+        campoNova.type = tipo;
+        campoConfirma.type = tipo;
+      });
+
+      /* ------------------------------------------------------------------
+         Pedir um novo link
+         ------------------------------------------------------------------ */
+      function definirStatusReenvio(texto, tipo) {
+        statusReenvio.textContent = texto;
+        statusReenvio.className = "status-reenvio" + (tipo ? " " + tipo : "");
+      }
+
+      formReenvio.addEventListener("submit", function (evento) {
+        evento.preventDefault();
+        if (enviandoReenvio) return;
+        var email = campoEmail.value.trim();
+        if (!emailValido(email)) {
+          definirStatusReenvio("Digite um e-mail válido, como voce@exemplo.com.", "erro");
+          campoEmail.focus();
+          return;
+        }
+        enviandoReenvio = true;
+        btnReenvio.disabled = true;
+        btnReenvio.textContent = "Enviando...";
+        definirStatusReenvio("", "");
+
+        requisitar("/auth/v1/recover", {
+          metodo: "POST",
+          corpo: { email: email, redirect_to: urlDaPagina }
+        }).then(function (resposta) {
+          if (resposta.ok) {
+            definirStatusReenvio(
+              "Pronto. Se este e-mail estiver cadastrado, o novo link de recuperação chegará em alguns instantes. Confira a caixa de entrada e o spam.",
+              "sucesso"
+            );
+            formReenvio.reset();
+            return;
+          }
+          if (resposta.status === 429) {
+            definirStatusReenvio("Muitos pedidos seguidos. Aguarde alguns minutos e tente novamente.", "erro");
+            return;
+          }
+          var codigo = codigoDoErro(resposta.dados);
+          if (/email_address_invalid|validation_failed|invalid_email/.test(codigo)) {
+            definirStatusReenvio("Digite um e-mail válido, como voce@exemplo.com.", "erro");
+            return;
+          }
+          definirStatusReenvio("Não foi possível pedir um novo link agora. Tente novamente em alguns minutos.", "erro");
+        }).catch(function () {
+          definirStatusReenvio("Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.", "erro");
+        }).finally(function () {
+          enviandoReenvio = false;
+          btnReenvio.disabled = false;
+          btnReenvio.textContent = "Enviar novo link";
+        });
+      });
+
+      btnTentar.addEventListener("click", function () {
+        if (typeof acaoTentarNovamente !== "function") return;
+        var acao = acaoTentarNovamente;
+        acaoTentarNovamente = null;
+        acao();
+      });
+
+      /* ------------------------------------------------------------------
+         Início
+         ------------------------------------------------------------------ */
+      function iniciar() {
+        var naQuery = lerParametros(window.location.search);
+        var noHash = lerParametros(window.location.hash);
+
+        var tokenHash = String(naQuery.token_hash || noHash.token_hash || "").trim();
+        var accessToken = String(noHash.access_token || naQuery.access_token || "").trim();
+        var tipoBruto = String(noHash.type || naQuery.type || "").trim().toLowerCase();
+        var erroCodigo = String(noHash.error_code || naQuery.error_code || noHash.error || naQuery.error || "").trim().toLowerCase();
+        var code = String(naQuery.code || noHash.code || "").trim();
+
+        if (window.location.search || window.location.hash) limparEndereco();
+
+        if (erroCodigo) {
+          mostrarInvalido((erroCodigo === "otp_expired" || erroCodigo === "access_denied") ? "expirado" : "formato");
+          return;
+        }
+
+        if (tokenHash) {
+          if (tipoBruto && tipoBruto !== "recovery") {
+            mostrarInvalido("tipo");
+            return;
+          }
+          if (!/^[A-Za-z0-9._~-]{16,1024}$/.test(tokenHash)) {
+            mostrarInvalido("formato");
+            return;
+          }
+          verificarTokenHash(tokenHash);
+          return;
+        }
+
+        if (accessToken) {
+          if (tipoBruto !== "recovery") {
+            mostrarInvalido("tipo");
+            return;
+          }
+          if (!/^[A-Za-z0-9._~-]{16,8192}$/.test(accessToken)) {
+            mostrarInvalido("formato");
+            return;
+          }
+          verificarSessao(accessToken);
+          return;
+        }
+
+        if (code) {
+          mostrarInvalido("codigo");
+          return;
+        }
+
+        mostrarInvalido("ausente");
+      }
+
+      iniciar();
     })();
   </script>
 </body>

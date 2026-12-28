@@ -52,7 +52,9 @@ https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html
 A extensão não envia `redirect_to` no cadastro, então o link do modelo padrão usa a **Site
 URL**. É por isso que a Site URL aponta para `confirmacao.html`, e não para a página de
 recuperação. A recuperação de senha envia a URL de `recovery.html`, que também precisa estar
-em **Redirect URLs**. O Supabase exige a URL completa nesses campos.
+em **Redirect URLs**. Se algum link de recuperação cair em `confirmacao.html`, essa página
+encaminha os parâmetros para `recovery.html` sem confirmar nada. O Supabase exige a URL
+completa nesses campos.
 
 ## 3. Página de confirmação de e-mail
 
@@ -66,7 +68,8 @@ mostra "E-mail confirmado com sucesso!" depois de confirmar o link no Supabase.
 - **Já confirmado:** quando o mesmo navegador abre de novo um link já usado, avisa que o e-mail
   já está confirmado e mostra o e-mail quando ele é conhecido.
 - **Link inválido ou expirado:** para link expirado, já usado, alterado, de outro tipo ou aberto
-  sem link. Oferece o formulário **Receber um novo link**.
+  sem link (links de recuperação de senha são encaminhados para `recovery.html`). Oferece o
+  formulário **Receber um novo link**.
 - **Erro:** para falha de rede, do servidor ou excesso de tentativas, sem detalhes técnicos.
   Permite tentar de novo ou pedir um novo link.
 
@@ -105,9 +108,41 @@ retorno é a própria página de confirmação, por isso ela precisa estar em **
 ## 4. Página de recuperação de senha
 
 `recovery.html` é aberta pelo link de recuperação de senha. A pessoa define a nova senha na
-própria página, que usa somente a chave pública e não guarda os tokens no navegador. Se o link
-expirar, é preciso pedir outro na extensão. Para usar a página padrão do Supabase, deixe
-`recoveryRedirectUrl` vazio em `config/supabase.json` e gere a extensão de novo.
+própria página, que usa somente a chave pública.
+
+- **Formatos aceitos:** o redirecionamento padrão do Supabase (tokens no `#` da URL) e o link
+  direto com `?token_hash=...&type=recovery`. A página valida o link no Supabase antes de
+  mostrar o formulário e não confia apenas nos parâmetros do endereço.
+- **Estados:** verificação, nova senha, "Senha alterada com sucesso!", link inválido ou
+  expirado, link de recuperação não encontrado e erro de rede ou de servidor sem detalhes
+  técnicos. O formulário tem campos de nova senha e confirmação, botão **Mostrar senhas** e
+  validação local de senha curta ou diferente.
+- **Novo link:** nos estados de link inválido e de erro, o formulário **Receber um novo link**
+  pede o e-mail e solicita ao Supabase outro link de recuperação, com mensagem neutra. O
+  endereço de retorno é a própria página de recuperação, por isso ela precisa estar em
+  **Redirect URLs**.
+- **Privacidade:** os tokens são apagados da barra de endereço antes das chamadas, não ficam
+  guardados no navegador e a sessão temporária aberta pelo link é encerrada depois de salvar a
+  nova senha.
+
+Para usar a página padrão do Supabase, deixe `recoveryRedirectUrl` vazio em
+`config/supabase.json` e gere a extensão de novo. Nesse caso, o link de recuperação também
+precisa chegar a `recovery.html` (ou a `confirmacao.html`, que encaminha).
+
+### Modelo de e-mail de recuperação (opcional)
+
+O modelo padrão do Supabase funciona com a Site URL e as Redirect URLs configuradas acima. Se
+quiser usar o link direto com `token_hash`, que funciona mesmo quando a pessoa abre o e-mail em
+outro navegador, troque o link do botão em *Authentication → Email Templates → Reset password*
+(no painel atual, *Authentication → Emails*) por:
+
+```html
+<a href="https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html?token_hash={{ .TokenHash }}&type=recovery">Redefinir senha</a>
+```
+
+Mantenha o restante do modelo como está. Se o editor de modelos estiver bloqueado no plano
+gratuito, use o modelo padrão com a Site URL e as Redirect URLs corretas ou configure um SMTP
+próprio.
 
 ## 5. Configuração da extensão
 
@@ -122,7 +157,7 @@ Sem configuração, o build ainda funciona, mas o popup mostra "Login ainda não
 As variáveis `INTEGRA_SUPABASE_URL`, `INTEGRA_SUPABASE_ANON_KEY` e
 `INTEGRA_RECOVERY_REDIRECT_URL` substituem os valores do arquivo quando definidas.
 
-## 6. Testar o cadastro e a confirmação
+## 6. Testar o cadastro, a confirmação e a recuperação
 
 1. Abra a página de confirmação sem link. Deve aparecer "Link de confirmação não encontrado".
 2. Confira a **Site URL**, as **Redirect URLs** e o **Confirm email** ligado.
@@ -134,6 +169,14 @@ As variáveis `INTEGRA_SUPABASE_URL`, `INTEGRA_SUPABASE_ANON_KEY` e
 6. Altere um caractere do link: deve aparecer "Link inválido ou expirado" com o formulário de
    novo link.
 7. Entre na extensão com e-mail e senha e confira a conta em *Authentication → Users*.
+8. Saia da conta, clique em **Esqueci minha senha**, informe o e-mail e abra o link recebido.
+   A página de recuperação deve mostrar "Crie uma nova senha" com o e-mail da conta.
+9. Digite a nova senha e a confirmação e clique em **Salvar nova senha**. Deve aparecer
+   "Senha alterada com sucesso!". Entre na extensão com a nova senha.
+10. Abra de novo o mesmo link de recuperação: deve aparecer "Link inválido ou expirado" com o
+    formulário **Receber um novo link**.
+11. Abra `recovery.html` sem link: deve aparecer "Link de recuperação não encontrado" e o mesmo
+    formulário para pedir um novo link.
 
 O envio padrão do Supabase costuma entregar apenas para e-mails de membros da equipe do
 projeto e tem limite de poucos envios por hora. Para enviar a qualquer pessoa, configure um
@@ -151,7 +194,8 @@ SMTP próprio. Se o e-mail não chegar, confira a caixa de spam e as configuraç
   rastreamento, fontes externas nem scripts de terceiros. A página de confirmação não guarda
   tokens nem e-mail; para lembrar que um link já foi usado naquele navegador, guarda apenas um
   registro local sem dados pessoais, com validade de 30 dias.
-- A sessão temporária criada ao confirmar é encerrada em seguida e não é usada pela extensão.
+- A sessão temporária criada ao confirmar o e-mail ou ao abrir o link de recuperação é encerrada
+  em seguida e não é usada pela extensão.
 
 ## 8. Problemas comuns
 
@@ -161,8 +205,10 @@ SMTP próprio. Se o e-mail não chegar, confira a caixa de spam e as configuraç
 | "Confirme seu e-mail antes de entrar." | Abra o link enviado por e-mail e conclua a confirmação na página. |
 | E-mail de confirmação ou de recuperação não chega | Confira o spam; o envio padrão tem limite e só entrega para membros da equipe. Para outros destinatários, configure um SMTP próprio. |
 | O link do e-mail abre a página padrão do Supabase | Coloque a URL de `confirmacao.html` na **Site URL** ou use o modelo com `token_hash`. |
+| O link de recuperação abre a confirmação ou diz "Link não encontrado" | Confira a **Site URL** e as **Redirect URLs**. Abra o botão do e-mail mais recente; se o link expirou, peça outro na própria página de recuperação. |
 | A página diz "Link de confirmação não encontrado" | A página foi aberta sem o link do e-mail. Abra pelo botão da mensagem ou peça um novo link. |
-| "Link inválido ou expirado" com um link recém-recebido | O link já foi usado, expirou ou foi copiado pela metade. Peça um novo link no formulário. |
+| "Link inválido ou expirado" com um link recém-recebido | O link já foi usado, expirou, foi copiado pela metade ou veio de outro tipo de fluxo. Peça um novo link no formulário. |
+| A nova senha é recusada | Use pelo menos 6 caracteres, letras e números, e uma senha diferente da anterior. Se o aviso continuar, peça um novo link. |
 | "Não foi possível pedir um novo link agora" | Falha de rede, limite de envios ou SMTP. Tente de novo em alguns minutos. |
 | O editor do modelo de e-mail está bloqueado | Projeto gratuito criado a partir de 03/06/2026 sem SMTP próprio. Use o modelo padrão com a Site URL correta ou configure um SMTP. |
 | "A exclusão de conta ainda não foi ativada neste servidor" | Rode o `schema.sql` atualizado no **SQL Editor** do Supabase. |

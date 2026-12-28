@@ -1270,6 +1270,16 @@
         var tipoBruto = String(noHash.type || naQuery.type || "").trim().toLowerCase();
         var erroCodigo = String(noHash.error_code || naQuery.error_code || noHash.error || naQuery.error || "").trim().toLowerCase();
 
+        // Link de recuperação de senha que caiu nesta página (por exemplo, quando a
+        // Site URL foi usada no lugar de recovery.html): encaminha os parâmetros
+        // para a página de recuperação, sem confirmar nada aqui.
+        if (tipoBruto === "recovery") {
+          try {
+            window.location.replace("recovery.html" + window.location.search + window.location.hash);
+            return;
+          } catch (_) { /* segue para o estado de link inválido */ }
+        }
+
         // Confirmação pelo link direto com token_hash (modelo de e-mail personalizado).
         if (tokenHash) {
           limparEndereco();

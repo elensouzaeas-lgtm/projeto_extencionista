@@ -113,6 +113,21 @@ devem ter as duas páginas. Se o editor do modelo de e-mail não estiver dispon�
 padrão do Supabase funciona com a Site URL correta. Configuração e teste passo a passo em
 [`supabase/README.md`](../supabase/README.md).
 
+## Recuperar a senha
+
+1. No popup da Integra, clique em **Esqueci minha senha**, informe o e-mail da conta e peça o
+   link.
+2. Abra o link recebido. A página de recuperação valida o link e mostra o formulário
+   **Crie uma nova senha**, com o e-mail da conta.
+3. Digite a nova senha e repita no campo de confirmação. Use pelo menos 6 caracteres, de
+   preferência com letras e números, e uma senha diferente da anterior. O botão
+   **Mostrar senhas** ajuda a conferir o que foi digitado.
+4. Clique em **Salvar nova senha**. Quando aparecer **Senha alterada com sucesso!**, volte para
+   a extensão e entre com a nova senha.
+5. Se o link estiver expirado ou já tiver sido usado, a página explica o que aconteceu e
+   oferece o formulário **Receber um novo link**. Links de recuperação que caiam na página de
+   confirmação são encaminhados para a página de recuperação.
+
 ## Excluir a conta
 
 1. Entre na conta e role até o bloco **Excluir conta**.

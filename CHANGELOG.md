@@ -1,5 +1,29 @@
 # Histórico de alterações
 
+## Correção da recuperação de senha — 28/12/2026
+
+A página de recuperação de senha não reconhecia o formato de link enviado pelo Supabase e
+mostrava "Link inválido ou incompleto". A extensão continua na versão 2.1.0; não foi preciso
+gerar pacotes novos.
+
+- `supabase/recovery.html` reescrita com a marca da Integra, layout responsivo, foco visível,
+  alvos de toque grandes e respeito a "reduzir movimento".
+- Aceita o redirecionamento padrão do Supabase (tokens no `#`) e o link direto com
+  `?token_hash=...&type=recovery`; valida o link no Supabase antes de mostrar o formulário de
+  nova senha.
+- Estados de verificação, nova senha, "Senha alterada com sucesso!", link inválido ou expirado,
+  link de recuperação não encontrado e erro de rede ou servidor sem detalhes técnicos.
+- Campos de nova senha e confirmação, botão **Mostrar senhas**, validação local e mensagens
+  amigáveis para senha fraca, igual à antiga, excesso de tentativas e falhas de conexão.
+- Formulário **Receber um novo link** nos estados de link inválido e de erro.
+- Tokens apagados da barra de endereço antes das chamadas, sem armazenamento no navegador;
+  sessão temporária encerrada depois de salvar a nova senha.
+- `supabase/confirmacao.html` passou a encaminhar links de recuperação que caiam nela para
+  `recovery.html`, sem tratá-los como confirmação de cadastro.
+- Documentação atualizada e testes novos: 25/25 na página de recuperação (uma verificação
+  estática e 12 casos no Chromium e no Edge) e 17/17 na confirmação em cada navegador. O ciclo
+  completo com um e-mail real não foi validado e depende do painel e do SMTP.
+
 ## Página de confirmação de e-mail — 27/12/2026
 
 Página estática nova para receber o link de confirmação do cadastro. A extensão continua na

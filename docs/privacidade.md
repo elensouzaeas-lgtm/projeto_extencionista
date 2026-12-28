@@ -22,7 +22,8 @@ do navegador.
   usuário e a data, por até 30 dias, e uma marca de sessão. A sessão temporária criada ao
   confirmar é encerrada em seguida e não é usada pela extensão.
 - **Página de nova senha**: os tokens são apagados da barra de endereço antes do envio e não
-  ficam guardados no navegador.
+  ficam guardados no navegador. A sessão temporária aberta pelo link de recuperação é encerrada
+  depois de salvar a nova senha.
 
 ## O que é enviado
 

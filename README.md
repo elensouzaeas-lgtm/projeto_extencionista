@@ -74,6 +74,13 @@ confirmação valida o link no Supabase antes de mostrar sucesso, oferece o bot�
 para a Integra** e, se o link estiver inválido ou tiver expirado, permite pedir um novo link
 por e-mail.
 
+Na recuperação de senha, a página de nova senha aceita o redirecionamento padrão do Supabase e
+o link direto com `token_hash`, valida o link antes de mostrar o formulário e só altera a senha
+depois de falar com o Supabase. Ela tem campos de nova senha e confirmação, botão para mostrar
+as senhas, estados de sucesso, link inválido e erro sem detalhes técnicos, e um formulário para
+pedir um novo link quando o anterior expira. Links de recuperação que caiam na página de
+confirmação são encaminhados para a página de nova senha.
+
 Para o administrador do projeto, o painel do Supabase precisa de:
 
 - **Site URL:** `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html`
@@ -81,7 +88,8 @@ Para o administrador do projeto, o painel do Supabase precisa de:
 - **Confirm email** ligado em Authentication → Providers → Email.
 
 O modelo de e-mail pode continuar sendo o padrão do Supabase. Se quiser usar o link direto
-com `token_hash`, o modelo está em [`supabase/README.md`](supabase/README.md).
+com `token_hash` na confirmação ou na recuperação de senha, os modelos estão em
+[`supabase/README.md`](supabase/README.md).
 
 O script `supabase/schema.sql` prepara o banco para os perfis e para a exclusão de conta. Quem
 já usava uma versão anterior precisa rodá-lo de novo no SQL Editor do Supabase; sem isso, o
@@ -135,12 +143,14 @@ dist/            build final e pacotes por navegador
 ## Testes
 
 Os testes ficam em `tests/` e usam Playwright com um site local e um Supabase Auth simulado.
-Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge na extensão, e 17/17 no
-Chromium e 17/17 no Edge na página de confirmação de e-mail. O relatório e as limitações estão
-em [`docs/testes.md`](docs/testes.md).
+Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge na extensão, 17/17 no
+Chromium e 17/17 no Edge na página de confirmação de e-mail, e 25/25 na página de recuperação
+de senha (uma verificação estática e 12 casos em cada navegador). O relatório e as limitações
+estão em [`docs/testes.md`](docs/testes.md).
 
 ```powershell
 python -u tests/e2e_confirmacao.py --navegadores chromium,msedge
+python -u tests/e2e_recuperacao.py --navegadores chromium,msedge
 ```
 
 ## Limitações
@@ -149,10 +159,11 @@ Chrome e Edge foram executados nos testes automatizados; Firefox, Brave, Opera e
 gerados, mas não testados em execução. A leitura em voz alta foi validada com fala simulada; o
 áudio real depende das vozes instaladas no sistema.
 
-A exclusão de conta e a página de confirmação foram validadas contra o Supabase simulado. Para
-funcionar no projeto real, o `supabase/schema.sql` atualizado precisa ser executado no SQL
-Editor e o painel precisa estar configurado com a Site URL, as Redirect URLs e o envio de
-e-mail (SMTP). O ciclo completo de confirmação com um e-mail real ainda não foi validado.
+A exclusão de conta, a confirmação de e-mail e a recuperação de senha foram validadas contra o
+Supabase simulado. Para funcionar no projeto real, o `supabase/schema.sql` atualizado precisa
+ser executado no SQL Editor e o painel precisa estar configurado com a Site URL, as Redirect
+URLs e o envio de e-mail (SMTP). O ciclo completo de confirmação e de recuperação com um e-mail
+real ainda não foi validado.
 
 O gerenciador para Windows 1.1.0 foi testado no Edge 159 e com o Chrome 159 na máquina. Ele
 não é assinado digitalmente. Veja [`gerenciador/README.md`](gerenciador/README.md).
@@ -160,8 +171,9 @@ não é assinado digitalmente. Veja [`gerenciador/README.md`](gerenciador/README
 ## Privacidade
 
 A extensão guarda apenas preferências no navegador e a sessão local. Páginas visitadas,
-histórico e texto lido não são enviados ao Supabase nem a terceiros. A página de confirmação
-não guarda tokens nem e-mail. Veja [`docs/privacidade.md`](docs/privacidade.md).
+histórico e texto lido não são enviados ao Supabase nem a terceiros. As páginas de confirmação
+e de recuperação de senha não guardam tokens nem e-mail. Veja
+[`docs/privacidade.md`](docs/privacidade.md).
 
 ## Créditos
 

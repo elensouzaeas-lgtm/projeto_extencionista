@@ -572,8 +572,9 @@ async def caso_entradas_invalidas(amb: Ambiente):
     verificar("Não foi possível ler este link de confirmação" in await corpo_texto(pagina), "texto de token malformado")
     conferir_url_limpa(pagina, amb.url())
 
-    # Tipos que não são de confirmação de cadastro.
-    for tipo in ("recovery", "invite", "magiclink", "email_change"):
+    # Tipos que não são de confirmação de cadastro (recuperação é encaminhada
+    # para recovery.html e tem casos próprios em tests/e2e_recuperacao.py).
+    for tipo in ("invite", "magiclink", "email_change"):
         await pagina.goto(amb.url(f"?token_hash={TOKEN}&type={tipo}"), wait_until="domcontentloaded")
         await esperar_estado(pagina, "invalido")
         verificar(await titulo_visivel(pagina) == ("titulo-invalido", "Este link não é de confirmação"),
@@ -587,15 +588,6 @@ async def caso_entradas_invalidas(amb: Ambiente):
     await esperar_estado(pagina, "invalido")
     verificar(await titulo_visivel(pagina) == ("titulo-invalido", "Link inválido ou expirado"), "code sozinho deveria ser inválido")
     verificar(await visivel(pagina, "#bloco-reenvio"), "reenvio deveria aparecer para code")
-    conferir_url_limpa(pagina, amb.url())
-
-    # Redirecionamento com access_token de outro tipo (ex.: recuperação de senha).
-    # Navegação nova de verdade: mudar só o # na mesma aba não recarrega a página.
-    await pagina.goto("about:blank")
-    await pagina.goto(amb.url("#access_token=algum-token-qualquer-123&type=recovery"), wait_until="domcontentloaded")
-    await esperar_estado(pagina, "invalido")
-    verificar(await titulo_visivel(pagina) == ("titulo-invalido", "Este link não é de confirmação"),
-              "token de recuperação não deveria ser aceito como confirmação")
     conferir_url_limpa(pagina, amb.url())
 
     verificar(mock.chamadas() == [], f"nenhuma chamada ao Supabase deveria ter sido feita: {mock.chamadas()!r}")

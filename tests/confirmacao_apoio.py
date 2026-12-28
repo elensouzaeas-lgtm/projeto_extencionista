@@ -29,7 +29,12 @@ BOAS_VINDAS = "/gerenciador/boas-vindas.html"
 SUPABASE_ORIGEM = "https://nelyowcijjiiequezkdx.supabase.co"
 CHAVE_PUBLICA = "sb_publishable_f9buShKaCzQQvnQesGjJ5g_RuzmJ0N0"
 PAGINA_PROD = "https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html"
+PAGINA_RECUPERACAO = "/supabase/recovery.html"
+PAGINA_RECUPERACAO_PROD = "https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html"
 TOKEN = "tok_Confirmacao_Teste_0123456789abcdef"
+TOKEN_RECUPERACAO = "tok_Recuperacao_Teste_0123456789abcdef"
+ACCESS_RECUPERACAO = "access-Recuperacao-Teste-0123456789abcdef"
+SENHA_NOVA = "NovaSenha123"
 
 AGORA = lambda: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())  # noqa: E731
 
@@ -89,9 +94,13 @@ class MockSupabase:
     def __init__(self):
         self.usuarios: dict[str, dict] = {}
         self.sessoes: dict[str, str] = {}  # access_token -> email
-        self.tokens: dict[str, list] = {}  # token_hash -> [email, usado]
+        self.tokens: dict[str, list] = {}  # token_hash -> [email, usado, tipo]
+        self.senhas: dict[str, str] = {}  # email -> senha atual
         self.requisicoes: list[dict] = []
-        self.overrides = {"verify": deque(), "user": deque(), "resend": deque(), "logout": deque()}
+        self.overrides = {
+            "verify": deque(), "user": deque(), "resend": deque(), "logout": deque(),
+            "update_user": deque(), "recover": deque(),
+        }
         self.segurar_verify = False
         self.verify_iniciado = asyncio.Event()
         self.liberar_verify = asyncio.Event()
@@ -111,13 +120,23 @@ class MockSupabase:
     def confirmar(self, email: str) -> None:
         self.usuario(email, confirmado=True)
 
-    def adicionar_token(self, token: str, email: str, usado: bool = False) -> None:
-        self.usuario(email, confirmado=usado)
-        self.tokens[token] = [email.strip().lower(), bool(usado)]
+    def adicionar_token(self, token: str, email: str, usado: bool = False, tipo: str = "email") -> None:
+        if tipo != "recovery":
+            self.usuario(email, confirmado=usado)
+        else:
+            self.usuario(email, confirmado=True)
+        self.tokens[token] = [email.strip().lower(), bool(usado), tipo]
 
     def adicionar_sessao(self, access: str, email: str, confirmado: bool = True) -> None:
         self.usuario(email, confirmado=confirmado)
         self.sessoes[access] = email.strip().lower()
+
+    def definir_senha(self, email: str, senha: str) -> None:
+        self.usuario(email)
+        self.senhas[email.strip().lower()] = senha
+
+    def senha_atual(self, email: str) -> str | None:
+        return self.senhas.get(email.strip().lower())
 
     def publico(self, email: str, confirmado: bool | None = None) -> dict:
         u = self.usuarios[email]
@@ -218,10 +237,14 @@ class MockSupabase:
             await self._verify(route, request, corpo)
         elif caminho == "/auth/v1/user" and request.method == "GET":
             await self._user(route, request)
+        elif caminho == "/auth/v1/user" and request.method == "PUT":
+            await self._atualizar_usuario(route, request, corpo)
         elif caminho == "/auth/v1/logout" and request.method == "POST":
             await self._logout(route, request)
         elif caminho == "/auth/v1/resend" and request.method == "POST":
             await self._resend(route, request, corpo)
+        elif caminho == "/auth/v1/recover" and request.method == "POST":
+            await self._recover(route, request, corpo)
         else:
             await self._responder(route, request, 404, {"error": "not_found", "msg": "rota simulada inexistente"})
 
@@ -238,13 +261,16 @@ class MockSupabase:
         token = str(corpo.get("token_hash") or "")
         tipo = str(corpo.get("type") or "")
         item = self.tokens.get(token)
-        if item is None or tipo not in ("email", "signup") or item[1]:
+        tipo_do_token = item[2] if item and len(item) > 2 else "email"
+        tipos_aceitos = ("recovery",) if tipo_do_token == "recovery" else ("email", "signup")
+        if item is None or item[1] or tipo not in tipos_aceitos:
             await self._responder(route, request, 403, {
                 "code": 403, "error_code": "otp_expired", "msg": "Email link is invalid or has expired"})
             return
         email = item[0]
         item[1] = True
-        self.confirmar(email)
+        if tipo_do_token != "recovery":
+            self.confirmar(email)
         access = "access-" + secrets.token_hex(8)
         self.sessoes[access] = email
         await self._responder(route, request, 200, {
@@ -266,6 +292,33 @@ class MockSupabase:
             return
         await self._responder(route, request, 200, self.publico(email))
 
+    async def _atualizar_usuario(self, route, request, corpo) -> None:
+        if not await self._exigir_chave(route, request):
+            return
+        if await self._override(route, request, "update_user", corpo):
+            return
+        token = self._bearer(request)
+        email = self.sessoes.get(token)
+        if not email or email not in self.usuarios:
+            await self._responder(route, request, 401, {
+                "code": 401, "error_code": "bad_jwt",
+                "msg": "invalid JWT: unable to parse or verify signature, token is malformed"})
+            return
+        corpo = corpo if isinstance(corpo, dict) else {}
+        nova = corpo.get("password")
+        if not isinstance(nova, str) or len(nova) < 6:
+            await self._responder(route, request, 422, {
+                "code": 422, "error_code": "weak_password",
+                "msg": "Password should be at least 6 characters."})
+            return
+        if self.senhas.get(email) == nova:
+            await self._responder(route, request, 422, {
+                "code": 422, "error_code": "same_password",
+                "msg": "New password should be different from the old password."})
+            return
+        self.senhas[email] = nova
+        await self._responder(route, request, 200, self.publico(email))
+
     async def _logout(self, route, request) -> None:
         if not await self._exigir_chave(route, request):
             return
@@ -273,6 +326,19 @@ class MockSupabase:
             return
         self.sessoes.pop(self._bearer(request), None)
         await self._responder(route, request, 204, None)
+
+    async def _recover(self, route, request, corpo) -> None:
+        if not await self._exigir_chave(route, request):
+            return
+        if await self._override(route, request, "recover", corpo):
+            return
+        corpo = corpo if isinstance(corpo, dict) else {}
+        email = str(corpo.get("email") or "").strip().lower()
+        if "@" not in email or "." not in email.split("@")[-1]:
+            await self._responder(route, request, 400, {
+                "code": 400, "error_code": "validation_failed", "msg": "Invalid email address"})
+            return
+        await self._responder(route, request, 200, {})
 
     async def _resend(self, route, request, corpo) -> None:
         if not await self._exigir_chave(route, request):
