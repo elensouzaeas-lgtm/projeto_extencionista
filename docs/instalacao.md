@@ -4,26 +4,11 @@ Os pacotes em `dist/packages/` já estão gerados com o Supabase do projeto. Cad
 ser descompactado em uma pasta fixa e carregado como extensão sem compactação. As pastas
 equivalentes ficam em `dist/<navegador>/`.
 
-## Opção no Windows: gerenciador passo a passo
+## Gerenciador passo a passo (código-fonte opcional para Windows)
 
-> **Somente Windows:** O executável `IntegraGerenciador.exe` funciona **apenas no Windows** (não há suporte para **macOS/MacBook** nem **Linux**). Para Mac ou Linux, use a [Instalação manual por navegador](#instalação-manual-por-navegador) logo abaixo.
+> **Somente Windows:** O código-fonte em [`gerenciador/`](../gerenciador/) funciona **apenas no Windows** (sem suporte para **macOS/MacBook** nem **Linux**). O `.exe` pré-compilado não é incluído no repositório porque executáveis sem assinatura digital paga disparam falsos positivos no Windows Defender/navegadores.
 
-O gerenciador extrai a extensão para `%LOCALAPPDATA%\Integra\Extensao`, cria o atalho
-**Integra** na área de trabalho e mostra na tela o passo a passo manual de instalação para
-cada navegador escolhido (Edge, Chrome, Brave, Opera, Firefox e Safari).
-
-1. Baixe [`gerenciador/IntegraGerenciador.exe`](../gerenciador/IntegraGerenciador.exe) e dê
-   dois cliques.
-2. Se aparecer o aviso azul do Windows, clique em **Mais informações** e depois em
-   **Executar assim mesmo**.
-3. Na janela da Integra, marque os navegadores desejados e clique em **Instalar e ver passo a
-   passo**.
-4. Siga as instruções na tela (use **Voltar** para retornar à lista de navegadores).
-
-O gerenciador não mexe nas configurações dos navegadores que a pessoa já usa e não pede senha
-de administrador. Funciona no Windows 10 e 11 e não é assinado digitalmente. Para desfazer,
-clique em **Remover a Integra** na janela do gerenciador. Mais detalhes em
-[`gerenciador/README.md`](../gerenciador/README.md).
+Para compilar localmente no Windows (`powershell -ExecutionPolicy Bypass -File gerenciador\compilar.ps1`) e usar o gerenciador passo a passo, consulte [`gerenciador/README.md`](../gerenciador/README.md).
 
 ## Instalação manual por navegador
 
