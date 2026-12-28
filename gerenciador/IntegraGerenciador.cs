@@ -303,7 +303,7 @@ namespace IntegraGerenciador
     internal static class Navegadores
     {
         // A ordem também é a ordem de preferência para o atalho Integra.
-        private static readonly string[] Ids = new string[] { "edge", "chrome", "brave", "opera", "firefox" };
+        private static readonly string[] Ids = new string[] { "edge", "chrome", "brave", "opera", "firefox", "safari" };
 
         public static bool IdConhecido(string id)
         {
@@ -354,7 +354,7 @@ namespace IntegraGerenciador
                 n.UrlExtensoes = "opera://extensions/";
                 n.UrlDownload = "https://www.opera.com/download";
             }
-            else
+            else if (n.Id == "firefox")
             {
                 n.Nome = "Mozilla Firefox";
                 n.NomeCaixa = "Mozilla Firefox";
@@ -362,6 +362,15 @@ namespace IntegraGerenciador
                 n.ModoTexto = "passo a passo manual";
                 n.UrlExtensoes = "about:debugging#/runtime/this-firefox";
                 n.UrlDownload = "https://www.mozilla.org/firefox/new/";
+            }
+            else
+            {
+                n.Nome = "Safari";
+                n.NomeCaixa = "Safari";
+                n.Automatico = false;
+                n.ModoTexto = "somente Mac/iPhone (passo a passo)";
+                n.UrlExtensoes = "";
+                n.UrlDownload = "https://www.apple.com/safari/";
             }
             return n;
         }
@@ -405,12 +414,17 @@ namespace IntegraGerenciador
                 candidatos.Add(Combinar(pf, @"Opera\launcher.exe"));
                 registro = "opera.exe";
             }
-            else
+            else if (id == "firefox")
             {
                 candidatos.Add(Combinar(pf, @"Mozilla Firefox\firefox.exe"));
                 candidatos.Add(Combinar(pf86, @"Mozilla Firefox\firefox.exe"));
                 candidatos.Add(Combinar(local, @"Mozilla Firefox\firefox.exe"));
                 registro = "firefox.exe";
+            }
+            else
+            {
+                // Safari não tem versão atual para Windows (apenas macOS/iOS).
+                return null;
             }
 
             for (int i = 0; i < candidatos.Count; i++)
@@ -480,10 +494,14 @@ namespace IntegraGerenciador
             List<NavegadorInfo> lista = new List<NavegadorInfo>();
             for (int i = 0; i < Ids.Length; i++)
             {
-                string caminho = EncontrarExe(Ids[i]);
-                if (string.IsNullOrEmpty(caminho)) continue;
-                NavegadorInfo n = Modelo(Ids[i]);
+                string id = Ids[i];
+                string caminho = EncontrarExe(id);
+                NavegadorInfo n = Modelo(id);
                 n.CaminhoExe = caminho;
+                if (string.IsNullOrEmpty(caminho) && id != "safari")
+                {
+                    n.ModoTexto = "passo a passo manual (não instalado neste PC)";
+                }
                 lista.Add(n);
             }
             return lista;
@@ -571,16 +589,15 @@ namespace IntegraGerenciador
             return valor == "1" || string.Equals(valor, "true", StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>Seleção padrão quando ainda não há nada salvo: Edge; se não houver, o primeiro encontrado.</summary>
         public static List<NavegadorInfo> SelecaoPadrao(List<NavegadorInfo> detectados)
         {
             List<NavegadorInfo> escolhidos = new List<NavegadorInfo>();
             if (detectados == null || detectados.Count == 0) return escolhidos;
             NavegadorInfo edge = Navegadores.PorId(detectados, "edge");
-            if (edge != null) { escolhidos.Add(edge); return escolhidos; }
+            if (edge != null && !string.IsNullOrEmpty(edge.CaminhoExe)) { escolhidos.Add(edge); return escolhidos; }
             for (int i = 0; i < detectados.Count; i++)
             {
-                if (detectados[i].Automatico) { escolhidos.Add(detectados[i]); return escolhidos; }
+                if (!string.IsNullOrEmpty(detectados[i].CaminhoExe)) { escolhidos.Add(detectados[i]); return escolhidos; }
             }
             escolhidos.Add(detectados[0]);
             return escolhidos;
@@ -1122,7 +1139,8 @@ namespace IntegraGerenciador
             rodape.Controls.Add(pasta);
 
             Button abrir = new Button();
-            abrir.Text = "Abrir o " + nav.Nome;
+            bool instaladoNoPc = !string.IsNullOrEmpty(nav.CaminhoExe);
+            abrir.Text = instaladoNoPc ? ("Abrir o " + nav.Nome) : ("Baixar o " + nav.Nome);
             abrir.Size = new Size(300, 54);
             abrir.Margin = new Padding(10, 0, 0, 0);
             abrir.FlatStyle = FlatStyle.Flat;
@@ -1133,7 +1151,12 @@ namespace IntegraGerenciador
             abrir.Font = new Font("Segoe UI", 15F, FontStyle.Bold, GraphicsUnit.Point);
             abrir.Cursor = Cursors.Hand;
             abrir.UseVisualStyleBackColor = false;
-            abrir.Click += delegate { Fluxo.AbrirPaginaExtensoes(navegador); };
+            abrir.Visible = (nav.Id != "safari");
+            abrir.Click += delegate
+            {
+                if (!string.IsNullOrEmpty(navegador.CaminhoExe)) Fluxo.AbrirPaginaExtensoes(navegador);
+                else Fluxo.AbrirSite(navegador.UrlDownload);
+            };
             rodape.Controls.Add(abrir);
 
             raiz.Controls.Add(topo, 0, 0);
@@ -1148,10 +1171,33 @@ namespace IntegraGerenciador
         private static string MontarTexto(NavegadorInfo nav, bool falhouAutomatico)
         {
             StringBuilder sb = new StringBuilder();
+            if (nav.Id == "safari")
+            {
+                sb.Append("O Safari funciona apenas em computadores Mac (macOS) e iPhone/iPad — não existe versão atual do Safari para Windows.\r\n\r\n");
+                sb.Append("1. Gere o pacote no Mac com o Xcode\r\n");
+                sb.Append("No Mac, com o Xcode instalado, rode os comandos do repositório:\r\n");
+                sb.Append("python3 scripts/build.py --apenas safari --sem-zip\r\n");
+                sb.Append("./scripts/build-safari.sh\r\n\r\n");
+                sb.Append("2. Compile e rode o projeto no Xcode\r\n");
+                sb.Append("Abra o projeto .xcodeproj gerado em dist/safari-xcode, selecione seu time em Signing & Capabilities (ou Sign to Run Locally) e clique em Run.\r\n\r\n");
+                sb.Append("3. Ative a extensão no Safari\r\n");
+                sb.Append("Abra o Safari, vá em Safari > Ajustes > Extensões e marque a caixa “Integra — Tecnologia que inclui.”.\r\n\r\n");
+                sb.Append("4. Fixe e use o botão\r\n");
+                sb.Append("O ícone da Integra aparece na barra superior do Safari. Clique nele para entrar na sua conta.\r\n");
+                return sb.ToString();
+            }
+
             sb.Append("Siga estes passos manuais no " + nav.Nome + " para instalar a extensão Integra.\r\n\r\n");
 
             sb.Append("1. Abra o " + nav.Nome + " nas extensões\r\n");
-            sb.Append("Clique no botão “Abrir o " + nav.Nome + "” abaixo. Se a página não abrir, abra o " + nav.Nome + " normalmente, digite " + nav.UrlExtensoes + " na barra de endereços e aperte Enter.\r\n\r\n");
+            if (string.IsNullOrEmpty(nav.CaminhoExe))
+            {
+                sb.Append("O " + nav.Nome + " não foi encontrado neste computador. Se você usa outro aparelho com ele instalado (ou após baixar pelo botão abaixo), abra o " + nav.Nome + ", digite " + nav.UrlExtensoes + " na barra de endereços e aperte Enter.\r\n\r\n");
+            }
+            else
+            {
+                sb.Append("Clique no botão “Abrir o " + nav.Nome + "” abaixo. Se a página não abrir, abra o " + nav.Nome + " normalmente, digite " + nav.UrlExtensoes + " na barra de endereços e aperte Enter.\r\n\r\n");
+            }
 
             if (nav.Id == "firefox")
             {
@@ -1307,7 +1353,7 @@ namespace IntegraGerenciador
             painel.Controls.Add(lblDetalhe, 0, 1);
 
             Label lblListaTitulo = new Label();
-            lblListaTitulo.Text = "Navegadores encontrados neste computador";
+            lblListaTitulo.Text = "Navegadores disponíveis (passo a passo manual)";
             lblListaTitulo.AutoSize = true;
             lblListaTitulo.Dock = DockStyle.Fill;
             lblListaTitulo.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point);
@@ -1407,7 +1453,7 @@ namespace IntegraGerenciador
             lblInfo.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point);
             lblInfo.ForeColor = Cores.Suave;
             lblInfo.Margin = new Padding(0, 0, 12, 0);
-            lblInfo.Text = "Funciona com Edge, Chrome, Brave, Opera e Firefox. Os dados da Integra ficam guardados só neste computador.";
+            lblInfo.Text = "Funciona com Edge, Chrome, Brave, Opera, Firefox e Safari (Mac). Os dados da Integra ficam guardados só neste computador.";
             rodape.Controls.Add(lblInfo, 0, 0);
 
             btnRemover = new Button();
