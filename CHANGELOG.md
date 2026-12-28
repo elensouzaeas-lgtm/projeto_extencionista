@@ -86,6 +86,26 @@ Versão com a marca nova e exclusão de conta pelo próprio popup.
 - Pacotes renomeados para `integra-2.1.0-<navegador>.zip`.
 - Testes: 45/45 casos no Chromium e 45/45 no Edge em 27/12/2026.
 
+## Gerenciador para Windows 1.1.1 — 28/12/2026
+
+O gerenciador ganha um atalho do menu Iniciar, "Integra - instalar em outro navegador", que
+abre a janela do gerenciador sem argumentos para marcar um navegador novo depois da primeira
+instalação, sem reabrir o navegador que já estava pronto.
+
+- Novo atalho no menu Iniciar: "Integra - instalar em outro navegador" (sem o --abrir), para
+  instalar a Integra em outro navegador depois da primeira instalação; removido junto com o
+  gerenciador.
+- O passo a passo de um navegador novo não é mais coberto pelo navegador automático antigo:
+  navegadores automáticos marcados pela primeira vez abrem depois dos guias; quando não há nada
+  novo para instalar, navegadores manuais abrem no perfil normal (o Firefox ainda mostra o passo
+  a passo para recarregar o complemento temporário).
+- O texto do botão principal muda conforme a escolha: "Abrir a Integra" quando já está instalada
+  e não há navegador novo marcado; "Instalar e abrir a Integra" quando há um navegador novo.
+- A página de boas-vindas explica como abrir o gerenciador para instalar em outro navegador.
+- Testes: 63/63 verificações com navegadores simulados (instalação nova, adicionar navegador,
+  atalhos, abertura pelo atalho e remoção). A extensão continua na versão 2.1.0. O executável
+  não é assinado digitalmente.
+
 ## Gerenciador para Windows 1.1.0 — 27/12/2026
 
 O gerenciador passou a encontrar os navegadores instalados e deixar a pessoa escolher em quais

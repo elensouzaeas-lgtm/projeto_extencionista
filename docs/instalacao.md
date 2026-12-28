@@ -11,7 +11,7 @@ sem precisar entrar na página de extensões. Nos outros navegadores instalados,
 passo a passo na tela.
 
 1. Baixe o
-   [`IntegraGerenciador.exe`](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.0/IntegraGerenciador.exe)
+   [`IntegraGerenciador.exe`](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.1/IntegraGerenciador.exe)
    e dê dois cliques.
 2. Se aparecer o aviso azul do Windows, clique em **Mais informações** e depois em
    **Executar assim mesmo**.
@@ -21,8 +21,12 @@ passo a passo na tela.
 
 O gerenciador guarda a extensão em `%LOCALAPPDATA%\Integra`, usa um perfil separado só para a
 Integra em cada navegador que aceita instalação automática e cria o atalho **Integra** na área
-de trabalho e no menu Iniciar. Para desfazer, abra o gerenciador e clique em **Remover a
-Integra**.
+de trabalho e no menu Iniciar. Ele também cria, no menu Iniciar, o atalho **Integra - instalar
+em outro navegador**: abra-o para marcar um navegador novo e seguir o passo a passo dele sem
+reabrir o navegador que já estava pronto. O atalho **Integra** da área de trabalho abre a
+Integra no navegador automático principal marcado; se só houver navegadores manuais, abre o
+navegador manual principal (no Firefox, mostra o passo a passo para recarregar o complemento
+temporário). Para desfazer, abra o gerenciador e clique em **Remover a Integra**.
 
 | Navegador | O que o gerenciador faz |
 | --- | --- |

@@ -13,7 +13,7 @@ Eles também ficam disponíveis na página de
 ## Usar sem complicação no Windows
 
 Para quem só quer usar a Integra, sem instalar nada à mão, baixe o gerenciador:
-[**IntegraGerenciador.exe**](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.0/IntegraGerenciador.exe)
+[**IntegraGerenciador.exe**](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.1/IntegraGerenciador.exe)
 
 1. Baixe o arquivo e dê dois cliques.
 2. Se o Windows mostrar o aviso azul "O Windows protegeu o computador", clique em
@@ -25,7 +25,8 @@ Para quem só quer usar a Integra, sem instalar nada à mão, baixe o gerenciado
 
 O gerenciador usa um perfil separado para cada navegador que aceita instalação automática e
 cria o atalho **Integra** na área de trabalho. Nos navegadores que não aceitam esse tipo de
-instalação, mostra um passo a passo na tela. Detalhes em
+instalação, mostra um passo a passo na tela. Para instalar em outro navegador depois, abra
+**Integra - instalar em outro navegador** no menu Iniciar. Detalhes em
 [`gerenciador/README.md`](gerenciador/README.md).
 
 ## Recursos
@@ -147,9 +148,10 @@ dist/            build final e pacotes por navegador
 Os testes ficam em `tests/` e usam Playwright com um site local e um Supabase Auth simulado.
 Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge na suíte completa da
 extensão (27/12/2026) e 8/8 casos novos ou ajustados de cadastro e exclusão em cada navegador
-(28/12/2026), 17/17 no Chromium e 17/17 no Edge na página de confirmação de e-mail, e 25/25 na
-página de recuperação de senha (uma verificação estática e 12 casos em cada navegador). O
-relatório e as limitações estão em [`docs/testes.md`](docs/testes.md).
+(28/12/2026), 17/17 no Chromium e 17/17 no Edge na página de confirmação de e-mail, 25/25 na
+página de recuperação de senha (uma verificação estática e 12 casos em cada navegador) e 63/63
+verificações do gerenciador 1.1.1 com navegadores simulados (28/12/2026). O relatório e as
+limitações estão em [`docs/testes.md`](docs/testes.md).
 
 ```powershell
 python -u tests/e2e_confirmacao.py --navegadores chromium,msedge
@@ -168,8 +170,10 @@ ser executado no SQL Editor e o painel precisa estar configurado com a Site URL,
 URLs e o envio de e-mail (SMTP). O ciclo completo de confirmação e de recuperação com um e-mail
 real ainda não foi validado.
 
-O gerenciador para Windows 1.1.0 foi testado no Edge 159 e com o Chrome 159 na máquina. Ele
-não é assinado digitalmente. Veja [`gerenciador/README.md`](gerenciador/README.md).
+O gerenciador para Windows 1.1.1 foi testado no Windows com navegadores simulados (instalação
+nova, adicionar outro navegador, atalhos, abertura e remoção). A instalação real no Edge 159 e
+a carga manual no Chrome 159 foram validadas na versão 1.1.0. Ele não é assinado digitalmente.
+Veja [`gerenciador/README.md`](gerenciador/README.md).
 
 ## Privacidade
 

@@ -5,7 +5,7 @@ telas de desenvolvedor do navegador. Tem letras grandes, poucos botões e cada p
 em português simples.
 
 Baixe o arquivo pronto na Release:
-[IntegraGerenciador.exe](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.0/IntegraGerenciador.exe)
+[IntegraGerenciador.exe](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.1/IntegraGerenciador.exe)
 
 ## Como usar
 
@@ -22,6 +22,18 @@ Baixe o arquivo pronto na Release:
 Depois da primeira vez, basta dar dois cliques no atalho **Integra** da área de trabalho ou do
 menu Iniciar. O gerenciador não pede senha de administrador e não altera os perfis normais dos
 navegadores.
+
+### Usar em outro navegador depois
+
+No menu Iniciar, abra **Integra - instalar em outro navegador**. A janela do gerenciador abre
+com os navegadores marcados antes; marque o navegador novo (o botão muda para **Instalar e
+abrir a Integra**) e siga o passo a passo que aparecer. Só o navegador novo é preparado; o
+navegador que já estava pronto não é reaberto por cima do passo a passo.
+
+O atalho **Integra** da área de trabalho não abre a lista: ele inicia a Integra direto no
+navegador automático principal marcado (Edge, Brave ou Opera). Se só houver navegadores
+manuais marcados, ele abre o navegador manual principal (Chrome, Brave ou Opera) no perfil
+normal; quando só há Firefox, mostra o passo a passo para recarregar o complemento temporário.
 
 ## Navegadores
 
@@ -45,8 +57,11 @@ não foram testados em execução; por isso a instalação automática aparece c
 - Cria um perfil separado para cada navegador escolhido que aceita instalação automática, com
   o nome **Integra**.
 - Cria o atalho `Integra` na área de trabalho e no menu Iniciar. O atalho abre o navegador
-  automático principal marcado; se só houver navegadores manuais marcados, mostra o passo a
-  passo.
+  automático principal marcado; se só houver navegadores manuais marcados, abre o navegador
+  manual principal no perfil normal (no Firefox, mostra o passo a passo para recarregar o
+  complemento temporário).
+- Cria o atalho **Integra - instalar em outro navegador** no menu Iniciar. Ele abre a janela do
+  gerenciador para marcar um navegador novo sem reabrir o que já estava instalado.
 - Guarda a escolha dos navegadores em `%LOCALAPPDATA%\Integra\selecao.txt`.
 - Abre a página de boas-vindas publicada no GitHub Pages.
 - O botão **Remover a Integra** apaga atalhos, extensão copiada, seleção e perfis separados
