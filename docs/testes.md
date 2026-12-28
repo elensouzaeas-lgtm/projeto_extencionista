@@ -226,6 +226,9 @@ Execução em 27/12/2026 com `python -u tests/e2e_confirmacao.py --navegadores c
 | Chromium (Playwright 1.66.1, `channel="chromium"`) | Chromium empacotado com o Playwright | 1 estática + 16 casos | **17/17** |
 | Microsoft Edge (`channel="msedge"`) | Edge 159.0.4402.78 (Windows) | 1 estática + 16 casos | **17/17** |
 
+Na execução combinada final (`--navegadores chromium,msedge`), o resumo foi **33/33** (1
+verificação estática + 16 casos em cada navegador), sem falhas.
+
 - Nenhum caso produziu erro de JavaScript inesperado. Falhas de rede provocadas de propósito
   nos casos de erro não contam como erro de JavaScript.
 - As capturas de tela (desktop 1280×900, celular 390×844 com escala 2 e tela de 320 px) foram
@@ -234,11 +237,14 @@ Execução em 27/12/2026 com `python -u tests/e2e_confirmacao.py --navegadores c
   fragmento inválido, celular e 320 px.
 - A página publicada em
   `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html` foi
-  aberta no Edge e no Chromium com o link `?token_hash=...&type=email` contendo um token falso:
-  o Supabase real respondeu `403 otp_expired` e a página mostrou "Link inválido ou expirado",
-  com o formulário de novo link, sem erros no console. A URL ficou limpa. Esse teste cobre
-  CORS, CSP e o estado de link inválido contra o servidor real; os demais estados só foram
-  testados contra o Supabase simulado.
+  aberta no Edge e no Chromium. Sem link, mostrou "Link de confirmação não encontrado". Com o
+  link `?token_hash=...&type=email` contendo um token falso, o Supabase real respondeu
+  `403 otp_expired` e a página mostrou "Link inválido ou expirado", com o formulário de novo
+  link. A URL ficou limpa e não houve erro de JavaScript; o navegador registra só o 403
+  esperado da requisição ao Supabase. Com `#error=access_denied&error_code=otp_expired` no
+  celular (390 px), mostrou o mesmo estado sem rolagem horizontal. Esse teste cobre CORS, CSP
+  e o estado de link inválido contra o servidor real; os demais estados só foram testados
+  contra o Supabase simulado.
 
 ## Limitações e o que não foi validado
 
