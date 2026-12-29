@@ -22,13 +22,17 @@ de novo.
   verificados com o Defender atualizado, sem detecções.
 - Página nova `gerenciador/como-instalar.html`, publicada no GitHub Pages em
   `https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html`:
-  a pessoa escolhe o navegador, vê o passo a passo manual, baixa só o `.zip` e usa **Voltar aos
-  navegadores** para trocar de navegador. Não precisa baixar `.exe`.
+  a pessoa escolhe primeiro o sistema (**Windows**, **macOS (Mac)** ou **Linux**), depois o
+  navegador, vê o passo a passo manual com a descompactação certa de cada sistema, baixa só o
+  `.zip` e usa **Voltar aos navegadores** para trocar de navegador. A página avisa em destaque
+  que o `.exe` do gerenciador só funciona no Windows e não oferece `.exe` no Mac nem no Linux;
+  no Mac, quem usa o Safari encontra o link para o passo a passo com Xcode na documentação.
 - `gerenciador/boas-vindas.html` atualizada para o fluxo manual, com link para a página nova, e
   documentação revisada (`README.md`, `docs/instalacao.md`, `gerenciador/README.md`,
   `gerenciador/LEIA-ME.txt` e `docs/testes.md`).
 - Testes em 28/12/2026: 150/150 verificações do gerenciador 1.2.0 com navegadores simulados;
-  101/101 verificações da página Como instalar a Integra no Chromium (computador e celular).
+  615/615 verificações da página Como instalar a Integra no Chromium (computador e celular, com
+  os três sistemas e os quinze tutoriais).
 - Release nova do gerenciador (`gerenciador-v1.2.0`, com `IntegraGerenciador.exe` e
   `IntegraGerenciador-1.2.0.zip`); a Release `v2.1.0` recebeu os pacotes limpos e as Releases
   antigas com arquivos marcados pelo Defender foram removidas.

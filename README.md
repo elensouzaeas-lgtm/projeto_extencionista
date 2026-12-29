@@ -14,9 +14,11 @@ Eles também ficam disponíveis na página de
 
 A forma mais simples e sem avisos de antivírus é abrir a página
 [**Como instalar a Integra**](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html):
-escolha o navegador que você usa e siga o passo a passo na tela. A página baixa só o `.zip` da
-extensão, não precisa de executável e tem o botão **Voltar aos navegadores** para ver as
-instruções de outro navegador.
+escolha o sistema do seu computador (**Windows**, **macOS (Mac)** ou **Linux**), depois o
+navegador, e siga o passo a passo na tela. A página baixa só o `.zip` da extensão, não precisa
+de executável e tem o botão **Voltar aos navegadores** para ver as instruções de outro
+navegador. O `.exe` do gerenciador só funciona no Windows; no Mac e no Linux, use apenas o
+`.zip`.
 
 ## Usar no Windows com o gerenciador (opcional)
 
@@ -163,9 +165,9 @@ Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge na suí
 extensão (27/12/2026) e 8/8 casos novos ou ajustados de cadastro e exclusão em cada navegador
 (28/12/2026), 17/17 no Chromium e 17/17 no Edge na página de confirmação de e-mail, 25/25 na
 página de recuperação de senha (uma verificação estática e 12 casos em cada navegador), 150/150
-verificações do gerenciador 1.2.0 com navegadores simulados e 101/101 verificações da página
-Como instalar a Integra no Chromium (computador e celular) (28/12/2026). O relatório e as
-limitações estão em [`docs/testes.md`](docs/testes.md).
+verificações do gerenciador 1.2.0 com navegadores simulados e 615/615 verificações da página
+Como instalar a Integra no Chromium (computador e celular, com os três sistemas e os quinze
+tutoriais) (28/12/2026). O relatório e as limitações estão em [`docs/testes.md`](docs/testes.md).
 
 ```powershell
 python -u tests/e2e_confirmacao.py --navegadores chromium,msedge
@@ -188,8 +190,9 @@ real ainda não foi validado.
 O gerenciador para Windows 1.2.0 foi testado no Windows com navegadores simulados (tela inicial,
 guias manuais, botão **Voltar aos navegadores**, atalhos, `--abrir` e remoção) e não instala nada
 sozinho. A página **Como instalar a Integra** foi testada no Chromium em tela de computador e de
-celular. O carregamento manual no Edge 159 e no Chrome 159 foi validado na versão 1.1.0. O
-executável não é assinado digitalmente. Veja [`gerenciador/README.md`](gerenciador/README.md).
+celular; os passo a passos de Mac e Linux não foram executados nesses sistemas. O carregamento
+manual no Edge 159 e no Chrome 159 foi validado na versão 1.1.0. O executável não é assinado
+digitalmente. Veja [`gerenciador/README.md`](gerenciador/README.md).
 
 ## Privacidade
 

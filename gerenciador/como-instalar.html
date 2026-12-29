@@ -48,12 +48,20 @@
       font-size: 34px;
       line-height: 1.25;
     }
-    .intro { margin: 0 0 28px; color: var(--suave); }
+    .intro { margin: 0 0 24px; color: var(--suave); }
+    .intro strong { color: var(--navy); }
+    .pergunta {
+      margin: 0 0 14px;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
     .opcoes {
       display: grid;
       gap: 16px;
       margin-bottom: 26px;
     }
+    .caixa + .opcoes { margin-top: 24px; }
     .opcao {
       display: flex;
       align-items: center;
@@ -123,7 +131,8 @@
       padding: 2px 7px;
       font-family: Consolas, "Courier New", monospace;
       font-size: 0.9em;
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     .baixar {
       display: inline-block;
@@ -168,16 +177,29 @@
       padding: 20px 24px;
       margin-top: 24px;
     }
+    .caixa.antes { margin-top: 0; margin-bottom: 24px; }
+    .sistema .caixa { margin: 0 0 24px; }
+    .caixa .titulo {
+      display: block;
+      font-size: 24px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
     .caixa strong { color: var(--navy); }
+    .caixa p { margin: 0 0 10px; }
+    .caixa p:last-child { margin-bottom: 0; }
     .caixa.verde { border-left-color: var(--verde); }
+    .tutorial .caixa + .voltar { margin-top: 24px; }
+    .nota { font-size: 18px; color: var(--suave); }
     .rodape {
       margin-top: 30px;
       font-size: 17px;
       color: var(--suave);
     }
     a { color: var(--verde); }
+    .sistema { padding-top: 4px; }
     .tutorial { padding-top: 4px; }
-    .tutorial:focus { outline: none; }
+    .sistema:focus, .tutorial:focus { outline: none; }
     @media (max-width: 620px) {
       body { font-size: 19px; }
       .topo h1 { font-size: 34px; }
@@ -185,12 +207,15 @@
       .topo img { width: 70px; height: 70px; }
       main { padding: 26px 16px 44px; }
       h2 { font-size: 28px; }
+      .pergunta { font-size: 22px; }
       .opcao { font-size: 22px; flex-direction: column; align-items: flex-start; min-height: 84px; }
       .passos li { padding: 18px 16px; gap: 14px; }
       .num { width: 44px; height: 44px; font-size: 24px; }
       .passos li > div > strong { font-size: 22px; }
       .icone-integra { width: 36px; height: 36px; }
       .voltar { font-size: 21px; }
+      .caixa { padding: 18px 16px; }
+      .caixa .titulo { font-size: 21px; }
     }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; scroll-behavior: auto !important; }
@@ -210,8 +235,37 @@
 
   <main>
     <section id="inicio" aria-labelledby="titulo-inicio">
-      <h2 id="titulo-inicio">Como instalar a Integra no seu navegador</h2>
-      <p class="intro">A Integra não instala nada sozinha. Escolha o navegador que você usa para ver o passo a passo. Você pode voltar a esta página para ver outro navegador.</p>
+      <h2 id="titulo-inicio">Como instalar a Integra</h2>
+      <p class="intro">A Integra funciona no <strong>Windows</strong>, no <strong>macOS (Mac)</strong> e no <strong>Linux</strong>. Escolha o sistema do seu computador para ver o passo a passo e baixar só o <code>.zip</code> do navegador. Nada é instalado sozinho.</p>
+
+      <div class="caixa antes">
+        <strong class="titulo">O arquivo .exe só funciona no Windows.</strong>
+        O programa <strong>IntegraGerenciador.exe</strong> só abre no Windows. No Mac e no Linux, use apenas o <strong>.zip</strong> do navegador.
+      </div>
+
+      <p class="pergunta">Qual é o sistema do seu computador?</p>
+      <div class="opcoes">
+        <button type="button" class="opcao" data-escolher="windows">
+          <span class="nome">Windows</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-escolher="macos">
+          <span class="nome">macOS (Mac)</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-escolher="linux">
+          <span class="nome">Linux</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+      </div>
+
+      <p class="rodape">Integra — Tecnologia que inclui. Escolha o sistema e depois o navegador; você pode voltar e trocar quando quiser.</p>
+    </section>
+
+    <!-- Windows: navegadores e gerenciador opcional -->
+    <section class="sistema" id="sistema-windows" hidden tabindex="-1" aria-labelledby="titulo-windows">
+      <h2 id="titulo-windows">Instalar no Windows</h2>
+      <p class="intro">Escolha o navegador que você usa no Windows. O download é só do <code>.zip</code> da Integra; nada é instalado sozinho.</p>
 
       <div class="opcoes">
         <button type="button" class="opcao" data-nav="edge">
@@ -236,30 +290,109 @@
         </button>
       </div>
 
-      <div class="caixa">
-        <strong>Você não precisa baixar nenhum programa.</strong>
-        O download é só da pasta da Integra para o seu navegador. Se o Windows ou o antivírus avisarem sobre um arquivo .exe, você não precisa dele para instalar por aqui.
+      <div class="caixa verde" id="caixa-gerenciador">
+        <strong class="titulo">Gerenciador Integra (.exe) — opcional e só para Windows</strong>
+        <p>Se você prefere um programa que mostra o passo a passo em uma janela, baixe o Gerenciador Integra. Ele é opcional, não instala nada sozinho e <strong>só funciona no Windows</strong>.</p>
+        <p><a class="baixar" href="https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.2.0/IntegraGerenciador.exe" download>Baixar o Gerenciador Integra (.exe)</a></p>
+        <p class="nota">No Mac e no Linux, este arquivo não abre. Use o <code>.zip</code> do navegador no passo a passo acima.</p>
       </div>
 
-      <div class="caixa verde">
-        <strong>Está no MacBook (Safari)?</strong>
-        Veja o passo a passo do Safari na <a href="https://github.com/elensouzaeas-lgtm/projeto_extencionista/blob/main/docs/instalacao.md#safari-macos">documentação de instalação</a>.
-      </div>
-
-      <p class="rodape">Integra — Tecnologia que inclui. Os dados da Integra ficam guardados só neste computador.</p>
+      <button type="button" class="voltar" data-voltar-inicio>Voltar ao início</button>
+      <p class="rodape">Integra — Tecnologia que inclui.</p>
     </section>
 
-    <!-- ============================ EDGE ============================ -->
+    <!-- macOS: navegadores e aviso do Safari -->
+    <section class="sistema" id="sistema-macos" hidden tabindex="-1" aria-labelledby="titulo-macos">
+      <h2 id="titulo-macos">Instalar no Mac (macOS)</h2>
+      <p class="intro">Escolha o navegador que você usa no Mac. O download é só do <code>.zip</code> da Integra; nada é instalado sozinho.</p>
+
+      <div class="caixa antes">
+        <strong class="titulo">No Mac, não use arquivo .exe.</strong>
+        O <strong>IntegraGerenciador.exe</strong> só funciona no Windows. Aqui a instalação é feita com o <strong>.zip</strong> do navegador.
+      </div>
+
+      <div class="opcoes">
+        <button type="button" class="opcao" data-nav="edge">
+          <span class="nome">Microsoft Edge</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-nav="chrome">
+          <span class="nome">Google Chrome</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-nav="brave">
+          <span class="nome">Brave</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-nav="opera">
+          <span class="nome">Opera</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-nav="firefox">
+          <span class="nome">Mozilla Firefox</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+      </div>
+
+      <div class="caixa verde" id="caixa-safari">
+        <strong class="titulo">Usa o Safari?</strong>
+        O Safari não aceita carregar a pasta da Integra diretamente: é preciso converter o pacote no Xcode. Veja o <a href="https://github.com/elensouzaeas-lgtm/projeto_extencionista/blob/main/docs/instalacao.md#safari-macos--xcode">passo a passo do Safari na documentação</a>.
+      </div>
+
+      <button type="button" class="voltar" data-voltar-inicio>Voltar ao início</button>
+      <p class="rodape">Integra — Tecnologia que inclui.</p>
+    </section>
+
+    <!-- Linux: navegadores e aviso do .exe -->
+    <section class="sistema" id="sistema-linux" hidden tabindex="-1" aria-labelledby="titulo-linux">
+      <h2 id="titulo-linux">Instalar no Linux</h2>
+      <p class="intro">Escolha o navegador que você usa no Linux. O download é só do <code>.zip</code> da Integra; nada é instalado sozinho.</p>
+
+      <div class="caixa antes">
+        <strong class="titulo">No Linux, não use arquivo .exe.</strong>
+        O <strong>IntegraGerenciador.exe</strong> só funciona no Windows. Aqui a instalação é feita com o <strong>.zip</strong> do navegador.
+      </div>
+
+      <div class="opcoes">
+        <button type="button" class="opcao" data-nav="edge">
+          <span class="nome">Microsoft Edge</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-nav="chrome">
+          <span class="nome">Google Chrome</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-nav="brave">
+          <span class="nome">Brave</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-nav="opera">
+          <span class="nome">Opera</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+        <button type="button" class="opcao" data-nav="firefox">
+          <span class="nome">Mozilla Firefox</span>
+          <span class="acao">Ver passo a passo</span>
+        </button>
+      </div>
+
+      <button type="button" class="voltar" data-voltar-inicio>Voltar ao início</button>
+      <p class="rodape">Integra — Tecnologia que inclui.</p>
+    </section>
+
+    <!-- Tutorial do Microsoft Edge -->
     <section class="tutorial" id="tutorial-edge" hidden tabindex="-1" aria-labelledby="titulo-edge">
       <h2 id="titulo-edge">Instalar no Microsoft Edge</h2>
-      <p class="intro">Siga os passos abaixo. Você faz isso uma vez só.</p>
+      <p class="intro">Passo a passo para o <strong data-nome-sistema>Windows</strong>. Você faz isso uma vez só.</p>
       <ol class="passos">
         <li>
           <span class="num">1</span>
           <div>
             <strong>Baixe e extraia a Integra</strong>
             <p><a class="baixar" href="https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-edge.zip" download>Baixar a Integra para Edge (.zip)</a></p>
-            <p>O arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo e escolha <strong>Extrair tudo...</strong> e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="windows"><strong>No Windows:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo <code>.zip</code> e escolha <strong>Extrair tudo...</strong> (no Windows 11, pode estar em <strong>Mostrar mais opções</strong>) e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="macos"><strong>No Mac:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Dê dois cliques no arquivo <code>.zip</code> para descompactar. O Mac cria uma pasta com o nome do arquivo. Se a pasta já aparecer descompactada, pule esta etapa. Guarde essa pasta; não apague nem mova depois.</p>
+            <p data-so="linux"><strong>No Linux:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads e crie uma pasta nova chamada <strong>integra-edge</strong>. Clique com o botão direito no arquivo <code>.zip</code>, escolha <strong>Extrair para…</strong>, selecione a pasta integra-edge e confirme. Guarde essa pasta; não apague nem mova depois. Pelo Terminal, o comando é <code>unzip integra-2.1.0-edge.zip -d integra-edge</code>.</p>
           </div>
         </li>
         <li>
@@ -273,7 +406,7 @@
           <span class="num">3</span>
           <div>
             <strong>Ligue o Modo do desenvolvedor</strong>
-            <p>No canto de cima da página, clique em <strong>Modo do desenvolvedor</strong> para o botão ficar azul.</p>
+            <p>Na página de extensões, clique em <strong>Modo do desenvolvedor</strong> para o botão ficar azul.</p>
           </div>
         </li>
         <li>
@@ -302,17 +435,19 @@
       <p class="rodape">Integra — Tecnologia que inclui.</p>
     </section>
 
-    <!-- ============================ CHROME ============================ -->
+    <!-- Tutorial do Google Chrome -->
     <section class="tutorial" id="tutorial-chrome" hidden tabindex="-1" aria-labelledby="titulo-chrome">
       <h2 id="titulo-chrome">Instalar no Google Chrome</h2>
-      <p class="intro">Siga os passos abaixo. Você faz isso uma vez só.</p>
+      <p class="intro">Passo a passo para o <strong data-nome-sistema>Windows</strong>. Você faz isso uma vez só.</p>
       <ol class="passos">
         <li>
           <span class="num">1</span>
           <div>
             <strong>Baixe e extraia a Integra</strong>
             <p><a class="baixar" href="https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-chrome.zip" download>Baixar a Integra para Chrome (.zip)</a></p>
-            <p>O arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo e escolha <strong>Extrair tudo...</strong> e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="windows"><strong>No Windows:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo <code>.zip</code> e escolha <strong>Extrair tudo...</strong> (no Windows 11, pode estar em <strong>Mostrar mais opções</strong>) e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="macos"><strong>No Mac:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Dê dois cliques no arquivo <code>.zip</code> para descompactar. O Mac cria uma pasta com o nome do arquivo. Se a pasta já aparecer descompactada, pule esta etapa. Guarde essa pasta; não apague nem mova depois.</p>
+            <p data-so="linux"><strong>No Linux:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads e crie uma pasta nova chamada <strong>integra-chrome</strong>. Clique com o botão direito no arquivo <code>.zip</code>, escolha <strong>Extrair para…</strong>, selecione a pasta integra-chrome e confirme. Guarde essa pasta; não apague nem mova depois. Pelo Terminal, o comando é <code>unzip integra-2.1.0-chrome.zip -d integra-chrome</code>.</p>
           </div>
         </li>
         <li>
@@ -326,7 +461,7 @@
           <span class="num">3</span>
           <div>
             <strong>Ligue o Modo do desenvolvedor</strong>
-            <p>No canto de cima à direita da página, clique em <strong>Modo do desenvolvedor</strong> para o botão ficar azul.</p>
+            <p>Na página de extensões, clique em <strong>Modo do desenvolvedor</strong> para o botão ficar azul.</p>
           </div>
         </li>
         <li>
@@ -355,17 +490,19 @@
       <p class="rodape">Integra — Tecnologia que inclui.</p>
     </section>
 
-    <!-- ============================ BRAVE ============================ -->
+    <!-- Tutorial do Brave -->
     <section class="tutorial" id="tutorial-brave" hidden tabindex="-1" aria-labelledby="titulo-brave">
       <h2 id="titulo-brave">Instalar no Brave</h2>
-      <p class="intro">Siga os passos abaixo. Você faz isso uma vez só.</p>
+      <p class="intro">Passo a passo para o <strong data-nome-sistema>Windows</strong>. Você faz isso uma vez só.</p>
       <ol class="passos">
         <li>
           <span class="num">1</span>
           <div>
             <strong>Baixe e extraia a Integra</strong>
             <p><a class="baixar" href="https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-brave.zip" download>Baixar a Integra para Brave (.zip)</a></p>
-            <p>O arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo e escolha <strong>Extrair tudo...</strong> e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="windows"><strong>No Windows:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo <code>.zip</code> e escolha <strong>Extrair tudo...</strong> (no Windows 11, pode estar em <strong>Mostrar mais opções</strong>) e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="macos"><strong>No Mac:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Dê dois cliques no arquivo <code>.zip</code> para descompactar. O Mac cria uma pasta com o nome do arquivo. Se a pasta já aparecer descompactada, pule esta etapa. Guarde essa pasta; não apague nem mova depois.</p>
+            <p data-so="linux"><strong>No Linux:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads e crie uma pasta nova chamada <strong>integra-brave</strong>. Clique com o botão direito no arquivo <code>.zip</code>, escolha <strong>Extrair para…</strong>, selecione a pasta integra-brave e confirme. Guarde essa pasta; não apague nem mova depois. Pelo Terminal, o comando é <code>unzip integra-2.1.0-brave.zip -d integra-brave</code>.</p>
           </div>
         </li>
         <li>
@@ -379,7 +516,7 @@
           <span class="num">3</span>
           <div>
             <strong>Ligue o Modo do desenvolvedor</strong>
-            <p>No canto de cima à direita da página, clique em <strong>Modo do desenvolvedor</strong> para o botão ficar azul.</p>
+            <p>Na página de extensões, clique em <strong>Modo do desenvolvedor</strong> para o botão ficar azul.</p>
           </div>
         </li>
         <li>
@@ -408,17 +545,19 @@
       <p class="rodape">Integra — Tecnologia que inclui.</p>
     </section>
 
-    <!-- ============================ OPERA ============================ -->
+    <!-- Tutorial do Opera -->
     <section class="tutorial" id="tutorial-opera" hidden tabindex="-1" aria-labelledby="titulo-opera">
       <h2 id="titulo-opera">Instalar no Opera</h2>
-      <p class="intro">Siga os passos abaixo. Você faz isso uma vez só.</p>
+      <p class="intro">Passo a passo para o <strong data-nome-sistema>Windows</strong>. Você faz isso uma vez só.</p>
       <ol class="passos">
         <li>
           <span class="num">1</span>
           <div>
             <strong>Baixe e extraia a Integra</strong>
             <p><a class="baixar" href="https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-opera.zip" download>Baixar a Integra para Opera (.zip)</a></p>
-            <p>O arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo e escolha <strong>Extrair tudo...</strong> e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="windows"><strong>No Windows:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo <code>.zip</code> e escolha <strong>Extrair tudo...</strong> (no Windows 11, pode estar em <strong>Mostrar mais opções</strong>) e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="macos"><strong>No Mac:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Dê dois cliques no arquivo <code>.zip</code> para descompactar. O Mac cria uma pasta com o nome do arquivo. Se a pasta já aparecer descompactada, pule esta etapa. Guarde essa pasta; não apague nem mova depois.</p>
+            <p data-so="linux"><strong>No Linux:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads e crie uma pasta nova chamada <strong>integra-opera</strong>. Clique com o botão direito no arquivo <code>.zip</code>, escolha <strong>Extrair para…</strong>, selecione a pasta integra-opera e confirme. Guarde essa pasta; não apague nem mova depois. Pelo Terminal, o comando é <code>unzip integra-2.1.0-opera.zip -d integra-opera</code>.</p>
           </div>
         </li>
         <li>
@@ -432,7 +571,7 @@
           <span class="num">3</span>
           <div>
             <strong>Ligue o Modo do desenvolvedor</strong>
-            <p>No canto de cima da página, clique em <strong>Modo do desenvolvedor</strong> para o botão ficar azul.</p>
+            <p>Na página de extensões, clique em <strong>Modo do desenvolvedor</strong> para o botão ficar azul.</p>
           </div>
         </li>
         <li>
@@ -461,17 +600,19 @@
       <p class="rodape">Integra — Tecnologia que inclui.</p>
     </section>
 
-    <!-- ============================ FIREFOX ============================ -->
+    <!-- Tutorial do Mozilla Firefox -->
     <section class="tutorial" id="tutorial-firefox" hidden tabindex="-1" aria-labelledby="titulo-firefox">
       <h2 id="titulo-firefox">Instalar no Mozilla Firefox</h2>
-      <p class="intro">Siga os passos abaixo. Você faz isso uma vez só.</p>
+      <p class="intro">Passo a passo para o <strong data-nome-sistema>Windows</strong>. Você faz isso uma vez só.</p>
       <ol class="passos">
         <li>
           <span class="num">1</span>
           <div>
             <strong>Baixe e extraia a Integra</strong>
             <p><a class="baixar" href="https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-firefox.zip" download>Baixar a Integra para Firefox (.zip)</a></p>
-            <p>O arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo e escolha <strong>Extrair tudo...</strong> e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="windows"><strong>No Windows:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads, clique com o botão direito no arquivo <code>.zip</code> e escolha <strong>Extrair tudo...</strong> (no Windows 11, pode estar em <strong>Mostrar mais opções</strong>) e depois <strong>Extrair</strong>. Guarde a pasta extraída; não apague nem mova depois.</p>
+            <p data-so="macos"><strong>No Mac:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Dê dois cliques no arquivo <code>.zip</code> para descompactar. O Mac cria uma pasta com o nome do arquivo. Se a pasta já aparecer descompactada, pule esta etapa. Guarde essa pasta; não apague nem mova depois.</p>
+            <p data-so="linux"><strong>No Linux:</strong> o arquivo vai para a pasta <strong>Downloads</strong>. Abra a pasta Downloads e crie uma pasta nova chamada <strong>integra-firefox</strong>. Clique com o botão direito no arquivo <code>.zip</code>, escolha <strong>Extrair para…</strong>, selecione a pasta integra-firefox e confirme. Guarde essa pasta; não apague nem mova depois. Pelo Terminal, o comando é <code>unzip integra-2.1.0-firefox.zip -d integra-firefox</code>.</p>
           </div>
         </li>
         <li>
@@ -509,7 +650,6 @@
         o Firefox apaga complementos temporários quando é fechado. Ao abrir o Firefox de novo, repita os passos 2 a 4.
       </div>
 
-      <p>&nbsp;</p>
       <button type="button" class="voltar" data-voltar>Voltar aos navegadores</button>
       <p class="rodape">Integra — Tecnologia que inclui.</p>
     </section>
@@ -517,47 +657,128 @@
 
   <script>
     (function () {
+      var SISTEMAS = {
+        windows: 'Windows',
+        macos: 'Mac',
+        linux: 'Linux'
+      };
       var inicio = document.getElementById('inicio');
+      var sistemas = document.querySelectorAll('.sistema');
       var tutoriais = document.querySelectorAll('.tutorial');
-      var opcoes = document.querySelectorAll('[data-nav]');
+      var botoesSistema = document.querySelectorAll('[data-escolher]');
+      var botoesNavegador = document.querySelectorAll('.sistema [data-nav]');
+      var botoesVoltarInicio = document.querySelectorAll('[data-voltar-inicio]');
       var botoesVoltar = document.querySelectorAll('[data-voltar]');
-      var ultimoBotao = null;
+      var sistemaAtual = '';
+      var telaAtual = 'inicio';
+      var ultimoBotaoSistema = null;
+      var ultimoBotaoNavegador = null;
 
-      function abrir(nav, botao) {
-        var alvo = document.getElementById('tutorial-' + nav);
-        if (!alvo) return;
-        for (var i = 0; i < tutoriais.length; i++) {
-          tutoriais[i].hidden = tutoriais[i] !== alvo;
-        }
+      function esconderTudo() {
         inicio.hidden = true;
-        ultimoBotao = botao || null;
-        var nome = botao ? botao.querySelector('.nome') : null;
-        document.title = 'Integra — Instalar' + (nome ? ' no ' + nome.textContent : '');
+        var i;
+        for (i = 0; i < sistemas.length; i++) {
+          sistemas[i].hidden = true;
+        }
+        for (i = 0; i < tutoriais.length; i++) {
+          tutoriais[i].hidden = true;
+        }
+      }
+
+      function mostrarInicio() {
+        esconderTudo();
+        inicio.hidden = false;
+        sistemaAtual = '';
+        telaAtual = 'inicio';
+        document.title = 'Integra — Como instalar';
+        window.scrollTo(0, 0);
+        if (ultimoBotaoSistema) {
+          ultimoBotaoSistema.focus();
+        }
+      }
+
+      function abrirSistema(sis, botao) {
+        var alvo = document.getElementById('sistema-' + sis);
+        if (!alvo) {
+          return;
+        }
+        esconderTudo();
+        alvo.hidden = false;
+        sistemaAtual = sis;
+        telaAtual = 'sistema';
+        ultimoBotaoSistema = botao || ultimoBotaoSistema;
+        ultimoBotaoNavegador = null;
+        document.title = 'Integra — Instalar no ' + SISTEMAS[sis];
         window.scrollTo(0, 0);
         alvo.focus();
       }
 
-      function voltarInicio() {
-        for (var i = 0; i < tutoriais.length; i++) {
-          tutoriais[i].hidden = true;
+      function abrirTutorial(nav, botao) {
+        var alvo = document.getElementById('tutorial-' + nav);
+        if (!alvo || !sistemaAtual) {
+          return;
         }
-        inicio.hidden = false;
-        document.title = 'Integra — Como instalar';
+        esconderTudo();
+        alvo.hidden = false;
+        telaAtual = 'tutorial';
+        ultimoBotaoNavegador = botao || null;
+        var nomeSistema = SISTEMAS[sistemaAtual];
+        var rotulos = alvo.querySelectorAll('[data-nome-sistema]');
+        var i;
+        for (i = 0; i < rotulos.length; i++) {
+          rotulos[i].textContent = nomeSistema;
+        }
+        var textos = alvo.querySelectorAll('[data-so]');
+        for (i = 0; i < textos.length; i++) {
+          textos[i].hidden = textos[i].getAttribute('data-so') !== sistemaAtual;
+        }
+        var nome = botao ? botao.querySelector('.nome') : null;
+        document.title = 'Integra — Instalar no ' + (nome ? nome.textContent : 'navegador') + ' (' + nomeSistema + ')';
         window.scrollTo(0, 0);
-        if (ultimoBotao) ultimoBotao.focus();
+        alvo.focus();
       }
 
-      for (var i = 0; i < opcoes.length; i++) {
-        opcoes[i].addEventListener('click', function () {
-          abrir(this.getAttribute('data-nav'), this);
+      function voltarAoSistema() {
+        var alvo = sistemaAtual ? document.getElementById('sistema-' + sistemaAtual) : null;
+        if (!alvo) {
+          mostrarInicio();
+          return;
+        }
+        esconderTudo();
+        alvo.hidden = false;
+        telaAtual = 'sistema';
+        document.title = 'Integra — Instalar no ' + SISTEMAS[sistemaAtual];
+        window.scrollTo(0, 0);
+        if (ultimoBotaoNavegador) {
+          ultimoBotaoNavegador.focus();
+        }
+      }
+
+      var i;
+      for (i = 0; i < botoesSistema.length; i++) {
+        botoesSistema[i].addEventListener('click', function () {
+          abrirSistema(this.getAttribute('data-escolher'), this);
         });
       }
-      for (var j = 0; j < botoesVoltar.length; j++) {
-        botoesVoltar[j].addEventListener('click', voltarInicio);
+      for (i = 0; i < botoesNavegador.length; i++) {
+        botoesNavegador[i].addEventListener('click', function () {
+          abrirTutorial(this.getAttribute('data-nav'), this);
+        });
+      }
+      for (i = 0; i < botoesVoltarInicio.length; i++) {
+        botoesVoltarInicio[i].addEventListener('click', mostrarInicio);
+      }
+      for (i = 0; i < botoesVoltar.length; i++) {
+        botoesVoltar[i].addEventListener('click', voltarAoSistema);
       }
       document.addEventListener('keydown', function (evento) {
-        if (evento.key === 'Escape' && inicio.hidden) {
-          voltarInicio();
+        if (evento.key !== 'Escape') {
+          return;
+        }
+        if (telaAtual === 'tutorial') {
+          voltarAoSistema();
+        } else if (telaAtual === 'sistema') {
+          mostrarInicio();
         }
       });
     })();

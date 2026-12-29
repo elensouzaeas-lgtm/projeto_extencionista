@@ -7,7 +7,8 @@ e não abre o navegador.**
 
 Se você prefere não baixar nenhum programa, use a página
 [Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html):
-ela mostra o mesmo passo a passo no navegador e baixa só o `.zip` da extensão.
+ela mostra o passo a passo manual para **Windows**, **macOS (Mac)** e **Linux** e baixa só o
+`.zip` da extensão. O gerenciador `.exe` desta página só funciona no Windows.
 
 Baixe o gerenciador pronto na Release:
 [IntegraGerenciador.exe](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.2.0/IntegraGerenciador.exe)
@@ -81,7 +82,8 @@ usar executável, use a página
   extensão no Edge 159 e no Chrome 159 foi validado na versão 1.1.0; Brave, Opera e Firefox não
   foram executados de verdade.
 - A página **Como instalar a Integra** foi testada no Chromium em tela de computador e de
-  celular. O pacote do Safari continua dependendo do macOS com Xcode, como em
+  celular; os passo a passos de Mac e Linux não foram executados nesses sistemas. O pacote do
+  Safari continua dependendo do macOS com Xcode, como em
   [`../docs/instalacao.md`](../docs/instalacao.md).
 - O executável não é assinado digitalmente.
 
@@ -117,11 +119,13 @@ Em 28/12/2026, no Windows com o Microsoft Defender atualizado:
   guia manual de Edge, Chrome, Brave, Opera e Firefox, botão **Voltar aos navegadores**, ausência
   de instalação automática, de perfis e de abertura de navegador, extração da extensão, atalhos,
   **Como usar a Integra**, nenhum navegador encontrado, `--abrir` e remoção;
-- 101/101 verificações da página **Como instalar a Integra** no Chromium em tela de computador e
-  de celular: os cinco tutoriais, links de download, botão de voltar, Escape, foco, alvos de
-  44 px e ausência de rolagem horizontal;
+- 615/615 verificações da página **Como instalar a Integra** no Chromium em tela de computador e
+  de celular: os três sistemas (Windows, macOS e Linux), os quinze tutoriais (3 sistemas × 5
+  navegadores), o aviso de que o `.exe` só funciona no Windows, links de download, botões de
+  voltar, Escape, foco, alvos de 44 px e ausência de rolagem horizontal;
 - verificação do `popup.html`, dos seis pacotes `.zip`, do executável e do pacote do repositório
   com o Microsoft Defender, sem detecções.
 
 Não foi testado: Brave, Opera e Firefox de verdade; outro computador; versões antigas do
-Windows; o caminho manual completo dentro de cada navegador na versão 1.2.0.
+Windows; o caminho manual completo dentro de cada navegador na versão 1.2.0; a página **Como
+instalar a Integra** em computadores com macOS ou Linux de verdade.

@@ -8,9 +8,13 @@ equivalentes ficam em `dist/<navegador>/`.
 
 A forma mais rápida e sem baixar programa é abrir a página
 [Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html).
-Ela mostra os cinco navegadores; clique no que você usa para ver o passo a passo e baixar só o
-`.zip` da extensão. No fim, o botão **Voltar aos navegadores** retorna à lista. A página não
-usa executável e pode ser aberta no computador ou no celular.
+Ela pergunta primeiro o sistema (**Windows**, **macOS (Mac)** ou **Linux**) e depois mostra os
+cinco navegadores (Edge, Chrome, Brave, Opera e Firefox) com o passo a passo de descompactação
+de cada sistema e o link direto do `.zip` da extensão. No fim, o botão **Voltar aos
+navegadores** retorna à lista do sistema. O `.exe` do gerenciador só funciona no Windows; no
+Mac e no Linux, a instalação é só com o `.zip`. No Mac, quem usa o Safari precisa converter o
+pacote no Xcode (veja abaixo). A página não usa executável e pode ser aberta no computador ou
+no celular.
 
 ## Gerenciador para Windows (opcional)
 

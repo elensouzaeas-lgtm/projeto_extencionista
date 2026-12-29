@@ -12,11 +12,11 @@ Nenhuma compatibilidade é declarada para navegador que não tenha sido executad
 | Página de confirmação de e-mail | **17/17** no Chromium e **17/17** no Edge (28/12/2026): 1 verificação estática e 16 casos de navegador contra um Supabase Auth simulado em memória |
 | Página de recuperação de senha | **25/25** no total (28/12/2026): 1 verificação estática e 12 casos em cada navegador (Chromium e Edge) contra um Supabase Auth simulado em memória |
 | Páginas publicadas | Abertas no Chromium e no Edge contra o Supabase real: sem link, a confirmação mostrou "Link de confirmação não encontrado" e a recuperação, "Link de recuperação não encontrado"; com token inválido, as duas mostraram "Link inválido ou expirado" |
-| Página Como instalar a Integra | **101/101** verificações no Chromium (28/12/2026), em tela de computador e de celular: os cinco tutoriais, links de download, botão Voltar aos navegadores, Escape, foco, alvos de 44 px, ausência de rolagem horizontal e link na página de boas-vindas; a página publicada no GitHub Pages também foi aberta no Chromium e os cinco links de `.zip` e os dois do gerenciador responderam 200 |
+| Página Como instalar a Integra | **615/615** verificações no Chromium (28/12/2026), em tela de computador e de celular: tela inicial com Windows, macOS (Mac) e Linux e aviso em destaque de que o `.exe` só funciona no Windows; os 15 tutoriais (3 sistemas × 5 navegadores) com a extração certa de cada sistema, link direto do `.zip` na Release v2.1.0, link opcional do gerenciador 1.2.0 só no Windows, caixa do Safari no Mac, botões Voltar aos navegadores e Voltar ao início, Escape em dois níveis, foco, alvos de 44 px, ausência de rolagem horizontal e link na página de boas-vindas; a página publicada no GitHub Pages também foi aberta no Chromium, com os três sistemas e os quinze tutoriais funcionando e os downloads respondendo 200 |
 | Gerenciador para Windows 1.2.0 | **150/150** verificações com os cinco navegadores simulados (28/12/2026): tela inicial, guia manual de cada navegador, botão Voltar aos navegadores, nenhum navegador aberto, nenhum perfil ou seleção, extração da extensão, atalhos, Como usar, nenhum navegador encontrado, `--abrir` e remoção |
 | Antivírus (Microsoft Defender) | **Sem detecções** (28/12/2026) em `src/popup.html`, nos seis pacotes `.zip`, no executável do gerenciador, no `.zip` do gerenciador, no pacote do repositório, no `.zip` do `main` baixado do GitHub e nos nove arquivos baixados das Releases `v2.1.0` e `gerenciador-v1.2.0`, depois de simplificar os comentários HTML que geravam o falso positivo `Trojan:Script/Wacatac.B!ml` |
 | Gerenciador para Windows 1.1.0 (histórico) | Validado no Windows com Edge 159 e Chrome 159: telas, instalação no Edge em pasta isolada, abertura pelo atalho e remoção; carregamento manual da extensão validado no Edge 159 e no Chrome 159 |
-| Não validado | Firefox, Brave, Opera e Safari em execução; envio real de e-mail (SMTP); ciclo completo de confirmação e de recuperação de senha com e-mail real; exclusão de conta no projeto real |
+| Não validado | Firefox, Brave, Opera e Safari em execução; os passo a passos da página em computadores com macOS ou Linux reais; envio real de e-mail (SMTP); ciclo completo de confirmação e de recuperação de senha com e-mail real; exclusão de conta no projeto real |
 
 ## O que foi testado
 
@@ -52,17 +52,23 @@ Nenhuma compatibilidade é declarada para navegador que não tenha sido executad
   e as páginas mostraram "Link inválido ou expirado" com o formulário de novo link, a URL limpa
   e sem erro de JavaScript.
 - **Página Como instalar publicada:** em 28/12/2026, a URL do GitHub Pages foi aberta no
-  Chromium: ícone carregado, os cinco tutoriais abrindo e voltando pelo botão **Voltar aos
-  navegadores** e por Escape, sem erros de JavaScript. Os cinco links de `.zip` da Release
-  `v2.1.0` e os dois arquivos do gerenciador `1.2.0` responderam 200; os arquivos baixados
-  foram verificados com o Microsoft Defender, sem detecções. As páginas `boas-vindas.html` e a
-  inicial do projeto também responderam 200.
-- **Página Como instalar a Integra (101 verificações no Chromium):** tela inicial com os cinco
-  navegadores, abertura e volta do tutorial de Edge, Chrome, Brave, Opera e Firefox (só um
-  tutorial visível por vez, endereço certo, link para o `.zip` do navegador na Release v2.1.0,
-  botão **Voltar aos navegadores** devolvendo o foco ao botão do navegador), Escape para
-  voltar, contorno de foco visível, tela de celular de 390 px sem rolagem horizontal e com
-  alvos de pelo menos 44 px, e link da página de boas-vindas abrindo a página nova.
+  Chromium: ícone carregado, os três sistemas e os quinze tutoriais abrindo e voltando pelos
+  botões **Voltar aos navegadores** e **Voltar ao início** e por Escape, sem erros de
+  JavaScript. Os cinco links de `.zip` da Release `v2.1.0` e os dois arquivos do gerenciador
+  `1.2.0` responderam 200; os arquivos baixados foram verificados com o Microsoft Defender,
+  sem detecções. As páginas `boas-vindas.html` e a inicial do projeto também responderam 200.
+- **Página Como instalar a Integra (615 verificações no Chromium):** tela inicial com os três
+  sistemas e o aviso em destaque de que o `.exe` só funciona no Windows; para cada sistema
+  (Windows, macOS e Linux), a lista com os cinco navegadores, os avisos do `.exe` no Mac e no
+  Linux, o link opcional do gerenciador 1.2.0 e a caixa do Safari (Xcode) no Mac; para cada um
+  dos 15 tutoriais, só a extração daquele sistema visível (Windows com **Extrair tudo...**,
+  Mac com dois cliques no `.zip`, Linux com **Extrair para…** em uma pasta nova ou `unzip`), endereço certo do
+  navegador, link direto do `.zip` na Release v2.1.0, aviso do Firefox temporário, título da
+  aba, foco no tutorial e volta pelo botão **Voltar aos navegadores** para a lista do mesmo
+  sistema com o foco no botão certo; Escape em dois níveis (tutorial → navegadores → tela
+  inicial), contorno de foco visível, tela de celular de 390 px sem rolagem horizontal e com
+  alvos de pelo menos 44 px em todos os sistemas e tutoriais, e link da página de boas-vindas
+  abrindo a página nova.
 - **Gerenciador 1.2.0 (150 verificações com os cinco navegadores simulados):** tela inicial
   com os navegadores encontrados, abertura do guia manual de cada um e volta pela tela inicial
   pelo botão **Voltar aos navegadores**, textos e endereços de cada navegador, nenhum navegador
@@ -129,7 +135,8 @@ página local `gerenciador/como-instalar.html` no Chromium e grava capturas em
   carregamento manual da extensão no Edge 159 e no Chrome 159 foi validado na versão 1.1.0. O
   executável não é assinado digitalmente; o SmartScreen pode mostrar aviso na primeira execução.
 - **Página Como instalar a Integra:** testada no Chromium em tela de computador e de celular;
-  não foi executada em Firefox, Safari nem com leitores de tela. Os downloads da Release foram
-  verificados à parte com o Microsoft Defender.
+  os passo a passos de Mac e Linux não foram executados nesses sistemas; não foi executada em
+  Firefox, Safari nem com leitores de tela. Os downloads da Release foram verificados à parte
+  com o Microsoft Defender.
 - **Antivírus:** a verificação foi feita com o Microsoft Defender atualizado neste computador
   em 28/12/2026; outros antivírus e versões futuras do Defender não foram testados.
