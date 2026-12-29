@@ -4,6 +4,10 @@ Os pacotes em `dist/packages/` já estão gerados com o Supabase do projeto. Cad
 ser descompactado em uma pasta fixa e carregado como extensão sem compactação. As pastas
 equivalentes ficam em `dist/<navegador>/`.
 
+> **Importante:** o `IntegraGerenciador.exe` **só funciona no Windows**. No **macOS** e no
+> **Linux**, a instalação é feita somente com o `.zip` da extensão. Os mesmos `.zip` servem
+> para Windows, macOS e Linux.
+
 ## Opção mais simples: página Como instalar a Integra
 
 A forma mais rápida e sem baixar programa é abrir a página
@@ -16,7 +20,40 @@ Mac e no Linux, a instalação é só com o `.zip`. No Mac, quem usa o Safari pr
 pacote no Xcode (veja abaixo). A página não usa executável e pode ser aberta no computador ou
 no celular.
 
-## Gerenciador para Windows (opcional)
+## Baixar o `.zip` para macOS ou Linux
+
+No **macOS** e no **Linux**, baixe apenas o `.zip` do navegador que você usa. Não é preciso
+baixar `.exe`. O mesmo pacote funciona no Windows, no macOS e no Linux.
+
+| Navegador | Download direto | Pasta no repositório |
+| --- | --- | --- |
+| Microsoft Edge | [integra-2.1.0-edge.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-edge.zip) | `dist/edge` |
+| Google Chrome | [integra-2.1.0-chrome.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-chrome.zip) | `dist/chrome` |
+| Brave | [integra-2.1.0-brave.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-brave.zip) | `dist/brave` |
+| Opera | [integra-2.1.0-opera.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-opera.zip) | `dist/opera` |
+| Mozilla Firefox | [integra-2.1.0-firefox.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-firefox.zip) | `dist/firefox` |
+
+No **Mac**, quem usa o **Safari** precisa converter o pacote no Xcode; veja
+[Safari (macOS + Xcode)](#safari-macos--xcode).
+
+### Como descompactar
+
+- **macOS:** dê dois cliques no `.zip` no Finder. O Mac cria uma pasta com o nome do arquivo.
+  Guarde essa pasta; não apague nem mova depois.
+- **Linux:** crie uma pasta nova na pasta Downloads (por exemplo, `integra-chrome`) e escolha
+  **Extrair para…** no menu do botão direito, selecionando essa pasta. Pelo Terminal, o
+  comando é `unzip integra-2.1.0-chrome.zip -d integra-chrome` (troque `chrome` pelo navegador
+  que você baixou). Guarde a pasta; não apague nem mova depois.
+- **Windows:** clique com o botão direito no `.zip`, escolha **Extrair tudo...** e depois
+  **Extrair**. Guarde a pasta criada.
+
+Depois de descompactar, siga a [instalação manual por navegador](#instalação-manual-por-navegador)
+ou use a página [Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html).
+
+## Gerenciador para Windows (opcional, só funciona no Windows)
+
+**Só para Windows.** O `IntegraGerenciador.exe` não abre no macOS nem no Linux. Nesses
+sistemas, use o `.zip` da seção anterior.
 
 O gerenciador é um programa pequeno que mostra o mesmo passo a passo em uma janela, para quem
 tem pouca prática com computador. Ele não instala nada sozinho, não cria perfis separados e
@@ -56,7 +93,10 @@ instalação manual abaixo; nenhuma das duas precisa de executável. Mais detalh
 
 ## Instalação manual por navegador
 
-| Navegador | Pasta | Pacote |
+Vale para **Windows**, **macOS** e **Linux**. Baixe o `.zip` na tabela de
+[download direto](#baixar-o-zip-para-macos-ou-linux) ou use o pacote em `dist/packages/`.
+
+| Navegador | Pasta | Pacote no repositório |
 | --- | --- | --- |
 | Google Chrome | `dist/chrome` | `dist/packages/integra-2.1.0-chrome.zip` |
 | Microsoft Edge | `dist/edge` | `dist/packages/integra-2.1.0-edge.zip` |

@@ -30,6 +30,9 @@ de novo.
 - `gerenciador/boas-vindas.html` atualizada para o fluxo manual, com link para a página nova, e
   documentação revisada (`README.md`, `docs/instalacao.md`, `gerenciador/README.md`,
   `gerenciador/LEIA-ME.txt` e `docs/testes.md`).
+- `README.md` e `docs/instalacao.md` deixam explícito que o `.exe` só funciona no Windows e
+  trazem links diretos para baixar os cinco `.zip` no macOS e no Linux, com instruções de
+  descompactação para cada sistema.
 - Testes em 28/12/2026: 150/150 verificações do gerenciador 1.2.0 com navegadores simulados;
   615/615 verificações da página Como instalar a Integra no Chromium (computador e celular, com
   os três sistemas e os quinze tutoriais).
