@@ -12,8 +12,10 @@ Nenhuma compatibilidade é declarada para navegador que não tenha sido executad
 | Página de confirmação de e-mail | **17/17** no Chromium e **17/17** no Edge (28/12/2026): 1 verificação estática e 16 casos de navegador contra um Supabase Auth simulado em memória |
 | Página de recuperação de senha | **25/25** no total (28/12/2026): 1 verificação estática e 12 casos em cada navegador (Chromium e Edge) contra um Supabase Auth simulado em memória |
 | Páginas publicadas | Abertas no Chromium e no Edge contra o Supabase real: sem link, a confirmação mostrou "Link de confirmação não encontrado" e a recuperação, "Link de recuperação não encontrado"; com token inválido, as duas mostraram "Link inválido ou expirado" |
-| Gerenciador para Windows 1.1.1 | **63/63** verificações com navegadores simulados (28/12/2026): instalação nova com Edge + Chrome (passo a passo do novo sem reabrir o antigo, seleção salva, atalhos criados, abertura da URL de boas-vindas), reabrir e adicionar Firefox (só o passo a passo do novo aparece, Edge antigo não é reaberto), atalho --abrir com seleção mista (abre o automático principal, não mostra passo a passo antigo), só Chrome manual (abre navegador normal sem passo a passo, sem passo a passo antigo ao reabrir), Firefox sozinho e Chrome+Firefox pelo atalho, Brave automático novo, remoção apaga tudo |
-| Gerenciador para Windows 1.1.0 | Validado no Windows com Edge 159 e Chrome 159: telas, instalação nova no Edge em pasta isolada, abertura pelo atalho e remoção |
+| Página Como instalar a Integra | **101/101** verificações no Chromium (28/12/2026), em tela de computador e de celular: os cinco tutoriais, links de download, botão Voltar aos navegadores, Escape, foco, alvos de 44 px, ausência de rolagem horizontal e link na página de boas-vindas |
+| Gerenciador para Windows 1.2.0 | **150/150** verificações com os cinco navegadores simulados (28/12/2026): tela inicial, guia manual de cada navegador, botão Voltar aos navegadores, nenhum navegador aberto, nenhum perfil ou seleção, extração da extensão, atalhos, Como usar, nenhum navegador encontrado, `--abrir` e remoção |
+| Antivírus (Microsoft Defender) | **Sem detecções** (28/12/2026) em `src/popup.html`, nos seis pacotes `.zip`, no executável do gerenciador, no `.zip` do gerenciador, no pacote do repositório e nos arquivos baixados da Release, depois de simplificar os comentários HTML que geravam o falso positivo `Trojan:Script/Wacatac.B!ml` |
+| Gerenciador para Windows 1.1.0 (histórico) | Validado no Windows com Edge 159 e Chrome 159: telas, instalação no Edge em pasta isolada, abertura pelo atalho e remoção; carregamento manual da extensão validado no Edge 159 e no Chrome 159 |
 | Não validado | Firefox, Brave, Opera e Safari em execução; envio real de e-mail (SMTP); ciclo completo de confirmação e de recuperação de senha com e-mail real; exclusão de conta no projeto real |
 
 ## O que foi testado
@@ -49,10 +51,27 @@ Nenhuma compatibilidade é declarada para navegador que não tenha sido executad
   recuperação não encontrado". Com um token falso, o Supabase real respondeu recusando o token
   e as páginas mostraram "Link inválido ou expirado" com o formulário de novo link, a URL limpa
   e sem erro de JavaScript.
-- **Gerenciador 1.1.0:** janela com a lista de navegadores, passo a passo de Chrome, Firefox e
-  Brave simulado, nenhum navegador encontrado, instalação nova no Edge real (arquivos,
-  atalhos, perfil separado e abertura da página de boas-vindas publicada), abertura pelo
-  comando do atalho e remoção.
+- **Página Como instalar a Integra (101 verificações no Chromium):** tela inicial com os cinco
+  navegadores, abertura e volta do tutorial de Edge, Chrome, Brave, Opera e Firefox (só um
+  tutorial visível por vez, endereço certo, link para o `.zip` do navegador na Release v2.1.0,
+  botão **Voltar aos navegadores** devolvendo o foco ao botão do navegador), Escape para
+  voltar, contorno de foco visível, tela de celular de 390 px sem rolagem horizontal e com
+  alvos de pelo menos 44 px, e link da página de boas-vindas abrindo a página nova.
+- **Gerenciador 1.2.0 (150 verificações com os cinco navegadores simulados):** tela inicial
+  com os navegadores encontrados, abertura do guia manual de cada um e volta pela tela inicial
+  pelo botão **Voltar aos navegadores**, textos e endereços de cada navegador, nenhum navegador
+  aberto, nenhum perfil separado nem arquivo de seleção, extração da extensão e do executável,
+  atalhos da área de trabalho e do menu Iniciar, **Como usar a Integra**, aviso quando nenhum
+  navegador é encontrado, `--abrir` abrindo a tela inicial sem abrir navegador e remoção
+  apagando todos os arquivos e a pasta da Integra.
+- **Antivírus:** o Microsoft Defender atualizado neste computador acusava
+  `Trojan:Script/Wacatac.B!ml` em `popup.html`, nos pacotes `.zip`, no executável do gerenciador
+  e no pacote do repositório que continham o arquivo. Depois de simplificar os comentários HTML
+  de `src/popup.html` e gerar de novo os pacotes, o executável, o `.zip` do gerenciador, o
+  pacote do repositório e os arquivos da Release, a varredura não teve detecções.
+- **Gerenciador 1.1.0 (histórico):** janela com a lista de navegadores, passo a passo simulado,
+  nenhum navegador encontrado, instalação no Edge real em pasta isolada, atalhos, abertura pelo
+  atalho e remoção; carregamento manual da extensão no Edge 159 e no Chrome 159.
 
 ## Como repetir
 
@@ -70,6 +89,9 @@ python -u tests/e2e_playwright.py --ext-dir "$env:TEMP\integra-build-teste" --na
 # Páginas de confirmação de e-mail e de recuperação de senha (não precisam de build)
 python -u tests/e2e_confirmacao.py --navegadores chromium,msedge
 python -u tests/e2e_recuperacao.py --navegadores chromium,msedge
+
+# Página Como instalar a Integra (não precisa de build)
+python -u tests/e2e_como_instalar.py
 ```
 
 Os testes da extensão usam `tests/mock_supabase.py` e gravam capturas e `relatorio.json` em
@@ -77,7 +99,9 @@ Os testes da extensão usam `tests/mock_supabase.py` e gravam capturas e `relato
 `tests/confirmacao_apoio.py` e gravam em `%TEMP%\integra-confirmacao-artefatos` e
 `%TEMP%\integra-recuperacao-artefatos`; as chamadas ao domínio do Supabase são interceptadas
 pelo próprio Playwright. As execuções podem receber `--navegadores chromium` ou
-`--navegadores msedge` para rodar um navegador só.
+`--navegadores msedge` para rodar um navegador só. O teste `tests/e2e_como_instalar.py` abre a
+página local `gerenciador/como-instalar.html` no Chromium e grava capturas em
+`%TEMP%\integra-como-instalar-artefatos`; ele confere os links, mas não baixa os `.zip`.
 
 ## Limitações
 
@@ -94,5 +118,12 @@ pelo próprio Playwright. As execuções podem receber `--navegadores chromium` 
   foram gerados e revisados, mas não testados em execução.
 - **Voz e acessibilidade:** a leitura em voz alta foi testada com fala simulada, não com áudio
   real. Leitores de tela, zoom do navegador e lojas de aplicativos não foram testados.
-- **Gerenciador:** testado em um computador com Windows, Edge 159 e Chrome 159. Brave e Opera
-  não foram executados. O executável não é assinado digitalmente.
+- **Gerenciador:** a versão 1.2.0 foi testada em um computador com Windows e os cinco
+  navegadores simulados; Brave, Opera e Firefox não foram executados de verdade. O
+  carregamento manual da extensão no Edge 159 e no Chrome 159 foi validado na versão 1.1.0. O
+  executável não é assinado digitalmente; o SmartScreen pode mostrar aviso na primeira execução.
+- **Página Como instalar a Integra:** testada no Chromium em tela de computador e de celular;
+  não foi executada em Firefox, Safari nem com leitores de tela. Os downloads da Release foram
+  verificados à parte com o Microsoft Defender.
+- **Antivírus:** a verificação foi feita com o Microsoft Defender atualizado neste computador
+  em 28/12/2026; outros antivírus e versões futuras do Defender não foram testados.

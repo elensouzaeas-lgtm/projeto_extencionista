@@ -1,62 +1,59 @@
 Integra — Tecnologia que inclui.
-Gerenciador para Windows — versão 1.1.1
+Gerenciador para Windows — versão 1.2.0
 
 COMO USAR
 ---------
 1. Dê dois cliques em IntegraGerenciador.exe.
 2. Se aparecer o aviso azul do Windows ("O Windows protegeu seu computador"),
-   clique em "Mais informações" e depois em "Executar assim mesmo".
-3. Na janela da Integra, aparecem os navegadores encontrados neste computador.
-   O Microsoft Edge já vem marcado. Marque os outros que você também usa ou
-   clique em "Marcar todos".
-4. Clique no botão grande "Instalar e abrir a Integra".
-   - No Microsoft Edge, a Integra entra sozinha e o navegador abre pronto.
-   - No Brave e no Opera, o gerenciador tenta instalar sozinho. Se não
-     funcionar nesta versão, aparece um passo a passo na tela.
-   - No Google Chrome e no Mozilla Firefox, aparece um passo a passo na tela,
-     porque esses navegadores não aceitam a instalação automática. Siga os
-     passos uma vez. No Firefox, repita os passos quando abrir o navegador
-     de novo.
-5. No alto do navegador, clique no botão azul com a letra I amarela e entre
-   com seu e-mail e senha.
+   clique em "Mais informações" e depois em "Executar assim mesmo". O programa
+   ainda não tem assinatura digital paga.
+3. Na janela da Integra aparecem os navegadores encontrados neste computador.
+   Clique no navegador que você usa para ver o passo a passo.
+   A Integra NÃO instala nada sozinha e NÃO abre o navegador.
+4. Siga os passos na tela. Quando o navegador pedir a pasta da extensão, escolha
+   a pasta mostrada no passo a passo (ou clique em "Abrir a pasta da extensão").
+   Ela fica em %LOCALAPPDATA%\Integra\Extensao.
+5. No fim, clique em "Voltar aos navegadores" para ver o passo a passo de outro
+   navegador, se quiser.
+6. No alto do navegador, clique no botão azul com a letra I amarela e entre com
+   seu e-mail e senha.
 
-Da próxima vez, dê dois cliques no atalho "Integra" da área de trabalho.
+NO FIREFOX
+----------
+O Firefox apaga o complemento temporário quando é fechado. Ao abrir o Firefox de
+novo, repita o passo a passo do Mozilla Firefox.
 
-USAR EM OUTRO NAVEGADOR DEPOIS DA PRIMEIRA VEZ
-No menu Iniciar do Windows, abra "Integra - instalar em outro navegador". Marque o navegador que você também usa e siga o passo a passo que aparecer na tela. Só o navegador novo é preparado; o que já estava pronto não é reaberto por cima do passo a passo.
+PARA VER O PASSO A PASSO DE OUTRO NAVEGADOR
+-------------------------------------------
+Na tela inicial do gerenciador, clique no outro navegador. Para voltar à lista,
+clique em "Voltar aos navegadores".
 
 O QUE ELE FAZ
 -------------
-O gerenciador guarda a extensão na pasta %LOCALAPPDATA%\Integra\Extensao,
-copia o próprio programa para a mesma pasta, cria o atalho "Integra" na área
-de trabalho e no menu Iniciar, cria também o atalho "Integra - instalar em
-outro navegador" no menu Iniciar e prepara um perfil separado para cada
-navegador escolhido:
-- Microsoft Edge: %LOCALAPPDATA%\Integra\Navegador
-- Brave: %LOCALAPPDATA%\Integra\Navegador-brave
-- Opera: %LOCALAPPDATA%\Integra\Navegador-opera
-
-Esses perfis são separados dos que você já usa: favoritos, abas e senhas dos
-seus navegadores comuns não aparecem neles nem são alterados. O Windows e os
-seus outros arquivos não são alterados. O gerenciador não pede senha de
-administrador.
-
-No Google Chrome e no Mozilla Firefox, a extensão fica no seu perfil normal,
-carregada por você pelo passo a passo. O gerenciador não mexe nas
-configurações desses navegadores.
+- Copia os arquivos da extensão para %LOCALAPPDATA%\Integra\Extensao.
+- Copia o próprio programa para a mesma pasta e cria o atalho "Integra" na área
+  de trabalho e no menu Iniciar, que abre esta janela de passo a passo.
+- Não instala nada no navegador, não cria perfis separados e não abre o navegador.
+- O botão "Abrir a pasta da extensão" só abre a pasta no Explorador quando você
+  clica nele.
+- Não pede senha de administrador e não altera seus outros arquivos.
 
 PARA REMOVER
 ------------
-Abra o atalho Integra, clique em "Remover a Integra" no canto de baixo da
-janela e confirme em "Sim". Feche antes as janelas dos navegadores abertas
-pelo atalho Integra. A remoção apaga os atalhos, a extensão copiada e os
-perfis separados da Integra. Se você instalou a extensão à mão no Chrome, no
-Firefox, no Brave ou no Opera, remova-a também pela página de extensões do
-navegador.
+Na tela inicial, clique em "Remover a Integra" e confirme em "Sim". A remoção
+apaga os atalhos, a extensão copiada e a pasta da Integra. Se você instalou a
+extensão à mão em algum navegador, remova-a também pela página de extensões
+desse navegador.
 
-Se preferir apagar à mão: feche os navegadores abertos pelo Integra, apague o
-atalho "Integra" da área de trabalho, o atalho do menu Iniciar e a pasta
-%LOCALAPPDATA%\Integra.
+Se preferir apagar à mão: feche o gerenciador, apague os atalhos "Integra" da
+área de trabalho e do menu Iniciar e apague a pasta %LOCALAPPDATA%\Integra.
+
+SEM BAIXAR PROGRAMA
+-------------------
+Se preferir não baixar nenhum .exe, use a página "Como instalar a Integra" no
+navegador:
+https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html
+Lá você escolhe o navegador, vê o passo a passo e baixa só o .zip da extensão.
 
 MAIS INFORMAÇÕES
 ----------------

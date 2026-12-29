@@ -1,91 +1,89 @@
 # Gerenciador Integra para Windows
 
-O Gerenciador Integra é um programa pequeno para quem só quer usar a extensão sem passar pelas
-telas de desenvolvedor do navegador. Tem letras grandes, poucos botões e cada passo explicado
-em português simples.
+O Gerenciador Integra é um programa pequeno e opcional para quem tem pouca prática com
+computador. Ele mostra, em letras grandes, o passo a passo para instalar a extensão à mão em
+cada navegador encontrado no Windows. **Ele não instala nada sozinho, não cria perfis separados
+e não abre o navegador.**
 
-Baixe o arquivo pronto na Release:
-[IntegraGerenciador.exe](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.1/IntegraGerenciador.exe)
+Se você prefere não baixar nenhum programa, use a página
+[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html):
+ela mostra o mesmo passo a passo no navegador e baixa só o `.zip` da extensão.
+
+Baixe o gerenciador pronto na Release:
+[IntegraGerenciador.exe](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.2.0/IntegraGerenciador.exe)
+(também disponível em `IntegraGerenciador-1.2.0.zip`, com o `LEIA-ME.txt`).
 
 ## Como usar
 
 1. Baixe o `IntegraGerenciador.exe` e dê dois cliques nele.
-2. Se o Windows mostrar o aviso azul "O Windows protegeu o computador", clique em
-   **Mais informações** e depois em **Executar assim mesmo**. O aviso aparece porque o
-   programa ainda não tem assinatura digital paga.
-3. Na janela da Integra aparecem os navegadores encontrados neste computador, cada um com uma
-   caixinha de marcar. O Edge já vem marcado. Marque os outros que você também usa ou clique
-   em **Marcar todos**.
-4. Clique em **Instalar e abrir a Integra** e siga o que aparecer na tela.
-5. No alto do navegador, o botão da Integra é o quadradinho azul com a letra **I** amarela.
+2. Se o Windows mostrar o aviso azul "O Windows protegeu o computador", clique em **Mais
+   informações** e depois em **Executar assim mesmo**. O aviso aparece porque o programa ainda
+   não tem assinatura digital paga.
+3. Na janela da Integra aparecem os navegadores encontrados neste computador. Clique no
+   navegador que você usa para ver o passo a passo. A Integra não instala nada sozinha.
+4. Siga os passos na tela: abra a página de extensões do navegador, ligue o **Modo do
+   desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta da extensão. O
+   gerenciador guarda os arquivos em `%LOCALAPPDATA%\Integra\Extensao`; o botão **Abrir a
+   pasta da extensão** mostra onde ela fica.
+5. No fim, clique em **Voltar aos navegadores** para voltar à tela inicial e ver o passo a
+   passo de outro navegador, se quiser.
+6. No alto do navegador, o botão da Integra é o quadradinho azul com a letra **I** amarela.
+   Clique nele para entrar na sua conta.
 
-Depois da primeira vez, basta dar dois cliques no atalho **Integra** da área de trabalho ou do
-menu Iniciar. O gerenciador não pede senha de administrador e não altera os perfis normais dos
-navegadores.
+O botão **Como usar a Integra** mostra como abrir o botão e usar os recursos. O botão
+**Remover a Integra** apaga os atalhos, a extensão copiada e a pasta da Integra.
 
-### Usar em outro navegador depois
+### Firefox
 
-No menu Iniciar, abra **Integra - instalar em outro navegador**. A janela do gerenciador abre
-com os navegadores marcados antes; marque o navegador novo (o botão muda para **Instalar e
-abrir a Integra**) e siga o passo a passo que aparecer. Só o navegador novo é preparado; o
-navegador que já estava pronto não é reaberto por cima do passo a passo.
-
-O atalho **Integra** da área de trabalho não abre a lista: ele inicia a Integra direto no
-navegador automático principal marcado (Edge, Brave ou Opera). Se só houver navegadores
-manuais marcados, ele abre o navegador manual principal (Chrome, Brave ou Opera) no perfil
-normal; quando só há Firefox, mostra o passo a passo para recarregar o complemento temporário.
+O Firefox apaga o complemento temporário quando é fechado. Ao abrir o Firefox de novo, repita
+o passo a passo do **Mozilla Firefox** no gerenciador.
 
 ## Navegadores
 
-| Navegador | Como o gerenciador trata |
+| Navegador | O que o gerenciador mostra |
 | --- | --- |
-| Microsoft Edge | Instalação automática em um perfil separado, com a extensão carregada e o botão fixado |
-| Google Chrome | Passo a passo na tela; a pessoa carrega a extensão no Chrome dela |
-| Mozilla Firefox | Passo a passo na tela; o add-on temporário precisa ser carregado de novo ao reabrir |
-| Brave | Tenta instalação automática em perfil separado (em teste) e, se não der, mostra o passo a passo |
-| Opera | Igual ao Brave |
+| Microsoft Edge | Passo a passo manual; a pessoa carrega a extensão no Edge |
+| Google Chrome | Passo a passo manual; a pessoa carrega a extensão no Chrome |
+| Brave | Passo a passo manual; a pessoa carrega a extensão no Brave |
+| Opera | Passo a passo manual; a pessoa carrega a extensão no Opera |
+| Mozilla Firefox | Passo a passo manual do complemento temporário |
 
-O Edge aceita abrir um perfil novo já com a extensão carregada. O Chrome 137 ou mais recente
-não aceita esse tipo de instalação fora da loja, por isso mostra o passo a passo. O Firefox só
-aceita add-on temporário ou assinado na loja. Brave e Opera usam o mesmo esquema do Edge, mas
-não foram testados em execução; por isso a instalação automática aparece como "em teste".
+Em todos eles a instalação é feita por você, à mão, uma vez só. O gerenciador não mexe nas
+configurações nem nos perfis dos navegadores que você já usa.
 
 ## O que ele faz
 
-- Copia a extensão (build do Edge, já configurada com o Supabase) e o próprio gerenciador
-  para `%LOCALAPPDATA%\Integra`.
-- Cria um perfil separado para cada navegador escolhido que aceita instalação automática, com
-  o nome **Integra**.
-- Cria o atalho `Integra` na área de trabalho e no menu Iniciar. O atalho abre o navegador
-  automático principal marcado; se só houver navegadores manuais marcados, abre o navegador
-  manual principal no perfil normal (no Firefox, mostra o passo a passo para recarregar o
-  complemento temporário).
-- Cria o atalho **Integra - instalar em outro navegador** no menu Iniciar. Ele abre a janela do
-  gerenciador para marcar um navegador novo sem reabrir o que já estava instalado.
-- Guarda a escolha dos navegadores em `%LOCALAPPDATA%\Integra\selecao.txt`.
-- Abre a página de boas-vindas publicada no GitHub Pages.
-- O botão **Remover a Integra** apaga atalhos, extensão copiada, seleção e perfis separados
-  usados pela Integra. Extensões carregadas à mão no Chrome, Firefox ou Opera continuam nesses
-  navegadores e precisam ser removidas pela página de extensões de cada um.
+- Copia a extensão (build do Edge, já configurada com o Supabase) para
+  `%LOCALAPPDATA%\Integra\Extensao`.
+- Copia o próprio programa para `%LOCALAPPDATA%\Integra\IntegraGerenciador.exe` e cria o atalho
+  `Integra` na área de trabalho e no menu Iniciar. O atalho abre a mesma tela inicial com a
+  lista de navegadores.
+- Não cria perfis separados, não guarda seleção de navegadores e não abre nem instala nada no
+  navegador. O botão **Abrir a pasta da extensão** só abre o Explorador quando você clica nele.
+- Não tem telemetria nem atualização automática. A única conexão com a internet é o
+  carregamento da página de boas-vindas e o login no Supabase, feito pela própria extensão
+  quando você a usa no navegador.
 
-O gerenciador não tem telemetria nem atualização automática. A única conexão com a internet
-fora dos sites que a pessoa abrir é o carregamento da página de boas-vindas e o login no
-Supabase, feito pela própria extensão.
+## Antivírus e assinatura
+
+O executável não é assinado digitalmente. Por isso o Windows SmartScreen pode mostrar um aviso
+na primeira execução. A versão 1.2.0 foi verificada com o Microsoft Defender atualizado neste
+computador, sem detecções, e os pacotes `.zip` da extensão também foram gerados novamente. Se
+o seu antivírus reclamar de um arquivo baixado antes, apague-o e baixe de novo. Se preferir não
+usar executável, use a página
+[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html).
 
 ## Limitações
 
-- Testado no Windows com Microsoft Edge 159 e Google Chrome 159. Não foi testado em outras
-  versões do Windows nem em outros computadores.
-- A instalação automática em Brave e Opera não foi validada em execução; o passo a passo de
-  reserva foi testado na tela.
-- No Chrome e no Firefox, a instalação é manual. O passo a passo na tela foi validado; a carga
-  da extensão pelo procedimento manual dentro do navegador não foi executada.
-- O executável não é assinado digitalmente. O SmartScreen pode mostrar um aviso na primeira
-  execução.
-- Se uma atualização futura do Edge, do Brave ou do Opera deixar de aceitar a instalação
-  automática, use a instalação manual.
-- A página de boas-vindas e as páginas de autenticação dependem do GitHub Pages estar
-  acessível.
+- Funciona só no Windows 10 e 11.
+- O gerenciador 1.2.0 foi testado no Windows com navegadores simulados (tela inicial, os cinco
+  guias, botão Voltar aos navegadores, atalhos, `--abrir` e remoção). O carregamento manual da
+  extensão no Edge 159 e no Chrome 159 foi validado na versão 1.1.0; Brave, Opera e Firefox não
+  foram executados de verdade.
+- A página **Como instalar a Integra** foi testada no Chromium em tela de computador e de
+  celular. O pacote do Safari continua dependendo do macOS com Xcode, como em
+  [`../docs/instalacao.md`](../docs/instalacao.md).
+- O executável não é assinado digitalmente.
 
 ## Compilar
 
@@ -100,27 +98,30 @@ powershell -ExecutionPolicy Bypass -File gerenciador\compilar.ps1
 Arquivos usados:
 
 - `gerenciador\IntegraGerenciador.cs`: código do programa (WinForms, C# 5);
-- `gerenciador\boas-vindas.html`: página aberta no primeiro uso;
+- `gerenciador\boas-vindas.html`: página de primeiros passos embutida no programa;
+- `gerenciador\como-instalar.html`: página pública "Como instalar a Integra", publicada pelo
+  GitHub Pages;
 - `gerenciador\compilar.ps1`: script de compilação;
 - `gerenciador\app.manifest`: DPI e compatibilidade com Windows 10/11;
 - `gerenciador\icone.ico` e `gerenciador\icone.png`: ícone da Integra.
 
-Se mudar a versão da extensão ou do gerenciador, atualize `VersaoExtensao` ou
-`VersaoGerenciador` em `IntegraGerenciador.cs`, o nome do zip em `compilar.ps1` e a página de
-boas-vindas.
+Ao mudar a versão da extensão ou do gerenciador, atualize `VersaoExtensao` ou
+`VersaoGerenciador` em `IntegraGerenciador.cs`, o nome do zip em `compilar.ps1`, o início de
+`LEIA-ME.txt` e os links das páginas e da documentação.
 
 ## O que foi testado
 
-Em 27/12/2026, no Windows com Edge 159.0.4402.78 e Chrome 159.0.8154.113:
+Em 28/12/2026, no Windows com o Microsoft Defender atualizado:
 
-- janela inicial, lista de navegadores, caixas de marcar, **Marcar todos**, **Desmarcar
-  todos**, **Como usar a Integra** e **Remover a Integra**;
-- passo a passo do Chrome, do Firefox e do Brave simulado, um após o outro, e nenhum navegador
-  encontrado;
-- instalação nova no Edge real em pasta isolada: cópia da extensão e do executável, atalhos,
-  perfil separado e abertura da página de boas-vindas publicada no GitHub Pages;
-- abertura pelo comando do atalho e remoção, apagando perfis separados, extensão e atalhos.
+- 150/150 verificações do gerenciador 1.2.0 com os cinco navegadores simulados: tela inicial,
+  guia manual de Edge, Chrome, Brave, Opera e Firefox, botão **Voltar aos navegadores**, ausência
+  de instalação automática, de perfis e de abertura de navegador, extração da extensão, atalhos,
+  **Como usar a Integra**, nenhum navegador encontrado, `--abrir` e remoção;
+- 101/101 verificações da página **Como instalar a Integra** no Chromium em tela de computador e
+  de celular: os cinco tutoriais, links de download, botão de voltar, Escape, foco, alvos de
+  44 px e ausência de rolagem horizontal;
+- verificação do `popup.html`, dos seis pacotes `.zip`, do executável e do pacote do repositório
+  com o Microsoft Defender, sem detecções.
 
-Não foi testado: Brave e Opera de verdade, a carga da extensão pelo passo a passo dentro do
-Chrome e do Firefox, os atalhos na área de trabalho e no menu Iniciar reais, outro computador
-e versões antigas do Windows.
+Não foi testado: Brave, Opera e Firefox de verdade; outro computador; versões antigas do
+Windows; o caminho manual completo dentro de cada navegador na versão 1.2.0.

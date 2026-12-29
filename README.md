@@ -10,23 +10,33 @@ Os pacotes em `dist/packages/` já estão gerados e configurados para o Supabase
 Eles também ficam disponíveis na página de
 [Releases](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases).
 
-## Usar sem complicação no Windows
+## Instalar sem baixar programa (recomendado)
 
-Para quem só quer usar a Integra, sem instalar nada à mão, baixe o gerenciador:
-[**IntegraGerenciador.exe**](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.1/IntegraGerenciador.exe)
+A forma mais simples e sem avisos de antivírus é abrir a página
+[**Como instalar a Integra**](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html):
+escolha o navegador que você usa e siga o passo a passo na tela. A página baixa só o `.zip` da
+extensão, não precisa de executável e tem o botão **Voltar aos navegadores** para ver as
+instruções de outro navegador.
+
+## Usar no Windows com o gerenciador (opcional)
+
+Para quem prefere um programa que mostra o passo a passo em uma janela, baixe o gerenciador:
+[**IntegraGerenciador.exe**](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.2.0/IntegraGerenciador.exe)
 
 1. Baixe o arquivo e dê dois cliques.
 2. Se o Windows mostrar o aviso azul "O Windows protegeu o computador", clique em
    **Mais informações** e depois em **Executar assim mesmo**. O programa ainda não tem
    assinatura digital paga; por isso o aviso aparece.
-3. Na janela da Integra aparecem os navegadores instalados, com caixas de marcar. O Edge já
-   vem marcado; marque outros que você usa ou clique em **Marcar todos**.
-4. Clique em **Instalar e abrir a Integra** e siga o que aparecer na tela.
+3. Na janela da Integra aparecem os navegadores encontrados neste computador. Clique no
+   navegador que você usa para ver o passo a passo. A Integra não instala nada sozinha.
+4. Siga os passos na tela. O gerenciador guarda os arquivos da extensão em
+   `%LOCALAPPDATA%\Integra\Extensao`; o botão **Abrir a pasta da extensão** mostra onde ela
+   fica. No fim, clique em **Voltar aos navegadores** para ver as instruções de outro navegador,
+   se quiser.
 
-O gerenciador usa um perfil separado para cada navegador que aceita instalação automática e
-cria o atalho **Integra** na área de trabalho. Nos navegadores que não aceitam esse tipo de
-instalação, mostra um passo a passo na tela. Para instalar em outro navegador depois, abra
-**Integra - instalar em outro navegador** no menu Iniciar. Detalhes em
+O gerenciador só mostra os tutoriais: não instala nada no navegador, não cria perfis separados
+e não abre o navegador. Ele cria o atalho **Integra** na área de trabalho e no menu Iniciar e
+pode ser removido pelo botão **Remover a Integra**. Detalhes em
 [`gerenciador/README.md`](gerenciador/README.md).
 
 ## Recursos
@@ -45,6 +55,9 @@ instalação, mostra um passo a passo na tela. Para instalar em outro navegador 
   `EXCLUIR`.
 
 ## Instalar manualmente
+
+O mesmo passo a passo, com links de download, está na página
+[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html).
 
 Os pacotes para Chrome, Edge, Brave e Opera são carregados como extensão sem compactação.
 Baixe o `.zip` do navegador em `dist/packages/` ou na Release, descompacte em uma pasta fixa
@@ -139,7 +152,7 @@ src/             código da extensão
 supabase/        schema.sql, páginas de confirmação e de nova senha, instruções do Supabase
 docs/            instalação, privacidade e relatório de testes
 tests/           testes ponta a ponta com Playwright
-gerenciador/     código, página de boas-vindas e executável do gerenciador para Windows
+gerenciador/     código, páginas de boas-vindas e Como instalar, gerenciador para Windows
 dist/            build final e pacotes por navegador
 ```
 
@@ -149,13 +162,15 @@ Os testes ficam em `tests/` e usam Playwright com um site local e um Supabase Au
 Resultado da última execução: 45/45 casos no Chromium e 45/45 no Edge na suíte completa da
 extensão (27/12/2026) e 8/8 casos novos ou ajustados de cadastro e exclusão em cada navegador
 (28/12/2026), 17/17 no Chromium e 17/17 no Edge na página de confirmação de e-mail, 25/25 na
-página de recuperação de senha (uma verificação estática e 12 casos em cada navegador) e 63/63
-verificações do gerenciador 1.1.1 com navegadores simulados (28/12/2026). O relatório e as
+página de recuperação de senha (uma verificação estática e 12 casos em cada navegador), 150/150
+verificações do gerenciador 1.2.0 com navegadores simulados e 101/101 verificações da página
+Como instalar a Integra no Chromium (computador e celular) (28/12/2026). O relatório e as
 limitações estão em [`docs/testes.md`](docs/testes.md).
 
 ```powershell
 python -u tests/e2e_confirmacao.py --navegadores chromium,msedge
 python -u tests/e2e_recuperacao.py --navegadores chromium,msedge
+python -u tests/e2e_como_instalar.py
 ```
 
 ## Limitações
@@ -170,10 +185,11 @@ ser executado no SQL Editor e o painel precisa estar configurado com a Site URL,
 URLs e o envio de e-mail (SMTP). O ciclo completo de confirmação e de recuperação com um e-mail
 real ainda não foi validado.
 
-O gerenciador para Windows 1.1.1 foi testado no Windows com navegadores simulados (instalação
-nova, adicionar outro navegador, atalhos, abertura e remoção). A instalação real no Edge 159 e
-a carga manual no Chrome 159 foram validadas na versão 1.1.0. Ele não é assinado digitalmente.
-Veja [`gerenciador/README.md`](gerenciador/README.md).
+O gerenciador para Windows 1.2.0 foi testado no Windows com navegadores simulados (tela inicial,
+guias manuais, botão **Voltar aos navegadores**, atalhos, `--abrir` e remoção) e não instala nada
+sozinho. A página **Como instalar a Integra** foi testada no Chromium em tela de computador e de
+celular. O carregamento manual no Edge 159 e no Chrome 159 foi validado na versão 1.1.0. O
+executável não é assinado digitalmente. Veja [`gerenciador/README.md`](gerenciador/README.md).
 
 ## Privacidade
 

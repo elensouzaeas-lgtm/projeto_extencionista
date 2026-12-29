@@ -1,5 +1,38 @@
 # Histórico de alterações
 
+## Gerenciador 1.2.0 manual e correção do falso positivo do antivírus — 28/12/2026
+
+O gerenciador para Windows passou a ser totalmente manual e o falso positivo do Microsoft
+Defender foi corrigido na origem. A extensão continua na versão 2.1.0; os pacotes foram gerados
+de novo.
+
+- Gerenciador 1.2.0: a tela inicial lista os navegadores encontrados e explica que a Integra
+  não instala nada sozinha; clicar em um navegador abre o guia manual e o botão **Voltar aos
+  navegadores** retorna à lista para ver outro navegador.
+- Removidos do gerenciador: instalação automática, perfis separados, caixas de marcar, seleção
+  salva, abertura do navegador e o atalho "Integra - instalar em outro navegador". O comando
+  `--abrir` abre a tela inicial como os demais.
+- Continuam: cópia da extensão para `%LOCALAPPDATA%\Integra\Extensao`, atalho **Integra** na
+  área de trabalho e no menu Iniciar, **Abrir a pasta da extensão**, **Como usar a Integra** e
+  **Remover a Integra**.
+- Falso positivo do antivírus: o Microsoft Defender marcava `popup.html` como
+  `Trojan:Script/Wacatac.B!ml` por causa de comentários HTML; os comentários foram simplificados
+  em `src/popup.html`. Os seis pacotes de extensão, o executável do gerenciador, o `.zip` do
+  gerenciador, o pacote do repositório e os arquivos da Release v2.1.0 foram gerados de novo e
+  verificados com o Defender atualizado, sem detecções.
+- Página nova `gerenciador/como-instalar.html`, publicada no GitHub Pages em
+  `https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html`:
+  a pessoa escolhe o navegador, vê o passo a passo manual, baixa só o `.zip` e usa **Voltar aos
+  navegadores** para trocar de navegador. Não precisa baixar `.exe`.
+- `gerenciador/boas-vindas.html` atualizada para o fluxo manual, com link para a página nova, e
+  documentação revisada (`README.md`, `docs/instalacao.md`, `gerenciador/README.md`,
+  `gerenciador/LEIA-ME.txt` e `docs/testes.md`).
+- Testes em 28/12/2026: 150/150 verificações do gerenciador 1.2.0 com navegadores simulados;
+  101/101 verificações da página Como instalar a Integra no Chromium (computador e celular).
+- Release nova do gerenciador (`gerenciador-v1.2.0`, com `IntegraGerenciador.exe` e
+  `IntegraGerenciador-1.2.0.zip`); a Release `v2.1.0` recebeu os pacotes limpos e as Releases
+  antigas com arquivos marcados pelo Defender foram removidas.
+
 ## Mensagens de cadastro e limite de e-mail — 28/12/2026
 
 Ao criar uma conta, o popup podia mostrar "Não foi possível concluir a operação. Tente novamente"

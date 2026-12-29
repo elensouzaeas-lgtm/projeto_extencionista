@@ -4,40 +4,50 @@ Os pacotes em `dist/packages/` já estão gerados com o Supabase do projeto. Cad
 ser descompactado em uma pasta fixa e carregado como extensão sem compactação. As pastas
 equivalentes ficam em `dist/<navegador>/`.
 
-## Opção mais simples no Windows: gerenciador
+## Opção mais simples: página Como instalar a Integra
 
-Para quem tem pouca prática com computador, o gerenciador instala a extensão no Microsoft Edge
-sem precisar entrar na página de extensões. Nos outros navegadores instalados, ele mostra um
-passo a passo na tela.
+A forma mais rápida e sem baixar programa é abrir a página
+[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html).
+Ela mostra os cinco navegadores; clique no que você usa para ver o passo a passo e baixar só o
+`.zip` da extensão. No fim, o botão **Voltar aos navegadores** retorna à lista. A página não
+usa executável e pode ser aberta no computador ou no celular.
+
+## Gerenciador para Windows (opcional)
+
+O gerenciador é um programa pequeno que mostra o mesmo passo a passo em uma janela, para quem
+tem pouca prática com computador. Ele não instala nada sozinho, não cria perfis separados e
+não abre o navegador.
 
 1. Baixe o
-   [`IntegraGerenciador.exe`](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.1.1/IntegraGerenciador.exe)
+   [`IntegraGerenciador.exe`](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.2.0/IntegraGerenciador.exe)
    e dê dois cliques.
 2. Se aparecer o aviso azul do Windows, clique em **Mais informações** e depois em
-   **Executar assim mesmo**.
-3. Na janela da Integra, aparecem os navegadores encontrados neste computador. O Edge já vem
-   marcado. Marque os outros que você usa ou clique em **Marcar todos**.
-4. Clique em **Instalar e abrir a Integra** e siga o que aparecer na tela.
+   **Executar assim mesmo** (o programa ainda não tem assinatura digital paga).
+3. Na janela da Integra aparecem os navegadores encontrados neste computador. Clique no
+   navegador que você usa para ver o passo a passo manual. A Integra não instala nada sozinha.
+4. Siga os passos na tela: abra a página de extensões do navegador, ligue o **Modo do
+   desenvolvedor**, clique em **Carregar sem compactação** e escolha a pasta da extensão. O
+   gerenciador guarda a extensão em `%LOCALAPPDATA%\Integra\Extensao`; o botão **Abrir a
+   pasta da extensão** mostra onde ela fica.
+5. No fim, clique em **Voltar aos navegadores** para ver o passo a passo de outro navegador,
+   se quiser. No Firefox, repita os passos quando abrir o navegador de novo.
 
-O gerenciador guarda a extensão em `%LOCALAPPDATA%\Integra`, usa um perfil separado só para a
-Integra em cada navegador que aceita instalação automática e cria o atalho **Integra** na área
-de trabalho e no menu Iniciar. Ele também cria, no menu Iniciar, o atalho **Integra - instalar
-em outro navegador**: abra-o para marcar um navegador novo e seguir o passo a passo dele sem
-reabrir o navegador que já estava pronto. O atalho **Integra** da área de trabalho abre a
-Integra no navegador automático principal marcado; se só houver navegadores manuais, abre o
-navegador manual principal (no Firefox, mostra o passo a passo para recarregar o complemento
-temporário). Para desfazer, abra o gerenciador e clique em **Remover a Integra**.
+O gerenciador copia a extensão (build do Edge) e ele mesmo para `%LOCALAPPDATA%\Integra` e cria
+o atalho **Integra** na área de trabalho e no menu Iniciar, que abre a mesma tela inicial. Não
+cria perfis separados nem abre o navegador. Para desfazer, abra o gerenciador e clique em
+**Remover a Integra**. Ele não mexe nas configurações dos navegadores que a pessoa já usa e não
+pede senha de administrador. Funciona no Windows 10 e 11 e não é assinado digitalmente.
 
-| Navegador | O que o gerenciador faz |
+| Navegador | O que o gerenciador mostra |
 | --- | --- |
-| Microsoft Edge | Instalação automática em perfil separado |
-| Google Chrome | Passo a passo manual na tela; a pessoa carrega a extensão no Chrome dela |
-| Mozilla Firefox | Passo a passo manual na tela; o add-on temporário precisa ser carregado de novo ao reabrir |
-| Brave | Tenta instalação automática em perfil separado (em teste); se não der, mostra o passo a passo |
-| Opera | Igual ao Brave |
+| Microsoft Edge | Passo a passo manual; a pessoa carrega a extensão no Edge |
+| Google Chrome | Passo a passo manual; a pessoa carrega a extensão no Chrome |
+| Mozilla Firefox | Passo a passo manual; o complemento temporário precisa ser carregado de novo ao reabrir |
+| Brave | Passo a passo manual; a pessoa carrega a extensão no Brave |
+| Opera | Passo a passo manual; a pessoa carrega a extensão no Opera |
 
-O gerenciador não mexe nas configurações dos navegadores que a pessoa já usa e não pede senha
-de administrador. Funciona no Windows 10 e 11 e não é assinado digitalmente. Mais detalhes em
+Se o antivírus ou o Windows bloquearem o `.exe`, use a página **Como instalar a Integra** ou a
+instalação manual abaixo; nenhuma das duas precisa de executável. Mais detalhes em
 [`gerenciador/README.md`](../gerenciador/README.md).
 
 ## Instalação manual por navegador
