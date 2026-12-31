@@ -1,5 +1,22 @@
 # Histórico de alterações
 
+## Repositório renomeado para projeto_extensionista — 30/12/2026
+
+O repositório no GitHub passou de `projeto_extencionista` para `projeto_extensionista`.
+Todos os links do repositório, do GitHub Pages, da configuração, da documentação, das
+páginas públicas e dos testes foram atualizados para o novo endereço.
+
+- Endereços novos: `https://github.com/elensouzaeas-lgtm/projeto_extensionista` e
+  `https://elensouzaeas-lgtm.github.io/projeto_extensionista/`.
+- `config/supabase.json` e `config/supabase.example.json` atualizados; a extensão, os seis
+  pacotes `.zip` por navegador e o gerenciador 1.2.0 (`.exe` e `.zip`) foram gerados de novo
+  com a nova URL de recuperação de senha.
+- Assets das Releases `v2.1.0` e `gerenciador-v1.2.0` substituídos pelos arquivos novos e
+  pacote do repositório `integra-v2.1.0.zip` gerado de novo.
+- No painel do Supabase, atualizar manualmente o Site URL e as Redirect URLs para o novo
+  caminho do GitHub Pages (`.../projeto_extensionista/supabase/confirmacao.html` e
+  `.../projeto_extensionista/supabase/recovery.html`).
+
 ## Gerenciador 1.2.0 manual e correção do falso positivo do antivírus — 28/12/2026
 
 O gerenciador para Windows passou a ser totalmente manual e o falso positivo do Microsoft
@@ -21,7 +38,7 @@ de novo.
   gerenciador, o pacote do repositório e os arquivos da Release v2.1.0 foram gerados de novo e
   verificados com o Defender atualizado, sem detecções.
 - Página nova `gerenciador/como-instalar.html`, publicada no GitHub Pages em
-  `https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html`:
+  `https://elensouzaeas-lgtm.github.io/projeto_extensionista/gerenciador/como-instalar.html`:
   a pessoa escolhe primeiro o sistema (**Windows**, **macOS (Mac)** ou **Linux**), depois o
   navegador, vê o passo a passo manual com a descompactação certa de cada sistema, baixa só o
   `.zip` e usa **Voltar aos navegadores** para trocar de navegador. A página avisa em destaque
@@ -92,7 +109,7 @@ Página estática nova para receber o link de confirmação do cadastro. A exten
 versão 2.1.0; não foi preciso gerar pacotes novos.
 
 - `supabase/confirmacao.html` publicada pelo GitHub Pages em
-  `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html`, com a
+  `https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/confirmacao.html`, com a
   marca da Integra, layout responsivo, foco visível, alvos de toque grandes e respeito a
   "reduzir movimento".
 - Estados: verificação, "E-mail confirmado com sucesso!" (com botão **Continuar para a

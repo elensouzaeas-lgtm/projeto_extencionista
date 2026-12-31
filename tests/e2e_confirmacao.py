@@ -1086,7 +1086,7 @@ async def caso_reenvio(amb: Ambiente):
     ])
     conferir_url_limpa(pagina, amb.url())
     # O endereço enviado no redirect_to precisa ser o mesmo cadastrado em Redirect URLs.
-    verificar(amb.url().replace(amb.base_url, "https://elensouzaeas-lgtm.github.io/projeto_extencionista") == PAGINA_PROD,
+    verificar(amb.url().replace(amb.base_url, "https://elensouzaeas-lgtm.github.io/projeto_extensionista") == PAGINA_PROD,
               "URL local não corresponde à URL de produção esperada")
 
 

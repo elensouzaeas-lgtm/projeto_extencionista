@@ -52,9 +52,9 @@ SEM BAIXAR PROGRAMA
 -------------------
 Se preferir não baixar nenhum .exe, use a página "Como instalar a Integra" no
 navegador:
-https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html
+https://elensouzaeas-lgtm.github.io/projeto_extensionista/gerenciador/como-instalar.html
 Lá você escolhe o navegador, vê o passo a passo e baixa só o .zip da extensão.
 
 MAIS INFORMAÇÕES
 ----------------
-https://github.com/elensouzaeas-lgtm/projeto_extencionista
+https://github.com/elensouzaeas-lgtm/projeto_extensionista

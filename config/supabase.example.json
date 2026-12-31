@@ -1,5 +1,5 @@
 {
   "supabaseUrl": "https://SEU-PROJETO.supabase.co",
   "supabaseAnonKey": "SUA_CHAVE_ANON_PUBLICA",
-  "recoveryRedirectUrl": "https://SEU-SITE.github.io/projeto_extencionista/supabase/recovery.html"
+  "recoveryRedirectUrl": "https://SEU-SITE.github.io/projeto_extensionista/supabase/recovery.html"
 }

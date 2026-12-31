@@ -6,12 +6,12 @@ cada navegador encontrado no Windows. **Ele não instala nada sozinho, não cria
 e não abre o navegador.**
 
 Se você prefere não baixar nenhum programa, use a página
-[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html):
+[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extensionista/gerenciador/como-instalar.html):
 ela mostra o passo a passo manual para **Windows**, **macOS (Mac)** e **Linux** e baixa só o
 `.zip` da extensão. O gerenciador `.exe` desta página só funciona no Windows.
 
 Baixe o gerenciador pronto na Release:
-[IntegraGerenciador.exe](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.2.0/IntegraGerenciador.exe)
+[IntegraGerenciador.exe](https://github.com/elensouzaeas-lgtm/projeto_extensionista/releases/download/gerenciador-v1.2.0/IntegraGerenciador.exe)
 (também disponível em `IntegraGerenciador-1.2.0.zip`, com o `LEIA-ME.txt`).
 
 ## Como usar
@@ -72,7 +72,7 @@ na primeira execução. A versão 1.2.0 foi verificada com o Microsoft Defender 
 computador, sem detecções, e os pacotes `.zip` da extensão também foram gerados novamente. Se
 o seu antivírus reclamar de um arquivo baixado antes, apague-o e baixe de novo. Se preferir não
 usar executável, use a página
-[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html).
+[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extensionista/gerenciador/como-instalar.html).
 
 ## Limitações
 

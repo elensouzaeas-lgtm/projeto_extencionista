@@ -15,8 +15,8 @@ Arquivos desta pasta:
 As duas páginas são estáticas, sem build e sem bibliotecas externas. O GitHub Pages publica o
 repositório como está:
 
-- nova senha: `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html`
-- confirmação de e-mail: `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html`
+- nova senha: `https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/recovery.html`
+- confirmação de e-mail: `https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/confirmacao.html`
 
 ## 1. Projeto e banco
 
@@ -39,14 +39,14 @@ Configure no painel:
 **Site URL**
 
 ```text
-https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html
+https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/confirmacao.html
 ```
 
 **Redirect URLs** (as duas):
 
 ```text
-https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html
-https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html
+https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/confirmacao.html
+https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/recovery.html
 ```
 
 A extensão não envia `redirect_to` no cadastro, então o link do modelo padrão usa a **Site
@@ -85,7 +85,7 @@ abre o e-mail em outro navegador. Em *Authentication → Email Templates → Con
 painel atual, *Authentication → Emails*), troque o link do botão por:
 
 ```html
-<a href="https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html?token_hash={{ .TokenHash }}&type=email">Confirmar e-mail</a>
+<a href="https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/confirmacao.html?token_hash={{ .TokenHash }}&type=email">Confirmar e-mail</a>
 ```
 
 Mantenha o restante do modelo como está. No HTML, o `&` entre os parâmetros pode ser escrito
@@ -137,7 +137,7 @@ outro navegador, troque o link do botão em *Authentication → Email Templates 
 (no painel atual, *Authentication → Emails*) por:
 
 ```html
-<a href="https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html?token_hash={{ .TokenHash }}&type=recovery">Redefinir senha</a>
+<a href="https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/recovery.html?token_hash={{ .TokenHash }}&type=recovery">Redefinir senha</a>
 ```
 
 Mantenha o restante do modelo como está. Se o editor de modelos estiver bloqueado no plano

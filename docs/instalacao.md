@@ -11,7 +11,7 @@ equivalentes ficam em `dist/<navegador>/`.
 ## Opção mais simples: página Como instalar a Integra
 
 A forma mais rápida e sem baixar programa é abrir a página
-[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html).
+[Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extensionista/gerenciador/como-instalar.html).
 Ela pergunta primeiro o sistema (**Windows**, **macOS (Mac)** ou **Linux**) e depois mostra os
 cinco navegadores (Edge, Chrome, Brave, Opera e Firefox) com o passo a passo de descompactação
 de cada sistema e o link direto do `.zip` da extensão. No fim, o botão **Voltar aos
@@ -27,11 +27,11 @@ baixar `.exe`. O mesmo pacote funciona no Windows, no macOS e no Linux.
 
 | Navegador | Download direto | Pasta no repositório |
 | --- | --- | --- |
-| Microsoft Edge | [integra-2.1.0-edge.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-edge.zip) | `dist/edge` |
-| Google Chrome | [integra-2.1.0-chrome.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-chrome.zip) | `dist/chrome` |
-| Brave | [integra-2.1.0-brave.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-brave.zip) | `dist/brave` |
-| Opera | [integra-2.1.0-opera.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-opera.zip) | `dist/opera` |
-| Mozilla Firefox | [integra-2.1.0-firefox.zip](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/v2.1.0/integra-2.1.0-firefox.zip) | `dist/firefox` |
+| Microsoft Edge | [integra-2.1.0-edge.zip](https://github.com/elensouzaeas-lgtm/projeto_extensionista/releases/download/v2.1.0/integra-2.1.0-edge.zip) | `dist/edge` |
+| Google Chrome | [integra-2.1.0-chrome.zip](https://github.com/elensouzaeas-lgtm/projeto_extensionista/releases/download/v2.1.0/integra-2.1.0-chrome.zip) | `dist/chrome` |
+| Brave | [integra-2.1.0-brave.zip](https://github.com/elensouzaeas-lgtm/projeto_extensionista/releases/download/v2.1.0/integra-2.1.0-brave.zip) | `dist/brave` |
+| Opera | [integra-2.1.0-opera.zip](https://github.com/elensouzaeas-lgtm/projeto_extensionista/releases/download/v2.1.0/integra-2.1.0-opera.zip) | `dist/opera` |
+| Mozilla Firefox | [integra-2.1.0-firefox.zip](https://github.com/elensouzaeas-lgtm/projeto_extensionista/releases/download/v2.1.0/integra-2.1.0-firefox.zip) | `dist/firefox` |
 
 No **Mac**, quem usa o **Safari** precisa converter o pacote no Xcode; veja
 [Safari (macOS + Xcode)](#safari-macos--xcode).
@@ -48,7 +48,7 @@ No **Mac**, quem usa o **Safari** precisa converter o pacote no Xcode; veja
   **Extrair**. Guarde a pasta criada.
 
 Depois de descompactar, siga a [instalação manual por navegador](#instalação-manual-por-navegador)
-ou use a página [Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extencionista/gerenciador/como-instalar.html).
+ou use a página [Como instalar a Integra](https://elensouzaeas-lgtm.github.io/projeto_extensionista/gerenciador/como-instalar.html).
 
 ## Gerenciador para Windows (opcional, só funciona no Windows)
 
@@ -60,7 +60,7 @@ tem pouca prática com computador. Ele não instala nada sozinho, não cria perf
 não abre o navegador.
 
 1. Baixe o
-   [`IntegraGerenciador.exe`](https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/gerenciador-v1.2.0/IntegraGerenciador.exe)
+   [`IntegraGerenciador.exe`](https://github.com/elensouzaeas-lgtm/projeto_extensionista/releases/download/gerenciador-v1.2.0/IntegraGerenciador.exe)
    e dê dois cliques.
 2. Se aparecer o aviso azul do Windows, clique em **Mais informações** e depois em
    **Executar assim mesmo** (o programa ainda não tem assinatura digital paga).
@@ -163,8 +163,8 @@ e-mail com um botão de confirmação. Ao clicar:
 
 Endereços usados:
 
-- confirmação: `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/confirmacao.html`
-- nova senha: `https://elensouzaeas-lgtm.github.io/projeto_extencionista/supabase/recovery.html`
+- confirmação: `https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/confirmacao.html`
+- nova senha: `https://elensouzaeas-lgtm.github.io/projeto_extensionista/supabase/recovery.html`
 
 No painel do Supabase, a **Site URL** deve ser a página de confirmação e as **Redirect URLs**
 devem ter as duas páginas. Se o editor do modelo de e-mail não estiver disponível, o modelo

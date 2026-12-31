@@ -9,7 +9,7 @@ PAGINA = (RAIZ / "gerenciador" / "como-instalar.html").as_uri()
 BOAS_VINDAS = (RAIZ / "gerenciador" / "boas-vindas.html").as_uri()
 SAIDA = Path(tempfile.gettempdir()) / "integra-como-instalar-artefatos"
 SAIDA.mkdir(parents=True, exist_ok=True)
-RELEASE = "https://github.com/elensouzaeas-lgtm/projeto_extencionista/releases/download/"
+RELEASE = "https://github.com/elensouzaeas-lgtm/projeto_extensionista/releases/download/"
 SISTEMAS = [
     ("windows", "Windows", "Instalar no Windows", "Windows"),
     ("macos", "Mac", "Instalar no Mac (macOS)", "Mac"),
